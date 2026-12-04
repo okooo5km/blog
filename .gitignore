@@ -52,3 +52,10 @@ static/
 .wrangler/
 .dev.vars*
 .migration-private/
+
+# Hugo migration (local-only)
+scripts/.hugo-migration-cache.json
+scripts/hugo-migration/meta/
+scripts/hugo-migration/covers/
+scripts/hugo-migration/covers-webp/
+scripts/hugo-migration/style-refs/

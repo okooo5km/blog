@@ -34,6 +34,21 @@ const nextConfig = {
         destination: '/blog',
         permanent: true,
       },
+      // Old Hugo blog (blog.5km.studio) posts whose slug differs on this site.
+      // blog.5km.studio/:y/:m/:d/:slug/ is redirected to /blog/:slug at the Cloudflare edge.
+      // Next matches these case-insensitively, so case-only renames (timeGO → timego) live at the edge.
+      ...Object.entries({
+        'chatgpt-poem-painting-writing': 'chatgpt-ai-poem-painting-writing',
+        'macOS-dev-Embedding-a-command-line-tool-in-a-sandboxed-app':
+          'embedding-a-command-line-tool-in-a-sandboxed-app',
+        'macos-dev-menubar-app-swiftui': 'swiftui-menubaretra',
+        'wechat-making-stickers-with-chatGPT': 'ai-buff-wechat-making-sticker',
+        'timego-privacy-policy': 'privacy-policy-for-timego-clock',
+      }).map(([from, to]) => ({
+        source: `/blog/${from}`,
+        destination: `/blog/${to}`,
+        permanent: true,
+      })),
       {
         source: '/twitter',
         destination: 'https://twitter.com/okooo5km',
