@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+
 import * as cheerio from 'cheerio'
 
 // Validate the actual server response, including when a crawler does not run JS.

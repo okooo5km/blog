@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
-import { getPlatformProxy } from 'wrangler'
-import { drizzle } from 'drizzle-orm/d1'
+
 import { eq, sql } from 'drizzle-orm'
+import { drizzle } from 'drizzle-orm/d1'
+import { getPlatformProxy } from 'wrangler'
+
 import { comments, guestbook, newsletters, subscribers } from '../db/schema.ts'
 const platform = await getPlatformProxy()
 const db = drizzle(platform.env.BLOG_DB)

@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises'
-import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
 import { isDeepStrictEqual } from 'node:util'
 const source = process.argv[2]
 const remote = process.argv.includes('--remote')

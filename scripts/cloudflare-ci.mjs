@@ -1,6 +1,6 @@
+import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import assert from 'node:assert/strict'
 
 // Public build inputs only. Runtime secrets remain in the existing Worker.
 const defaults = JSON.parse(readFileSync(new URL('../config/cloudflare-build.json', import.meta.url), 'utf8'))

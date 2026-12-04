@@ -10,9 +10,9 @@
  */
 
 import {
+  type DeserializerRule,
   htmlToBlocks,
   randomKey,
-  type DeserializerRule,
 } from '@portabletext/block-tools'
 // NOTE: We accept `any` for the schema type parameter because @portabletext/block-tools
 // depends on @sanity/types@5.x while the project uses sanity@4.22 (@sanity/types@4.x).
@@ -292,7 +292,7 @@ export async function convertMarkdownToPortableText(
 
   // 2. Convert HTML → Portable Text blocks
   const rules = buildDeserializerRules()
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+   
   const blocks = htmlToBlocks(html, blockContentType, {
     parseHtml: (htmlStr) => new DOMParser().parseFromString(htmlStr, 'text/html'),
     rules,
