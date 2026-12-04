@@ -13,3 +13,20 @@ export function getDate(timezone = 'Asia/Shanghai'): dayjs.Dayjs {
 export function formatPostDate(value: string): string {
   return dayjs(value).tz('Asia/Shanghai').format('YYYY/MM/DD')
 }
+
+export function parseDateTime(
+  options?:
+    | string
+    | { date?: string | number | Date | null; timezone?: string | null }
+    | null
+): dayjs.Dayjs | null {
+  if (!options) return null
+  const { date, timezone: tz = null } =
+    typeof options === 'string' ? { date: options, timezone: null } : options
+  if (!date) return null
+  try {
+    return dayjs(dayjs.utc(date)).tz(tz ?? dayjs.tz.guess())
+  } catch {
+    return dayjs(date)
+  }
+}

@@ -1,8 +1,9 @@
 'use client'
 
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card'
-import { clsxm } from '@zolplay/utils'
 import React from 'react'
+
+import { clsxm } from '~/lib/cn'
 
 const { Root, Trigger, Portal } = HoverCardPrimitive
 

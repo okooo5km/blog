@@ -1,11 +1,11 @@
 'use client'
 
-import { clsxm } from '@zolplay/utils'
 import Image from 'next/image'
 import Link, { type LinkProps } from 'next/link'
 import React from 'react'
 
 import { ExternalLinkIcon } from '~/assets'
+import { clsxm } from '~/lib/cn'
 
 const hostsThatNeedInvertedFavicons = ['github.com']
 

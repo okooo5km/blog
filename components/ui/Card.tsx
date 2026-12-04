@@ -1,7 +1,7 @@
-import { clsxm } from '@zolplay/utils'
 import Link, { type LinkProps } from 'next/link'
 
 import { type IconProps } from '~/assets'
+import { clsxm } from '~/lib/cn'
 
 function ChevronRightIcon(props: IconProps) {
   return (

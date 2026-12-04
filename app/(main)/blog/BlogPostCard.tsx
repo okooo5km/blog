@@ -11,7 +11,15 @@ import { formatPostDate } from '~/lib/date'
 import { prettifyNumber } from '~/lib/math'
 import { type Post } from '~/sanity/schemas/post'
 
-export function BlogPostCard({ post, views }: { post: Post; views: number }) {
+export function BlogPostCard({
+  post,
+  views,
+  priority = false,
+}: {
+  post: Post
+  views: number
+  priority?: boolean
+}) {
   const { title, slug, mainImage, publishedAt, categories, readingTime } = post
 
   return (
@@ -36,6 +44,7 @@ export function BlogPostCard({ post, views }: { post: Post; views: number }) {
           placeholder="blur"
           blurDataURL={mainImage.asset.lqip}
           fill
+          priority={priority}
           sizes="(max-width: 1024px) 100vw, 560px"
         />
       </div>

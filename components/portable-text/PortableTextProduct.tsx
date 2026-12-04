@@ -3,13 +3,13 @@
 
 import { type PortableTextComponentProps } from '@portabletext/react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { clsxm } from '@zolplay/utils'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { ArrowRight, Star, Tag } from 'lucide-react'
 import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { clsxm } from '~/lib/cn'
 
 export function PortableTextProduct({
   value,
@@ -54,7 +54,7 @@ export function PortableTextProduct({
       <Dialog.Root open={isZoomed} onOpenChange={setIsZoomed}>
         <AnimatePresence>
           {!isZoomed && (
-            <motion.div
+            <m.div
               className="flex flex-col gap-2"
               layoutId={`image_${value._key}`}
             >
@@ -128,7 +128,7 @@ export function PortableTextProduct({
                   </button>
                 </a>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -138,7 +138,7 @@ export function PortableTextProduct({
               <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
                 {/* Overlay */}
                 <Dialog.Overlay asChild>
-                  <motion.div
+                  <m.div
                     className="absolute inset-0 bg-black/50"
                     initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
                     animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
@@ -149,7 +149,7 @@ export function PortableTextProduct({
                 <Dialog.Content className="w-full overflow-hidden">
                   <div className="relative flex aspect-[3/2] items-center justify-center">
                     <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <motion.div
+                      <m.div
                         layoutId={`image_${value._key}`}
                         className="absolute inset-0"
                         transition={{
@@ -164,7 +164,7 @@ export function PortableTextProduct({
                           className="mx-auto h-full overflow-hidden object-contain"
                           alt={value.title}
                         />
-                      </motion.div>
+                      </m.div>
                     </div>
                   </div>
                 </Dialog.Content>

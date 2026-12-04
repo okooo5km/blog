@@ -1,5 +1,5 @@
 'use client'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { X } from 'lucide-react'
 import React from 'react'
 
@@ -46,7 +46,7 @@ export function ParagraphCommentsHint({ postKey }: Props) {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
@@ -69,7 +69,7 @@ export function ParagraphCommentsHint({ postKey }: Props) {
           >
             <X className="h-3 w-3" />
           </button>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

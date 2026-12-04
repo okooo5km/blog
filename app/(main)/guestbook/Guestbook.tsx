@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import React from 'react'
 
 import { UserArrowLeftIcon } from '~/assets'
-import { ClientOnly } from '~/components/ClientOnly'
+import { ClerkIsland } from '~/components/clerk/ClerkIsland'
 import { Button } from '~/components/ui/Button'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 
@@ -17,18 +17,27 @@ export function Guestbook(props: { messages?: GuestbookDto[] }) {
 
   return (
     <section className="max-w-2xl">
-      <ClientOnly><SignedOut>
-        <SignInButton mode="modal" forceRedirectUrl={pathname}>
-          <Button type="button">
-            <UserArrowLeftIcon className="mr-1 h-5 w-5" />
-            登录后才可以留言噢
-          </Button>
-        </SignInButton>
-      </SignedOut>
+      <ClerkIsland
+        fallback={
+          <div
+            aria-hidden
+            className="h-10 w-48 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-800"
+          />
+        }
+      >
+        <SignedOut>
+          <SignInButton mode="modal" forceRedirectUrl={pathname}>
+            <Button type="button">
+              <UserArrowLeftIcon className="mr-1 h-5 w-5" />
+              登录后才可以留言噢
+            </Button>
+          </SignInButton>
+        </SignedOut>
 
-      <SignedIn>
-        <GuestbookInput />
-      </SignedIn></ClientOnly>
+        <SignedIn>
+          <GuestbookInput />
+        </SignedIn>
+      </ClerkIsland>
 
       <GuestbookFeeds messages={props.messages} />
     </section>

@@ -1,4 +1,4 @@
-import { clsxm } from '@zolplay/utils'
+import { clsxm } from '~/lib/cn'
 
 export function Prose({
   children,

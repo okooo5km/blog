@@ -1,5 +1,6 @@
-import { clsxm } from '@zolplay/utils'
 import Image, { type ImageProps } from 'next/image'
+
+import { clsxm } from '~/lib/cn'
 
 type BleedThroughImageProps = ImageProps & {
   dimensions: {

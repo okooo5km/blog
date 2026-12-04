@@ -5,6 +5,8 @@ import { Suspense } from 'react'
 import { Footer } from '~/app/(main)/Footer'
 import { Header } from '~/app/(main)/Header'
 import { QueryProvider } from '~/app/QueryProvider'
+import { ClerkHost } from '~/components/clerk/ClerkHost'
+import { MotionProvider } from '~/components/MotionProvider'
 
 export default function BlogLayout({
   children,
@@ -22,16 +24,18 @@ export default function BlogLayout({
         </div>
       </div>
 
-      <QueryProvider>
-        <div className="relative text-zinc-800 dark:text-zinc-200">
-          <Header />
-          <main>{children}</main>
-          <Suspense>
-            <Footer />
-          </Suspense>
-        </div>
-      </QueryProvider>
-
+      <MotionProvider>
+        <QueryProvider>
+          <div className="relative text-zinc-800 dark:text-zinc-200">
+            <Header />
+            <main>{children}</main>
+            <Suspense>
+              <Footer />
+            </Suspense>
+          </div>
+          <ClerkHost />
+        </QueryProvider>
+      </MotionProvider>
     </>
   )
 }

@@ -1,5 +1,5 @@
 'use client'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
 
@@ -20,7 +20,7 @@ export function Newsletter() {
       </p>
       <AnimatePresence mode="wait">
         {!isQRCodeVisible ? (
-          <motion.div
+          <m.div
             key="cta"
             className="mt-6 flex h-10 justify-center"
             initial={{ opacity: 0, y: 8 }}
@@ -34,9 +34,9 @@ export function Newsletter() {
             >
               查看二维码
             </Button>
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="qrcode"
             className="mt-6 flex flex-col items-center"
             initial={{ opacity: 0, y: 8 }}
@@ -55,7 +55,7 @@ export function Newsletter() {
             <p className="mt-3 text-center text-sm text-zinc-600 dark:text-zinc-400">
               扫描上方二维码关注公众号
             </p>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

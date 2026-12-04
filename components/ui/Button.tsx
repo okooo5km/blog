@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { clsxm } from '@zolplay/utils'
 import Link from 'next/link'
+
+import { clsxm } from '~/lib/cn'
 
 const variantStyles = {
   primary:

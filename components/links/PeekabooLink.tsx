@@ -1,8 +1,7 @@
 'use client'
 
-import { clsxm } from '@zolplay/utils'
 import { AnimatePresence } from 'framer-motion'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import Image from 'next/image'
 import Link, { type LinkProps } from 'next/link'
 import React from 'react'
@@ -10,6 +9,7 @@ import React from 'react'
 import { RichLink } from '~/components/links/RichLink'
 import { HoverCard } from '~/components/ui/HoverCard'
 import { env } from '~/env.mjs'
+import { clsxm } from '~/lib/cn'
 import { makeBlurDataURL } from '~/lib/image'
 
 type PeekabooLinkProps = LinkProps &
@@ -72,7 +72,7 @@ export function PeekabooLink({
         {isOpen && (
           <HoverCard.Portal forceMount>
             <HoverCard.Content asChild collisionPadding={250}>
-              <motion.div
+              <m.div
                 className="pointer-events-none relative z-50 w-[400px] origin-top overflow-hidden !p-0"
                 initial={{
                   opacity: 0,
@@ -106,7 +106,7 @@ export function PeekabooLink({
                   height={250}
                   unoptimized
                 />
-              </motion.div>
+              </m.div>
             </HoverCard.Content>
           </HoverCard.Portal>
         )}

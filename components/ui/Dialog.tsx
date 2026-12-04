@@ -1,10 +1,10 @@
 'use client'
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { clsxm } from '@zolplay/utils'
 import * as React from 'react'
 
 import { XSquareIcon } from '~/assets'
+import { clsxm } from '~/lib/cn'
 
 const Root = DialogPrimitive.Root
 

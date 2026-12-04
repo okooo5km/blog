@@ -5,7 +5,7 @@ import {
   useMotionTemplate,
   useMotionValue,
 } from 'framer-motion'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
 
@@ -64,7 +64,7 @@ export function ProjectCard({ project }: { project: Project }) {
 
       <AnimatePresence>
         {isHovering && (
-          <motion.footer
+          <m.footer
             className="pointer-events-none absolute -inset-x-4 -inset-y-6 z-30 select-none px-4 py-6 sm:-inset-x-6 sm:rounded-2xl sm:px-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -83,7 +83,7 @@ export function ProjectCard({ project }: { project: Project }) {
             <p className="mt-2 text-sm text-zinc-600 opacity-50 dark:text-zinc-400">
               {description}
             </p>
-          </motion.footer>
+          </m.footer>
         )}
       </AnimatePresence>
     </Card>

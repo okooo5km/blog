@@ -1,8 +1,9 @@
 'use client'
 
-import { clsxm } from '@zolplay/utils'
-import { motion, useScroll, type Variants } from 'framer-motion'
+import { m, useScroll, type Variants } from 'framer-motion'
 import React from 'react'
+
+import { clsxm } from '~/lib/cn'
 
 interface HeadingNode {
   _type: 'span'
@@ -101,14 +102,14 @@ export function BlogPostTableOfContents({ headings }: { headings: Node[] }) {
   }, [outline, scrollY])
 
   return (
-    <motion.ul
+    <m.ul
       initial="hidden"
       animate="visible"
       variants={listVariants}
       className="group pointer-events-auto flex flex-col space-y-2 text-zinc-500"
     >
       {outline.map((node) => (
-        <motion.li
+        <m.li
           key={node.id}
           variants={itemVariants}
           className={clsxm(
@@ -124,8 +125,8 @@ export function BlogPostTableOfContents({ headings }: { headings: Node[] }) {
           <a href={`#${node.id}`} className="block w-full">
             {node.text}
           </a>
-        </motion.li>
+        </m.li>
       ))}
-    </motion.ul>
+    </m.ul>
   )
 }

@@ -1,8 +1,8 @@
 // 'use client'
 //
 // import { Portal } from '@headlessui/react'
-// import { clsxm } from '@zolplay/utils'
-// import { AnimatePresence, motion } from 'framer-motion'
+// import { clsxm } from '~/lib/cn'
+// import { AnimatePresence, m } from 'framer-motion'
 // import { useAtom } from 'jotai/index'
 // import { atomWithStorage } from 'jotai/utils'
 // import React, { Fragment } from 'react'
@@ -71,7 +71,7 @@
 //             {tooltipOpen && (
 //               <Tooltip.Portal forceMount>
 //                 <Tooltip.Content asChild>
-//                   <motion.div
+//                   <m.div
 //                     initial={{ opacity: 0, scale: 0.96 }}
 //                     animate={{ opacity: 1, scale: 1 }}
 //                     exit={{ opacity: 0, scale: 0.95 }}
@@ -82,7 +82,7 @@
 //                       {connection === 'connecting' && '连接中...'}
 //                       {connection === 'failed' && '连接失败'}
 //                     </Balancer>
-//                   </motion.div>
+//                   </m.div>
 //                 </Tooltip.Content>
 //               </Tooltip.Portal>
 //             )}
@@ -247,7 +247,7 @@
 // function Cursor({ color, x, y, isDown }: CursorProps) {
 //   return (
 //     <>
-//       <motion.span
+//       <m.span
 //         className="pointer-events-none absolute left-0 top-0 flex select-none rounded-full opacity-60 will-change-transform"
 //         animate={{
 //           x,
@@ -263,7 +263,7 @@
 //         <span className="absolute left-0 top-0 block h-40 w-40 origin-center -translate-x-[calc(50%-6px)] -translate-y-[calc(50%-6px)] transform-gpu bg-[radial-gradient(50%_50%_at_50%_50%,rgba(25,25,25,0.05)_0%,rgba(25,25,25,0)_100%)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,rgba(222,222,222,0.04)_0%,rgba(222,222,222,0)_100%)]" />
 //         <AnimatePresence>
 //           {isDown && (
-//             <motion.span
+//             <m.span
 //               className="absolute h-2 w-2 rounded-full"
 //               style={{ backgroundColor: color }}
 //               initial={{ scale: 1, opacity: 0 }}
@@ -282,7 +282,7 @@
 //             color,
 //           }}
 //         />
-//       </motion.span>
+//       </m.span>
 //     </>
 //   )
 // }

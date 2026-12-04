@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
 
@@ -52,7 +52,7 @@ export function Activity() {
       <Tooltip.Root open={open} onOpenChange={setOpen}>
         <Tooltip.Trigger asChild>
           <div className="pointer-events-auto relative flex items-center">
-            <motion.div
+            <m.div
               className="absolute left-1 top-1 h-6 w-6 select-none rounded-[6px] bg-zinc-500/10 dark:bg-zinc-200/10"
               animate={{ opacity: [0, 0.65, 0], scale: [1, 1.4, 1] }}
               transition={{
@@ -76,13 +76,13 @@ export function Activity() {
           {open && (
             <Tooltip.Portal forceMount>
               <Tooltip.Content asChild>
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
                   5km 在使用 {appLabels[app] ?? app}
-                </motion.div>
+                </m.div>
               </Tooltip.Content>
             </Tooltip.Portal>
           )}

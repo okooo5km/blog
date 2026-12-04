@@ -1,5 +1,4 @@
 import { Card, Text, TextInput, Title } from '@tremor/react'
-import { extendDateTime, parseDateTime } from '@zolplay/utils'
 import { and, isNull, lte } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
@@ -11,10 +10,6 @@ import { newsletters, subscribers } from '~/db/schema'
 import NewslettersTemplate from '~/emails/NewslettersTemplate'
 import { env } from '~/env.mjs'
 import { getResend } from '~/lib/mail'
-
-extendDateTime({
-  timezone: true,
-})
 
 const CreateNewsletterSchema = z.object({
   subject: z.string().min(1),
@@ -72,10 +67,7 @@ export default function CreateNewsletterPage() {
       // 记录到数据库
       await db.insert(newsletters).values({
         ...data,
-        sentAt: parseDateTime({
-          date: new Date(),
-          timezone: 'Asia/Shanghai',
-        })?.toDate(),
+        sentAt: new Date(),
       })
 
       redirect('/admin/newsletters')

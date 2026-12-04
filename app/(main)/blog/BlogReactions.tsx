@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  motion,
+  m,
   type MotionValue,
   useMotionValue,
   useSpring,
@@ -60,7 +60,7 @@ export function BlogReactions({
   })
 
   return (
-    <motion.div
+    <m.div
       className="pointer-events-auto flex w-12 flex-col items-center justify-center gap-8 rounded-3xl bg-gradient-to-b from-zinc-100/80 to-white/90 px-1 pb-8 pt-4 ring-1 ring-zinc-400/10 backdrop-blur-lg dark:from-zinc-800/80 dark:to-zinc-950/80 dark:ring-zinc-500/10"
       onMouseMove={onMouseMove}
       onMouseLeave={() => mouseY.set(Infinity)}
@@ -93,7 +93,7 @@ export function BlogReactions({
         />
       ))}
       {mutation.isError && <span role="status" className="text-xs">{mutation.error.message}</span>}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -126,7 +126,7 @@ function ReactIcon({
   })
 
   return (
-    <motion.button
+    <m.button
       ref={ref}
       type="button"
       style={{ height }}
@@ -149,6 +149,6 @@ function ReactIcon({
       <span className="absolute -bottom-6 left-0 flex w-full items-center justify-center whitespace-nowrap text-[12px] font-semibold text-zinc-700/30 dark:text-zinc-200/25">
         {prettifyNumber(count, true)}
       </span>
-    </motion.button>
+    </m.button>
   )
 }

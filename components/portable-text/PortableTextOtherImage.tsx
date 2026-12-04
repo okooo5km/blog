@@ -3,12 +3,12 @@
 
 import { type PortableTextComponentProps } from '@portabletext/react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { clsxm } from '@zolplay/utils'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { clsxm } from '~/lib/cn'
 
 export function PortableTextOtherImage({
   value,
@@ -41,7 +41,7 @@ export function PortableTextOtherImage({
                 hasLabel ? 'rounded-2xl bg-zinc-100 p-2 dark:bg-zinc-800' : ''
               )}
             >
-              <motion.div className="relative" layoutId={`image_${value._key}`}>
+              <m.div className="relative" layoutId={`image_${value._key}`}>
                 <Dialog.Trigger>
                   <img
                     src={value.url}
@@ -52,7 +52,7 @@ export function PortableTextOtherImage({
                     alt={value.label || ''}
                   />
                 </Dialog.Trigger>
-              </motion.div>
+              </m.div>
               {hasLabel && (
                 <span className="flex w-full items-center justify-center text-center text-sm font-medium text-zinc-500 dark:text-zinc-400">
                   {value.label}
@@ -68,7 +68,7 @@ export function PortableTextOtherImage({
               <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
                 {/* Overlay */}
                 <Dialog.Overlay asChild>
-                  <motion.div
+                  <m.div
                     className="absolute inset-0 bg-black/50"
                     initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
                     animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
@@ -79,7 +79,7 @@ export function PortableTextOtherImage({
                 <Dialog.Content className="w-full overflow-hidden">
                   <div className="relative flex aspect-[3/2] items-center justify-center">
                     <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <motion.div
+                      <m.div
                         layoutId={`image_${value._key}`}
                         className="absolute inset-0"
                         transition={{
@@ -94,7 +94,7 @@ export function PortableTextOtherImage({
                           className="mx-auto h-full overflow-hidden object-contain"
                           alt={value.label || ''}
                         />
-                      </motion.div>
+                      </m.div>
                     </div>
                   </div>
                 </Dialog.Content>

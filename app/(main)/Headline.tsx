@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import Balancer from 'react-wrap-balancer'
 
 import { BulbIcon, CometIcon, DesignerIcon, HammerIcon } from '~/assets'
@@ -54,7 +54,7 @@ function Founder() {
 export function Headline() {
   return (
     <div className="max-w-2xl">
-      <motion.h1
+      <m.h1
         className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl"
         initial={false}
         animate={{ opacity: 1, y: 0 }}
@@ -69,8 +69,8 @@ export function Headline() {
         <div className="mt-4">
           <OCD /> • <Founder />
         </div>
-      </motion.h1>
-      <motion.p
+      </m.h1>
+      <m.p
         className="mt-6 text-base text-zinc-600 dark:text-zinc-400"
         initial={false}
         animate={{ opacity: 1, y: 0 }}
@@ -88,8 +88,8 @@ export function Headline() {
           🎯，用心打磨每一个作品 💪 探索软硬结合的无限可能 🔮，追求创新与卓越 🚀
           热爱分享，期待与你交流心得，共同成长！🌱
         </Balancer>
-      </motion.p>
-      <motion.div
+      </m.p>
+      <m.div
         className="mt-6 flex gap-6"
         initial={false}
         animate={{ opacity: 1, y: 0 }}
@@ -119,7 +119,7 @@ export function Headline() {
           platform="mail"
         />
         <SocialLink href="/feed.xml" platform="rss" aria-label="RSS 订阅" />
-      </motion.div>
+      </m.div>
     </div>
   )
 }

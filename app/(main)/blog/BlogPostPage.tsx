@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
@@ -63,7 +63,7 @@ export function BlogPostPage({
           </Button>
           <article data-postid={post._id}>
             <header className="relative flex flex-col items-center pb-5 after:absolute after:-bottom-1 after:block after:h-px after:w-full after:rounded after:bg-gradient-to-r after:from-zinc-400/20 after:via-zinc-200/10 after:to-transparent dark:after:from-zinc-600/20 dark:after:via-zinc-700/10">
-              <motion.div
+              <m.div
                 className="relative mb-8 aspect-[240/135] w-full md:mb-12"
                 initial={false}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -94,8 +94,8 @@ export function BlogPostPage({
                   sizes="(max-width: 768px) 100vw, 672px"
                   fill
                 />
-              </motion.div>
-              <motion.div
+              </m.div>
+              <m.div
                 className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-zinc-600/80 dark:text-zinc-400/80"
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -125,8 +125,8 @@ export function BlogPostPage({
                   <ScriptIcon />
                   <span>{post.categories.join(', ')}</span>
                 </span>
-              </motion.div>
-              <motion.h1
+              </m.div>
+              <m.h1
                 className="mt-6 w-full text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl"
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -139,8 +139,8 @@ export function BlogPostPage({
                 }}
               >
                 <Balancer>{post.title}</Balancer>
-              </motion.h1>
-              <motion.p
+              </m.h1>
+              <m.p
                 className="my-5 w-full text-sm font-medium text-zinc-500"
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -153,8 +153,8 @@ export function BlogPostPage({
                 }}
               >
                 {post.description}
-              </motion.p>
-              <motion.div
+              </m.p>
+              <m.div
                 className="flex w-full items-center space-x-4 text-sm font-medium text-zinc-700/50 dark:text-zinc-300/50"
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -178,7 +178,7 @@ export function BlogPostPage({
                   <HourglassIcon />
                   <span>{post.readingTime.toFixed(0)}分钟阅读</span>
                 </span>
-              </motion.div>
+              </m.div>
             </header>
             <ParagraphCommentsHint postKey={post._id} />
             <Prose className="mt-8">

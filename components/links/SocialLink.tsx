@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import Link, { type LinkProps } from 'next/link'
 import React from 'react'
 
@@ -119,13 +119,13 @@ export function SocialLink({
           {open && (
             <Tooltip.Portal forceMount>
               <Tooltip.Content asChild>
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
                   {info.label}
-                </motion.div>
+                </m.div>
               </Tooltip.Content>
             </Tooltip.Portal>
           )}

@@ -2,7 +2,7 @@
 
 import { type PortableTextComponentProps } from '@portabletext/react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
@@ -28,13 +28,13 @@ export function PortableTextLatex({
         <AnimatePresence>
           {!isZoomed && (
             <div>
-              <motion.div className="relative">
+              <m.div className="relative">
                 <Dialog.Trigger className="w-full">
                   <div className="rounded-xl py-1 md:rounded-3xl">
                     {<Latex body={value.body ?? ''} displayMode />}
                   </div>
                 </Dialog.Trigger>
-              </motion.div>
+              </m.div>
             </div>
           )}
         </AnimatePresence>
@@ -45,7 +45,7 @@ export function PortableTextLatex({
               <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
                 {/* Overlay */}
                 <Dialog.Overlay asChild>
-                  <motion.div
+                  <m.div
                     className="absolute inset-0 bg-black/50"
                     initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
                     animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
@@ -56,7 +56,7 @@ export function PortableTextLatex({
                 <Dialog.Content className="w-full overflow-hidden">
                   <div className="relative flex aspect-[3/2] items-center justify-center">
                     <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <motion.div
+                      <m.div
                         className="absolute inset-0"
                         transition={{
                           type: 'spring',
@@ -68,7 +68,7 @@ export function PortableTextLatex({
                         <div className="rounded-xl py-1 md:rounded-3xl">
                           {<Latex body={value.body ?? ''} displayMode />}
                         </div>
-                      </motion.div>
+                      </m.div>
                     </div>
                   </div>
                 </Dialog.Content>

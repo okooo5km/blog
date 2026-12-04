@@ -1,10 +1,9 @@
-import { type ComponentProps } from '@zolplay/react'
-import { clsxm } from '@zolplay/utils'
 import Image from 'next/image'
 import Link, { type LinkProps } from 'next/link'
 
 import portraitImage from '~/assets/Portrait.webp'
 import portraitAltImage from '~/assets/PortraitAlt.jpg'
+import { clsxm } from '~/lib/cn'
 
 function AvatarContainer({ className, ...props }: ComponentProps) {
   return (

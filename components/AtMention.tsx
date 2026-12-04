@@ -1,5 +1,6 @@
-import { clsxm } from '@zolplay/utils'
 import React from 'react'
+
+import { clsxm } from '~/lib/cn'
 
 interface AtMentionProps {
   children: React.ReactNode

@@ -1,9 +1,10 @@
 'use client'
 
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { clsxm } from '@zolplay/utils'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import * as React from 'react'
+
+import { clsxm } from '~/lib/cn'
 
 const { Root, Trigger, Portal, Anchor } = PopoverPrimitive
 
@@ -60,14 +61,14 @@ export function ElegantPopover({
               className={contentClassName}
               asChild
             >
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, scale: 0.96, y: 4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 4 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
               >
                 {content}
-              </motion.div>
+              </m.div>
             </Popover.Content>
           </Popover.Portal>
         )}

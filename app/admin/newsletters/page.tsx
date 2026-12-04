@@ -8,12 +8,12 @@ import {
   TableRow,
   Title,
 } from '@tremor/react'
-import { parseDateTime } from '@zolplay/utils'
 import { desc, sql } from 'drizzle-orm'
 
 import { Button } from '~/components/ui/Button'
 import { db } from '~/db'
 import { newsletters } from '~/db/schema'
+import { parseDateTime } from '~/lib/date'
 
 export default async function AdminNewslettersPage() {
   const [count] = await db.all<{ total: number }>(

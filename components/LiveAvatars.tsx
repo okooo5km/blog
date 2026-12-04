@@ -1,4 +1,4 @@
-// import { AnimatePresence, motion } from 'framer-motion'
+// import { AnimatePresence, m } from 'framer-motion'
 // import Image from 'next/image'
 // import React from 'react'
 // import Balancer from 'react-wrap-balancer'
@@ -39,16 +39,16 @@
 //           <div className="pointer-events-auto flex h-10 select-none place-content-center place-items-center -space-x-2">
 //             <AnimatePresence>
 //               {hasMore && (
-//                 <motion.div key="more" className="" {...animationProps}>
+//                 <m.div key="more" className="" {...animationProps}>
 //                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-xs font-bold ring-2 ring-zinc-100 dark:bg-zinc-700 dark:text-zinc-200 dark:ring-zinc-900">
 //                     <span className="-translate-x-px">
 //                       +{others.length - MAX_OTHERS}
 //                     </span>
 //                   </span>
-//                 </motion.div>
+//                 </m.div>
 //               )}
 //               {shownOthers.map((other) => (
-//                 <motion.div
+//                 <m.div
 //                   key={other.connectionId}
 //                   className="flex items-center justify-center"
 //                   {...animationProps}
@@ -64,7 +64,7 @@
 //                     priority
 //                     unoptimized
 //                   />
-//                 </motion.div>
+//                 </m.div>
 //               ))}
 //             </AnimatePresence>
 //           </div>
@@ -73,7 +73,7 @@
 //           {tooltipOpen && (
 //             <Tooltip.Portal forceMount>
 //               <Tooltip.Content asChild>
-//                 <motion.div
+//                 <m.div
 //                   initial={{ opacity: 0, scale: 0.96 }}
 //                   animate={{ opacity: 1, scale: 1 }}
 //                   exit={{ opacity: 0, scale: 0.95 }}
@@ -81,7 +81,7 @@
 //                   <Balancer>
 //                     其他 <b>{others.length}</b> 个小伙伴也在阅读
 //                   </Balancer>
-//                 </motion.div>
+//                 </m.div>
 //               </Tooltip.Content>
 //             </Tooltip.Portal>
 //           )}

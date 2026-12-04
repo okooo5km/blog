@@ -2,10 +2,9 @@
 
 import { useUser } from '@clerk/nextjs'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { clsxm } from '@zolplay/utils'
 import {
   AnimatePresence,
-  motion,
+  m,
   useMotionTemplate,
   useMotionValue,
 } from 'framer-motion'
@@ -32,6 +31,7 @@ import { RichLink } from '~/components/links/RichLink'
 import { LoadingSpinner } from '~/components/LoadingSpinner'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
+import { clsxm } from '~/lib/cn'
 import { parseDisplayName } from '~/lib/string'
 
 const MAX_MESSAGE_LENGTH = 600
@@ -280,7 +280,7 @@ export function GuestbookInput() {
       )}
       onMouseMove={handleMouseMove}
     >
-      <motion.div
+      <m.div
         className="pointer-events-none absolute -inset-px z-0 rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         style={{ background }}
         aria-hidden="true"
@@ -334,7 +334,7 @@ export function GuestbookInput() {
       <div className="z-10 ml-2 flex-1 shrink-0 md:ml-4">
         <AnimatePresence>
           {replyingTo && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -356,7 +356,7 @@ export function GuestbookInput() {
               >
                 <XSquareIcon className="h-3.5 w-3.5" />
               </button>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
         <div className="relative">
@@ -390,7 +390,7 @@ export function GuestbookInput() {
           {/* 用户列表 */}
           <AnimatePresence>
             {showUserList && filteredUsers.length > 0 && (
-              <motion.div
+              <m.div
                 ref={userListRef}
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -423,7 +423,7 @@ export function GuestbookInput() {
                     </span>
                   </button>
                 ))}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -456,7 +456,7 @@ export function GuestbookInput() {
           </span>
           <AnimatePresence>
             {message.length > 0 && (
-              <motion.aside
+              <m.aside
                 key="send-button-wrapper"
                 initial={{ opacity: 0, scale: 0.96, y: 8 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -477,7 +477,7 @@ export function GuestbookInput() {
                 <ElegantTooltip
                   content={isPreviewing ? '关闭预览' : '预览一下'}
                 >
-                  <motion.button
+                  <m.button
                     className="appearance-none"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -490,11 +490,11 @@ export function GuestbookInput() {
                     ) : (
                       <EyeOpenIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
                     )}
-                  </motion.button>
+                  </m.button>
                 </ElegantTooltip>
 
                 <ElegantTooltip content={isLoading ? "正在发送..." : "发送"}>
-                  <motion.button
+                  <m.button
                     className="appearance-none"
                     whileHover={{ scale: isLoading ? 1 : 1.05 }}
                     whileTap={{ scale: isLoading ? 1 : 0.95 }}
@@ -507,9 +507,9 @@ export function GuestbookInput() {
                     ) : (
                       <TiltedSendIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
                     )}
-                  </motion.button>
+                  </m.button>
                 </ElegantTooltip>
-              </motion.aside>
+              </m.aside>
             )}
           </AnimatePresence>
           <div

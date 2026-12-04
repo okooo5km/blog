@@ -1,9 +1,10 @@
 'use client'
 
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
-import { clsxm } from '@zolplay/utils'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import * as React from 'react'
+
+import { clsxm } from '~/lib/cn'
 
 const { Provider, Root, Trigger, Portal } = TooltipPrimitive
 
@@ -51,13 +52,13 @@ export function ElegantTooltip({
           {open && (
             <Tooltip.Portal forceMount>
               <Tooltip.Content asChild className={contentClassName}>
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
                   {content}
-                </motion.div>
+                </m.div>
               </Tooltip.Content>
             </Tooltip.Portal>
           )}

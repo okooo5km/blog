@@ -59,6 +59,7 @@ export async function BlogArchive({ page = 1 }: { page?: number }) {
         <BlogPosts
           limit={BLOG_PAGE_SIZE}
           offset={(page - 1) * BLOG_PAGE_SIZE}
+          prioritizeFirst={page === 1}
         />
       </div>
       <nav

@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { useTheme } from 'next-themes'
 import React from 'react'
 
@@ -55,13 +55,13 @@ export function ThemeSwitcher() {
           {open && (
             <Tooltip.Portal forceMount>
               <Tooltip.Content asChild>
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
                   {themes.find((t) => t.value === theme)?.label}
-                </motion.div>
+                </m.div>
               </Tooltip.Content>
             </Tooltip.Portal>
           )}

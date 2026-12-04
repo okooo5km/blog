@@ -2,9 +2,7 @@
 
 import 'dayjs/locale/zh-cn'
 
-import { SignedIn } from '@clerk/nextjs'
 import { useQuery } from '@tanstack/react-query'
-import { clsxm } from '@zolplay/utils'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import Image from 'next/image'
@@ -12,10 +10,11 @@ import React from 'react'
 import { useSnapshot } from 'valtio'
 
 import { UTurnLeftIcon } from '~/assets'
-import { ClientOnly } from '~/components/ClientOnly'
+import { useClerkSignedIn } from '~/components/clerk/clerk-store'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
+import { clsxm } from '~/lib/cn'
 import { parseDisplayName } from '~/lib/string'
 
 import { guestbookState, setMessages, setReplyingTo } from './guestbook.state'
@@ -100,6 +99,7 @@ function Message({
   onReply: (message: GuestbookDto) => void
 }) {
   const [highlighted, setHighlighted] = React.useState(false)
+  const signedIn = useClerkSignedIn()
 
   return (
     <div id={message.id} className="group/message relative pb-2">
@@ -153,7 +153,7 @@ function Message({
             >
               {dayjs(message.createdAt).locale('zh-cn').fromNow()}
             </time>
-            <ClientOnly><SignedIn>
+            {signedIn && (
               <ElegantTooltip content="回复">
                 <button
                   type="button"
@@ -163,7 +163,7 @@ function Message({
                   <UTurnLeftIcon className="h-3.5 w-3.5 text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300" />
                 </button>
               </ElegantTooltip>
-            </SignedIn></ClientOnly>
+            )}
           </div>
         </div>
         <div className="comment__message -mt-4 mb-1 pl-[3.25rem] text-sm">

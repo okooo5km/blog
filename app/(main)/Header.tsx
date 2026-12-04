@@ -1,34 +1,26 @@
 'use client'
 
 import {
-  SignedIn,
-  SignedOut,
-  SignInButton,
-  UserButton,
-  useUser,
-} from '@clerk/nextjs'
-import { clsxm } from '@zolplay/utils'
-import {
   AnimatePresence,
-  motion,
+  m,
   useMotionTemplate,
   useMotionValue,
 } from 'framer-motion'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 
 import { NavigationBar } from '~/app/(main)/NavigationBar'
 import { ThemeSwitcher } from '~/app/(main)/ThemeSwitcher'
-import {
-  GitHubBrandIcon,
-  GoogleBrandIcon,
-  MailIcon,
-  UserArrowLeftIcon,
-} from '~/assets'
+import { UserArrowLeftIcon } from '~/assets'
 import { Avatar } from '~/components/Avatar'
+import { useClerkStore } from '~/components/clerk/clerk-store'
+import { preloadClerkHost } from '~/components/clerk/ClerkHost'
+import { ClerkIsland } from '~/components/clerk/ClerkIsland'
 import { ClientOnly } from '~/components/ClientOnly'
 import { Container } from '~/components/ui/Container'
 import { Tooltip } from '~/components/ui/Tooltip'
+import { clsxm } from '~/lib/cn'
 import { clamp } from '~/lib/math'
 export function Header() {
   const isHomePage = usePathname() === '/'
@@ -155,7 +147,7 @@ export function Header() {
 
   return (
     <>
-      <motion.header
+      <m.header
         className={clsxm(
           'pointer-events-none relative z-50 mb-[var(--header-mb,0px)] flex flex-col',
           isHomePage
@@ -179,7 +171,7 @@ export function Header() {
                     'var(--header-position)' as React.CSSProperties['position'],
                 }}
               >
-                <motion.div
+                <m.div
                   className="top-[var(--avatar-top,theme(spacing.3))] w-full select-none"
                   style={{
                     position:
@@ -193,22 +185,22 @@ export function Header() {
                     stiffness: 200,
                   }}
                 >
-                  <motion.div
+                  <m.div
                     className="relative inline-flex"
                     layoutId="avatar"
                     layout
                     onContextMenu={onAvatarContextMenu}
                   >
-                    <motion.div
+                    <m.div
                       className="absolute left-0 top-3 origin-left opacity-[var(--avatar-border-opacity,0)] transition-opacity"
                       style={{
                         transform: avatarBorderTransform,
                       }}
                     >
                       <Avatar />
-                    </motion.div>
+                    </m.div>
 
-                    <motion.div
+                    <m.div
                       className="block h-16 w-16 origin-left"
                       style={{
                         transform: avatarTransform,
@@ -219,9 +211,9 @@ export function Header() {
                         alt={isShowingAltAvatar}
                         className="block h-full w-full"
                       />
-                    </motion.div>
-                  </motion.div>
-                </motion.div>
+                    </m.div>
+                  </m.div>
+                </m.div>
               </Container>
             </>
           )}
@@ -242,7 +234,7 @@ export function Header() {
             }}
           >
             <div className="relative flex gap-4">
-              <motion.div
+              <m.div
                 className="flex flex-1"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -254,7 +246,7 @@ export function Header() {
               >
                 <AnimatePresence>
                   {!isHomePage && (
-                    <motion.div
+                    <m.div
                       layoutId="avatar"
                       layout
                       onContextMenu={onAvatarContextMenu}
@@ -262,28 +254,30 @@ export function Header() {
                       <Avatar>
                         <Avatar.Image alt={isShowingAltAvatar} />
                       </Avatar>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </m.div>
               <div className="flex flex-1 justify-end md:justify-center">
                 <NavigationBar.Mobile className="pointer-events-auto relative z-50 md:hidden" />
                 <NavigationBar.Desktop className="pointer-events-auto relative z-50 hidden md:block" />
               </div>
-              <motion.div
+              <m.div
                 className="flex justify-end gap-3 md:flex-1"
                 initial={{ opacity: 0, y: -20, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
               >
-                <ClientOnly><UserInfo /></ClientOnly>
+                <ClientOnly>
+                  <HeaderAuth />
+                </ClientOnly>
                 <div className="pointer-events-auto">
                   <ThemeSwitcher />
                 </div>
-              </motion.div>
+              </m.div>
               {/* 
               <AnimatePresence>
                 {!isHomePage && (
-                  <motion.div
+                  <m.div
                     className="absolute left-14 top-1 flex h-8 items-center"
                     initial={{ opacity: 0, scale: 0.3 }}
                     animate={{
@@ -293,103 +287,129 @@ export function Header() {
                     }}
                   >
                     <Activity />
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence> */}
             </div>
           </Container>
         </div>
-      </motion.header>
+      </m.header>
       {isHomePage && <div className="h-[--content-offset]" />}
     </>
   )
 }
 
-function UserInfo() {
-  const [tooltipOpen, setTooltipOpen] = React.useState(false)
-  const pathname = usePathname()
-  const { user } = useUser()
-  const StrategyIcon = React.useMemo(() => {
-    const strategy = user?.primaryEmailAddress?.verification.strategy
-    if (!strategy) {
-      return null
-    }
+const importHeaderUserInfo = () => import('~/app/(main)/HeaderUserInfo')
+const HeaderUserInfo = dynamic(importHeaderUserInfo, { ssr: false })
 
-    switch (strategy) {
-      case 'from_oauth_github':
-        return GitHubBrandIcon as (
-          props: React.ComponentProps<'svg'>
-        ) => React.JSX.Element
-      case 'from_oauth_google':
-        return GoogleBrandIcon
-      default:
-        return MailIcon
+// Clerk 相关 cookie：__session / __client_uat（开发实例带后缀）。
+// __client_uat 为 0 表示已登出。
+function hasClerkSession() {
+  return document.cookie.split(';').some((item) => {
+    const [rawName, ...rest] = item.trim().split('=')
+    const value = rest.join('=')
+    if (rawName === '__session' || rawName.startsWith('__session_')) {
+      return !!value
     }
-  }, [user?.primaryEmailAddress?.verification.strategy])
+    if (rawName === '__client_uat' || rawName.startsWith('__client_uat_')) {
+      return !!value && value !== '0'
+    }
+    return false
+  })
+}
+
+/**
+ * 默认只渲染一个静态登录按钮，不加载 clerk-js。
+ * 以下任一情况会切换为 Clerk 岛屿（由 (main) 布局里唯一的 ClerkHost 提供上下文）：
+ * - 已有 Clerk 会话 cookie：直接显示头像；
+ * - 点击登录按钮：加载后立即弹出登录窗口；
+ * - Host 已被其他地方激活（评论、留言墙等）：由 Clerk 驱动，登录后头像自动出现，
+ *   未登录时 SignedOut 按钮走 Clerk modal，已登录用户绝不会再触发 openSignIn。
+ */
+function HeaderAuth() {
+  // HeaderAuth 位于 ClientOnly 之下（仅客户端挂载后渲染），可安全同步读取 cookie
+  const [hasSession] = React.useState(() => hasClerkSession())
+  const [requested, setRequested] = React.useState(false)
+  const hostActive = useClerkStore((s) => s.active)
+  // Clerk 尚未加载完成（signedIn 为 null）前，一直保留静态登录按钮，避免空档
+  const clerkResolved = useClerkStore((s) => s.signedIn !== null)
+
+  const requestSignIn = () => {
+    preloadClerkHost()
+    void importHeaderUserInfo()
+    setRequested(true)
+  }
+  const preload = () => {
+    preloadClerkHost()
+    void importHeaderUserInfo()
+  }
+
+  const showIsland = hasSession || requested || hostActive
+  const staticButton = (
+    <StaticSignInButton onClick={requestSignIn} onPreload={preload} />
+  )
+
+  if (showIsland) {
+    return (
+      <>
+        <ClerkIsland>
+          <HeaderUserInfo openSignInOnLoad={requested} />
+        </ClerkIsland>
+        {/* 已有会话 cookie 的用户大概率已登录，不闪登录按钮 */}
+        {!clerkResolved && !hasSession && staticButton}
+      </>
+    )
+  }
+
+  return staticButton
+}
+
+function StaticSignInButton({
+  onClick,
+  onPreload,
+}: {
+  onClick?: () => void
+  onPreload?: () => void
+}) {
+  const [tooltipOpen, setTooltipOpen] = React.useState(false)
 
   return (
-    <AnimatePresence>
-      <SignedIn key="user-info">
-        <motion.div
-          className="pointer-events-auto relative flex h-10 items-center"
-          initial={{ opacity: 0, x: 25 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 25 }}
-        >
-          <UserButton
-            afterSignOutUrl={pathname}
-            appearance={{
-              elements: {
-                avatarBox: 'w-9 h-9 ring-2 ring-white/20',
-              },
-            }}
-          />
-          {StrategyIcon && (
-            <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-4 w-4 select-none items-center justify-center rounded-full bg-white dark:bg-zinc-900">
-              <StrategyIcon className="h-3 w-3" />
-            </span>
-          )}
-        </motion.div>
-      </SignedIn>
-      <SignedOut key="sign-in">
-        <motion.div
-          className="pointer-events-auto"
-          initial={{ opacity: 0, x: 25 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 25 }}
-        >
-          <Tooltip.Provider disableHoverableContent>
-            <Tooltip.Root open={tooltipOpen} onOpenChange={setTooltipOpen}>
-              <SignInButton mode="modal" forceRedirectUrl={pathname}>
-                <Tooltip.Trigger asChild>
-                  <button
-                    type="button"
-                    className="group h-10 rounded-full bg-gradient-to-b from-zinc-50/50 to-white/90 px-3 text-sm shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur transition dark:from-zinc-900/50 dark:to-zinc-800/90 dark:ring-white/10 dark:hover:ring-white/20"
-                  >
-                    <UserArrowLeftIcon className="h-5 w-5" />
-                  </button>
-                </Tooltip.Trigger>
-              </SignInButton>
+    <m.div
+      className="pointer-events-auto"
+      initial={{ opacity: 0, x: 25 }}
+      animate={{ opacity: 1, x: 0 }}
+    >
+      <Tooltip.Provider disableHoverableContent>
+        <Tooltip.Root open={tooltipOpen} onOpenChange={setTooltipOpen}>
+          <Tooltip.Trigger asChild>
+            <button
+              type="button"
+              className="group h-10 rounded-full bg-gradient-to-b from-zinc-50/50 to-white/90 px-3 text-sm shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur transition dark:from-zinc-900/50 dark:to-zinc-800/90 dark:ring-white/10 dark:hover:ring-white/20"
+              onPointerEnter={onPreload}
+              onFocus={onPreload}
+              onClick={onClick}
+            >
+              <UserArrowLeftIcon className="h-5 w-5" />
+            </button>
+          </Tooltip.Trigger>
 
-              <AnimatePresence>
-                {tooltipOpen && (
-                  <Tooltip.Portal forceMount>
-                    <Tooltip.Content asChild>
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                      >
-                        登录
-                      </motion.div>
-                    </Tooltip.Content>
-                  </Tooltip.Portal>
-                )}
-              </AnimatePresence>
-            </Tooltip.Root>
-          </Tooltip.Provider>
-        </motion.div>
-      </SignedOut>
-    </AnimatePresence>
+          <AnimatePresence>
+            {tooltipOpen && (
+              <Tooltip.Portal forceMount>
+                <Tooltip.Content asChild>
+                  <m.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                  >
+                    登录
+                  </m.div>
+                </Tooltip.Content>
+              </Tooltip.Portal>
+            )}
+          </AnimatePresence>
+        </Tooltip.Root>
+      </Tooltip.Provider>
+    </m.div>
   )
 }

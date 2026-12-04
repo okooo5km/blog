@@ -1,5 +1,6 @@
-import { clsxm } from '@zolplay/utils'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+
+import { clsxm } from '~/lib/cn'
 
 interface LoadingSpinnerProps {
   className?: string
@@ -14,7 +15,7 @@ export function LoadingSpinner({ className, size = 'md' }: LoadingSpinnerProps) 
   }
 
   return (
-    <motion.div
+    <m.div
       className={clsxm(
         'inline-block rounded-full border-2 border-current border-t-transparent',
         sizeClasses[size],

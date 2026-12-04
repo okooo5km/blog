@@ -1,6 +1,5 @@
 'use client'
 
-import { clsxm } from '@zolplay/utils'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -12,6 +11,7 @@ import {
   SubscriberIcon,
   TiltedSendIcon,
 } from '~/assets'
+import { clsxm } from '~/lib/cn'
 
 import logo from './../apple-icon.png'
 

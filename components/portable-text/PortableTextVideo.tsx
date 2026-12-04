@@ -2,12 +2,12 @@
 
 import { type PortableTextComponentProps } from '@portabletext/react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { clsxm } from '@zolplay/utils'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { clsxm } from '~/lib/cn'
 
 export function PortableTextVideo({
   value,
@@ -43,7 +43,7 @@ export function PortableTextVideo({
                 hasLabel ? 'p-2' : 'px-2 pt-2'
               )}
             >
-              <motion.div className="relative">
+              <m.div className="relative">
                 <Dialog.Trigger className="relative z-20 w-full cursor-zoom-in rounded-xl pt-[56.25%] dark:brightness-75 dark:transition-[filter] dark:hover:brightness-100">
                   <iframe
                     loading="lazy"
@@ -66,7 +66,7 @@ export function PortableTextVideo({
                     allowFullScreen
                   ></iframe>
                 </Dialog.Trigger>
-              </motion.div>
+              </m.div>
               {hasLabel && (
                 <span className="flex w-full items-center justify-center text-center text-sm font-medium text-zinc-500 dark:text-zinc-400">
                   {value.title}
@@ -82,7 +82,7 @@ export function PortableTextVideo({
               <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
                 {/* Overlay */}
                 <Dialog.Overlay asChild>
-                  <motion.div
+                  <m.div
                     className="absolute inset-0 bg-black/50"
                     initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
                     animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
@@ -93,7 +93,7 @@ export function PortableTextVideo({
                 <Dialog.Content className="w-full overflow-hidden">
                   <div className="relative flex aspect-[3/2] items-center justify-center">
                     <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <motion.div
+                      <m.div
                         layoutId={`image_${value._key}`}
                         className="absolute inset-0"
                         transition={{
@@ -115,7 +115,7 @@ export function PortableTextVideo({
                           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                           allowFullScreen
                         ></iframe>
-                      </motion.div>
+                      </m.div>
                     </div>
                   </div>
                 </Dialog.Content>

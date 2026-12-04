@@ -1,5 +1,6 @@
-import { clsxm } from '@zolplay/utils'
 import React from 'react'
+
+import { clsxm } from '~/lib/cn'
 
 type ContainerProps = React.ComponentPropsWithoutRef<'div'>
 
