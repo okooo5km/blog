@@ -5,6 +5,7 @@ import {
   NextResponse,
 } from 'next/server'
 
+import { canonicalPostSlugByLowercase } from '~/config/mixed-case-post-slugs'
 import { getIP } from '~/lib/ip'
 
 export const config = {
@@ -97,7 +98,33 @@ const handleWithClerk = clerkMiddleware(async (auth, req: NextRequest) => {
   }
 })
 
+// /blog/macos-dev-foo → /blog/macOS-dev-foo for slugs whose case was lost upstream.
+function redirectMixedCaseSlug(req: NextRequest) {
+  const match = req.nextUrl.pathname.match(/^\/blog\/([^/]+)\/?$/)
+  if (!match) {
+    return null
+  }
+  let slug: string
+  try {
+    slug = decodeURIComponent(match[1])
+  } catch {
+    return null
+  }
+  const canonical = canonicalPostSlugByLowercase.get(slug.toLowerCase())
+  if (!canonical || canonical === slug) {
+    return null
+  }
+  const url = req.nextUrl.clone()
+  url.pathname = `/blog/${encodeURIComponent(canonical)}`
+  return NextResponse.redirect(url, 301)
+}
+
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  const slugRedirect = redirectMixedCaseSlug(req)
+  if (slugRedirect) {
+    return slugRedirect
+  }
+
   if (canSkipClerk(req)) {
     return NextResponse.next()
   }
