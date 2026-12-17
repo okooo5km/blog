@@ -1,5 +1,4 @@
 import { type Metadata } from 'next'
-import Balancer from 'react-wrap-balancer'
 
 import { Container } from '~/components/ui/Container'
 import { fetchGuestbookMessages } from '~/db/queries/guestbook'
@@ -37,7 +36,7 @@ export default async function GuestBookPage() {
           欢迎来到我的留言墙
         </h1>
         <p className="mt-6 text-base text-zinc-600 dark:text-zinc-400">
-          <Balancer>{description}</Balancer>
+          <span className="block text-balance">{description}</span>
         </p>
       </header>
       <div className="mt-16 sm:mt-20">

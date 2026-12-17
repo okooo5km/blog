@@ -4,7 +4,6 @@ import { m } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
-import Balancer from 'react-wrap-balancer'
 
 import { BlogPostStateLoader } from '~/app/(main)/blog/BlogPostStateLoader'
 import { BlogReactions } from '~/app/(main)/blog/BlogReactions'
@@ -138,7 +137,7 @@ export function BlogPostPage({
                   delay: 0.2,
                 }}
               >
-                <Balancer>{post.title}</Balancer>
+                <span className="block text-balance">{post.title}</span>
               </m.h1>
               <m.p
                 className="my-5 w-full text-sm font-medium text-zinc-500"

@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Balancer from 'react-wrap-balancer'
 
 import { RichLink } from '~/components/links/RichLink'
 import { Container } from '~/components/ui/Container'
@@ -36,7 +35,7 @@ export default function AskMeAnythingPage() {
           Ask Me Anything / 一对一咨询
         </h1>
         <p className="my-6 text-base text-zinc-600 dark:text-zinc-400">
-          <Balancer>{description}</Balancer>
+          <span className="block text-balance">{description}</span>
         </p>
       </header>
 

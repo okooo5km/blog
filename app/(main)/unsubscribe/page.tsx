@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import Balancer from 'react-wrap-balancer'
 
 import { Container } from '~/components/ui/Container'
 
@@ -58,7 +57,7 @@ export default function UnsubscribePage() {
           🙏 感谢您的关注
         </h1>
         <p className="my-4 text-base text-zinc-600 dark:text-zinc-400">
-          <Balancer>{description}</Balancer>
+          <span className="block text-balance">{description}</span>
         </p>
       </header>
       <div className="mt-12 flex justify-center sm:mt-20">

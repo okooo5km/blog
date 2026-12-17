@@ -1,7 +1,6 @@
 'use client'
 
 import { m } from 'framer-motion'
-import Balancer from 'react-wrap-balancer'
 
 import { BulbIcon, CometIcon, DesignerIcon, HammerIcon } from '~/assets'
 import { SocialLink } from '~/components/links/SocialLink'
@@ -82,12 +81,12 @@ export function Headline() {
           delay: 0.1,
         }}
       >
-        <Balancer>
+        <span className="block text-balance">
           👋 <b>嗨，我是十里(5km)</b>
           —— 独立创客，极简创业探索者 ✨ 专注于数字/数码创作
           🎯，用心打磨每一个作品 💪 探索软硬结合的无限可能 🔮，追求创新与卓越 🚀
           热爱分享，期待与你交流心得，共同成长！🌱
-        </Balancer>
+        </span>
       </m.p>
       <m.div
         className="mt-6 flex gap-6"
