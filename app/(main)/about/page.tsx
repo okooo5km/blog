@@ -1,5 +1,6 @@
 import { type Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 
 import { Container } from '~/components/ui/Container'
 import { seo } from '~/lib/seo'
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
   openGraph: { title: '关于十里（5km）', url: '/about', type: 'profile' },
 }
 
+// 关于页暂时隐藏：改成 true 即可恢复（同时恢复 config/nav.ts、sitemap、llms.txt 中的入口）
+const ABOUT_PAGE_ENABLED = false
+
 export default function AboutPage() {
+  if (!ABOUT_PAGE_ENABLED) notFound()
+
   return (
     <Container className="mt-16 sm:mt-24">
       <script

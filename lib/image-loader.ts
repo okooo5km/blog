@@ -3,7 +3,7 @@
  *
  * Sanity 图片直接交给 Sanity CDN 做缩放和格式协商（免费），不经过 Cloudflare Images
  * 绑定：后者免费额度每月只有 5000 次 unique transformation，导入旧文章后很快耗尽，
- * 超额后 /_next/image 直接 403。其余图片（站内静态资源）仍走默认的 /_next/image。
+ * 超额后 /_next/image 直接 403。站内静态资源直接返回原文件。
  *
  * @author okooo5km(十里)
  */
@@ -28,5 +28,7 @@ export default function imageLoader({
     return url.toString()
   }
 
-  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${quality ?? 75}`
+  // 站内静态图（头像、AMA 截图等）都很小且带 hash 长缓存，直接返回原文件，
+  // 不再经过 Cloudflare Images（额度耗尽时 /_next/image 会 500）。
+  return src
 }

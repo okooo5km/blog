@@ -107,7 +107,7 @@ export function BlogPostPage({
                 }}
               >
                 <Link
-                  href="/about"
+                  href="/"
                   rel="author"
                   className="shrink-0 hover:text-lime-700 dark:hover:text-lime-400"
                 >

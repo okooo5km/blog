@@ -34,7 +34,7 @@ export const generateMetadata = async (props: {
       url: `/blog/${encodeURIComponent(post.slug)}`,
       publishedTime: post.publishedAt,
       modifiedTime: post._updatedAt,
-      authors: [new URL('/about', seo.url).href],
+      authors: [seo.url.href],
     },
     twitter: {
       images: [
@@ -100,8 +100,8 @@ export default async function BlogPage(props: {
             author: {
               '@type': 'Person',
               name: '十里（5km）',
-              '@id': new URL('/about#person', seo.url).href,
-              url: new URL('/about', seo.url).href,
+              '@id': new URL('/#person', seo.url).href,
+              url: seo.url.href,
             },
             inLanguage: 'zh-CN',
           }).replace(/</g, '\\u003c'),

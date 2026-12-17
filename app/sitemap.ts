@@ -6,7 +6,7 @@ import { getSitemapPosts } from '~/sanity/queries'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getSitemapPosts()
   return [
-    ...['/', '/blog', '/projects', '/guestbook', '/ama', '/about'].map(
+    ...['/', '/blog', '/projects', '/guestbook', '/ama'].map(
       (path) => ({
         url: new URL(path, seo.url).href,
       })
