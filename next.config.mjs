@@ -16,6 +16,9 @@ if (process.env.NODE_ENV === 'development') {
 const nextConfig = {
   outputFileTracingRoot: path.resolve(import.meta.dirname),
   images: {
+    // Sanity 图片走 Sanity CDN 缩放，避开 Cloudflare Images 免费额度（见 lib/image-loader.ts）
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
     remotePatterns: [
       {
         protocol: 'https',
