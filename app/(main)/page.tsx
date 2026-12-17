@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import React from 'react'
 
 import { BlogPosts } from '~/app/(main)/blog/BlogPosts'
@@ -33,14 +34,17 @@ export default async function BlogHomePage() {
             <BlogPosts />
             <NavigationLink
               href="/blog"
-              className="group inline-flex min-h-11 items-center gap-1 self-end rounded-lg px-2 text-sm font-medium text-zinc-600 transition-colors hover:text-lime-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-600 dark:text-zinc-400 dark:hover:text-lime-400"
+              className="group inline-flex min-h-11 items-center gap-2.5 self-end rounded-full py-1 pl-4 pr-1 text-sm font-medium text-zinc-600 transition-colors hover:text-lime-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-600 dark:text-zinc-400 dark:hover:text-lime-400"
             >
               更多文章
               <span
                 aria-hidden="true"
-                className="transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-zinc-900/5 transition group-hover:bg-lime-600 group-hover:text-white group-hover:ring-lime-600 dark:bg-zinc-800 dark:ring-white/10 dark:group-hover:bg-lime-400 dark:group-hover:text-zinc-900 dark:group-hover:ring-lime-400"
               >
-                →
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                  strokeWidth={2.25}
+                />
               </span>
             </NavigationLink>
           </div>

@@ -1,12 +1,10 @@
 import { notFound } from 'next/navigation'
-import Balancer from 'react-wrap-balancer'
 
-import { NavigationLink as Link } from '~/components/links/NavigationLink'
-import { PeekabooLink } from '~/components/links/PeekabooLink'
 import { SocialLink } from '~/components/links/SocialLink'
 import { Container } from '~/components/ui/Container'
 import { getAllLatestBlogPostSlugs } from '~/sanity/queries'
 
+import { BlogPagination } from './BlogPagination'
 import { BlogPosts } from './BlogPosts'
 
 const description =
@@ -38,18 +36,7 @@ export async function BlogArchive({ page = 1 }: { page?: number }) {
           技术、工具与独立开发笔记
         </h1>
         <p className="my-4 text-base text-zinc-600 dark:text-zinc-400">
-          <Balancer>{description}</Balancer>
-        </p>
-        <p className="my-4">
-          <Balancer>
-            💬
-            <strong> 新开始，新征途！</strong>
-            过去写的文章都在
-            <PeekabooLink href="https://blog.5km.studio">
-              原博客网站
-            </PeekabooLink>
-            ，也欢迎您去看看！👏
-          </Balancer>
+          <span className="block text-balance">{description}</span>
         </p>
         <p className="flex items-center">
           <SocialLink href="/feed.xml" platform="rss" />
@@ -62,31 +49,7 @@ export async function BlogArchive({ page = 1 }: { page?: number }) {
           prioritizeFirst={page === 1}
         />
       </div>
-      <nav
-        aria-label="文章分页"
-        className="mt-12 flex items-center justify-between text-sm"
-      >
-        {page > 1 ? (
-          <Link
-            href={page === 2 ? '/blog' : `/blog/page/${page - 1}`}
-            rel="prev"
-          >
-            ← 上一页
-          </Link>
-        ) : (
-          <span />
-        )}
-        <span>
-          第 {page} / {pages} 页
-        </span>
-        {page < pages ? (
-          <Link href={`/blog/page/${page + 1}`} rel="next">
-            下一页 →
-          </Link>
-        ) : (
-          <span />
-        )}
-      </nav>
+      <BlogPagination page={page} pages={pages} />
     </Container>
   )
 }
