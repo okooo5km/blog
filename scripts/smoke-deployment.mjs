@@ -37,7 +37,8 @@ for (const [path, status, expectedText] of checks) {
     // 图片不再走 /_next/image：Sanity 图由 Sanity CDN 缩放，站内静态图直出（见 lib/image-loader.ts）
     const sources = [...body.matchAll(/<img[^>]*?\ssrc="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&'))
     const sanity = sources.find((s) => s.startsWith('https://cdn.sanity.io/images/'))
-    const local = sources.find((s) => s.startsWith('/_next/static/media/'))
+    // 刚部署时首页可能仍是旧版缓存 HTML（静态图走 /_next/image），两种都接受
+    const local = sources.find((s) => s.startsWith('/_next/static/media/') || s.startsWith('/_next/image?'))
     assert.ok(sanity, 'Home page must contain Sanity CDN images')
     assert.ok(local, 'Home page must contain static images')
     for (const source of [sanity, local]) {
