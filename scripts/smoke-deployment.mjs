@@ -34,12 +34,18 @@ for (const [path, status, expectedText] of checks) {
   if (expectedText) assert.ok(body.includes(expectedText), `${path}: missing content`)
   console.log(`${response.status} ${path} ${Math.round(performance.now() - start)}ms`)
   if (path === '/') {
-    const source = body.match(/src="([^\"]*\/_next\/image\?[^\"]+)"/)?.[1]?.replaceAll('&amp;', '&')
-    assert.ok(source, 'Home page must contain optimized images')
-    const image = await fetch(new URL(source, base))
-    assert.equal(image.status, 200, 'Image optimizer must succeed')
-    assert.match(image.headers.get('content-type') ?? '', /^image\//)
-    console.log('200 image optimizer')
+    // 图片不再走 /_next/image：Sanity 图由 Sanity CDN 缩放，站内静态图直出（见 lib/image-loader.ts）
+    const sources = [...body.matchAll(/<img[^>]*?\ssrc="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&'))
+    const sanity = sources.find((s) => s.startsWith('https://cdn.sanity.io/images/'))
+    const local = sources.find((s) => s.startsWith('/_next/static/media/'))
+    assert.ok(sanity, 'Home page must contain Sanity CDN images')
+    assert.ok(local, 'Home page must contain static images')
+    for (const source of [sanity, local]) {
+      const image = await fetch(new URL(source, base))
+      assert.equal(image.status, 200, `${source}: image must load`)
+      assert.match(image.headers.get('content-type') ?? '', /^image\//)
+    }
+    console.log('200 home images (Sanity CDN + static)')
   }
 }
 
