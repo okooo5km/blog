@@ -39,7 +39,7 @@
 }
 
 @media (hover: hover) {
-  :where(:root:not([data-scrolling])) .post-card:hover h2 {
+  :where(:root[data-card-hover]) .post-card:hover h2 {
     color: var(--link);
   }
 }

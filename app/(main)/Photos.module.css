@@ -89,7 +89,7 @@
     transition-duration: 220ms;
   }
 
-  :where(:root:not([data-scrolling])) .gallery a.poster:hover:not(:active) {
+  :where(:root[data-card-hover]) .gallery a.poster:hover:not(:active) {
     scale: 1.02;
     box-shadow:
       0 0 0 1px var(--rim),

@@ -3,27 +3,40 @@
 import { domMax, LazyMotion, MotionConfig } from 'framer-motion'
 import { type ReactNode, useEffect } from 'react'
 
-// A stationary pointer crosses every card as the page scrolls. Only change
-// hover styles at the edges of a scroll, without re-rendering the page.
+// 首屏可能早于 JS 显示。只在监听器就绪且滚动停止后开启卡片悬停。
 function useCardHover() {
   useEffect(() => {
-    if (!window.matchMedia('(hover: hover)').matches) return
+    const hover = window.matchMedia('(hover: hover)')
     const root = document.documentElement
     let timer: number | undefined
-    function restore() {
-      root.removeAttribute('data-scrolling')
-      timer = undefined
-    }
+
     function onScroll() {
-      if (timer === undefined) root.setAttribute('data-scrolling', '')
+      if (timer === undefined) root.removeAttribute('data-card-hover')
       else window.clearTimeout(timer)
-      timer = window.setTimeout(restore, 100)
+      timer = window.setTimeout(() => {
+        root.setAttribute('data-card-hover', '')
+        timer = undefined
+      }, 100)
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
+
+    function disable() {
       window.removeEventListener('scroll', onScroll)
       window.clearTimeout(timer)
-      restore()
+      timer = undefined
+      root.removeAttribute('data-card-hover')
+    }
+
+    function syncHover() {
+      if (!hover.matches) return disable()
+      window.addEventListener('scroll', onScroll, { passive: true })
+      onScroll()
+    }
+
+    syncHover()
+    hover.addEventListener('change', syncHover)
+    return () => {
+      hover.removeEventListener('change', syncHover)
+      disable()
     }
   }, [])
 }

@@ -344,10 +344,10 @@ a.page-key:hover {
     transition: scale 150ms ease-out;
   }
   @media (hover: hover) {
-    :root[data-scrolling] .interactive-card {
+    :root:not([data-card-hover]) .interactive-card {
       transition-property: translate, scale;
     }
-    :where(:root:not([data-scrolling])) .interactive-card:hover {
+    :where(:root[data-card-hover]) .interactive-card:hover {
       translate: 0 -2px;
       box-shadow:
         0 2px 4px var(--shade),
