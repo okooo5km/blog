@@ -19,6 +19,9 @@ const nextConfig = {
     // Sanity 图片走 Sanity CDN 缩放，避开 Cloudflare Images 免费额度（见 lib/image-loader.ts）
     loader: 'custom',
     loaderFile: './lib/image-loader.ts',
+    // 2× 屏上的高光和列表封面分别需要 480px 和 960px，避免解码过大的图片。
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
+    deviceSizes: [640, 750, 828, 960, 1080, 1200, 1920, 2048, 3840],
     remotePatterns: [
       {
         protocol: 'https',

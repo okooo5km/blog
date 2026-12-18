@@ -11,13 +11,15 @@ export function Photos({ photos }: { photos: HeroPhoto[] }) {
   return (
     <Container className="mt-5 sm:mt-9">
       <ul className={styles.gallery} role="list" aria-label="高光">
-        {photos.map(({ _key, image, title, description, url }) => {
+        {photos.map(({ _key, image, title, description, url }, index) => {
           const href = title && url && /^https?:\/\//i.test(url) ? url : null
           const content = (
             <>
               <Image
                 src={image}
                 fill
+                loading={index < 4 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : 'auto'}
                 sizes="(min-width: 1024px) 240px, (min-width: 768px) 160px, 46vw"
                 alt=""
                 className="object-cover object-top"

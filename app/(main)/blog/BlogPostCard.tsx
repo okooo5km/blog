@@ -36,7 +36,7 @@ export function BlogPostCard({
   return (
     <Link
       href={`/blog/${slug}`}
-      className={`os-card media-frame post-card interactive-card group ${archive ? 'post-archive' : 'post-row'}`}
+      className={`os-card media-frame post-card interactive-card ${archive ? 'post-archive' : 'post-row'}`}
       title={title}
     >
       <div className="post-cover frame-image">
@@ -62,7 +62,7 @@ export function BlogPostCard({
             : 'min-w-0 self-center pr-1 sm:pr-2'
         }
       >
-        <h2 className="text-pretty break-words font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--link)]">
+        <h2 className="text-pretty break-words font-semibold text-[var(--ink)] transition-colors">
           <Highlight text={title} query={query} />
         </h2>
         {excerpt && (

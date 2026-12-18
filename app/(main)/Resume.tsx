@@ -26,9 +26,9 @@ export function Resume({ resume }: { resume: Resume[] }) {
                 src={role.logo}
                 alt={role.company}
                 className="h-8 w-8 rounded-md"
-                width={100}
-                height={100}
-                unoptimized
+                width={32}
+                height={32}
+                fetchPriority="low"
               />
             </div>
             <dl className="flex flex-auto flex-wrap gap-x-2 gap-y-1.5">
