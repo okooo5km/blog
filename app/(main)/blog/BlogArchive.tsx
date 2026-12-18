@@ -1,3 +1,4 @@
+import type { ResolvingMetadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 
@@ -5,24 +6,30 @@ import { PageHeading } from '~/app/(main)/PageHeading'
 import { BlogExplorer } from '~/app/(main)/search/BlogExplorer'
 import { SocialLink } from '~/components/links/SocialLink'
 import { Container } from '~/components/ui/Container'
+import { shareMetadata } from '~/lib/share-metadata'
 import { getAllLatestBlogPostSlugs } from '~/sanity/queries'
 
 import { BlogPagination } from './BlogPagination'
 import { BlogPosts } from './BlogPosts'
 
 const description = '写代码、做产品时的笔记。'
-export const blogMetadata = {
-  title: '技术、工具与独立开发笔记',
-  description,
-  openGraph: {
-    title: '技术、工具与独立开发笔记',
+export async function getBlogMetadata(
+  page?: string,
+  parent?: ResolvingMetadata
+) {
+  const url = page ? `/blog/page/${page}` : '/blog'
+  const title = page ? `我的博客 · 第 ${page} 页` : '技术、工具与独立开发笔记'
+  return {
+    title,
     description,
-  },
-  twitter: {
-    title: '技术、工具与独立开发笔记',
-    description,
-    card: 'summary_large_image',
-  },
+    ...(await shareMetadata(
+      'blog',
+      url,
+      page ? title : '十里的博客',
+      description,
+      parent
+    )),
+  }
 }
 
 export const BLOG_PAGE_SIZE = 12

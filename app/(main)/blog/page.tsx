@@ -1,6 +1,8 @@
-import { BlogArchive, blogMetadata } from './BlogArchive'
+import { BlogArchive, getBlogMetadata } from './BlogArchive'
 
-export const metadata = { ...blogMetadata, alternates: { canonical: '/blog' } }
+export function generateMetadata() {
+  return getBlogMetadata()
+}
 
 export default function BlogPage() {
   return <BlogArchive />

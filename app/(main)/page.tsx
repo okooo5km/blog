@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import type { ResolvingMetadata } from 'next'
 import React from 'react'
 
 import { BlogPosts } from '~/app/(main)/blog/BlogPosts'
@@ -9,12 +10,24 @@ import { Resume } from '~/app/(main)/Resume'
 import { PencilSwooshIcon } from '~/assets'
 import { NavigationLink } from '~/components/links/NavigationLink'
 import { Container } from '~/components/ui/Container'
-import { getSettings } from '~/sanity/queries'
+import { shareMetadata } from '~/lib/share-metadata'
+import { getPreviewPhotos, getSettings } from '~/sanity/queries'
 
-export const metadata = { alternates: { canonical: '/' } }
+export function generateMetadata(_: unknown, parent: ResolvingMetadata) {
+  return shareMetadata(
+    'home',
+    '/',
+    '你好，我是十里',
+    '享受创造，喜欢探索，更爱分享。',
+    parent
+  )
+}
 
 export default async function BlogHomePage() {
   const settings = await getSettings()
+  const photos =
+    settings?.heroPhotos ??
+    (process.env.NODE_ENV === 'development' ? getPreviewPhotos() : null)
 
   return (
     <>
@@ -22,7 +35,7 @@ export default async function BlogHomePage() {
         <Headline />
       </Container>
 
-      {settings?.heroPhotos && <Photos photos={settings.heroPhotos} />}
+      {photos && <Photos photos={photos} />}
 
       <Container className="mt-10 sm:mt-12">
         <div className="grid grid-cols-1 items-start gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8">

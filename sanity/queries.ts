@@ -1,6 +1,9 @@
 import { groq } from 'next-sanity'
 import { cache } from 'react'
+import type { Image } from 'sanity'
+import { z } from 'zod'
 
+import { env } from '~/env.mjs'
 import { client } from '~/sanity/lib/client'
 import { type Post, type PostDetail } from '~/sanity/schemas/post'
 import { type Project } from '~/sanity/schemas/project'
@@ -192,9 +195,30 @@ export const getBlogPost = cache((slug: string) =>
   )
 )
 
+const heroPhoto = z.object({
+  _key: z.string(),
+  image: z.string().url(),
+  title: z.string().nullish(),
+  description: z.string().nullish(),
+  url: z.string().url().nullish(),
+})
+export type HeroPhoto = z.infer<typeof heroPhoto>
+
+export function getPreviewPhotos() {
+  const preview = env.SANITY_HERO_PHOTOS_PREVIEW
+  if (!preview) return null
+  try {
+    return heroPhoto.array().parse(JSON.parse(preview))
+  } catch {
+    console.warn('SANITY_HERO_PHOTOS_PREVIEW 格式有误，已跳过本地高光预览')
+    return null
+  }
+}
+
 export const getSettingsQuery = () =>
   groq`
   *[_type == "settings"][0] {
+    shareImages,
     "projects": projects[]->{
       _id,
       name,
@@ -202,7 +226,9 @@ export const getSettingsQuery = () =>
       description,
       icon
     },
-    "heroPhotos": heroPhotos[].asset->url,
+    "heroPhotos": heroPhotos[defined(asset->url)]{
+      _key, title, description, url, "image": asset->url
+    },
     "resume": resume[]{
       company,
       title,
@@ -212,10 +238,13 @@ export const getSettingsQuery = () =>
     }
 }`
 
-export const getSettings = () =>
+export type SharePage = 'home' | 'blog' | 'projects' | 'guestbook'
+
+export const getSettings = cache(() =>
   client.fetch<{
+    shareImages?: Partial<Record<SharePage, Image & { alt?: string }>> | null
     projects: Project[] | null
-    heroPhotos?: string[] | null
+    heroPhotos?: HeroPhoto[] | null
     resume?:
       | {
           company: string
@@ -226,3 +255,4 @@ export const getSettings = () =>
         }[]
       | null
   }>(getSettingsQuery(), {}, { next: { revalidate: 300 } })
+)

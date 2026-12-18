@@ -1,26 +1,22 @@
-import { type Metadata } from 'next'
-
 import { PageHeading } from '~/app/(main)/PageHeading'
 import { Projects } from '~/app/(main)/projects/Projects'
 import { Container } from '~/components/ui/Container'
+import { shareMetadata } from '~/lib/share-metadata'
 
 const title = '产品'
 const description = '我做的应用、工具和硬件。'
-export const metadata = {
-  alternates: { canonical: '/projects' },
-  title,
-  description,
-  openGraph: {
-    url: '/projects',
+export async function generateMetadata() {
+  return {
     title,
     description,
-  },
-  twitter: {
-    title,
-    description,
-    card: 'summary_large_image',
-  },
-} satisfies Metadata
+    ...(await shareMetadata(
+      'projects',
+      '/projects',
+      '十里的产品',
+      description
+    )),
+  }
+}
 
 export default function ProjectsPage() {
   return (

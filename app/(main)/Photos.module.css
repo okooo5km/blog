@@ -1,0 +1,105 @@
+.gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--gap)) / 4);
+  --gap: clamp(16px, 2vw, 26px);
+  gap: var(--gap);
+  margin-inline: -1rem;
+  padding: 1.5rem 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+
+.gallery li {
+  container-type: inline-size;
+  scroll-snap-align: start;
+  rotate: 2deg;
+}
+
+.gallery li:nth-child(even) {
+  rotate: -2deg;
+}
+
+.gallery li:nth-child(4n + 3) {
+  rotate: 2.75deg;
+  translate: 0 4px;
+}
+
+.gallery li:nth-child(4n) {
+  rotate: -1.5deg;
+  translate: 0 -3px;
+}
+
+.gallery .poster {
+  --radius-card: clamp(22px, 13cqi, 30px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  min-height: calc(90cqi + 4rem);
+  border: clamp(3px, 1.8cqi, 4px) solid var(--paper);
+  background: #eee8dd;
+  box-shadow:
+    0 0 0 1px var(--rim),
+    0 2px 3px var(--shade),
+    0 8px 18px -8px rgb(43 37 28 / 21%);
+}
+
+.label {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25em;
+  padding: 9% 6% 8%;
+  color: rgb(32 26 18 / 74%);
+  font-size: clamp(0.75rem, 5.7cqi, 0.875rem);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Keep captions legible on darker uploads without whitening light artwork. */
+.label::before {
+  content: '';
+  position: absolute;
+  inset: -12% 0 0;
+  background: linear-gradient(transparent, #b9b3aa 38%);
+  mix-blend-mode: lighten;
+}
+
+.label > * {
+  position: relative;
+}
+
+.label strong {
+  color: rgb(30 25 19 / 88%);
+  font-size: clamp(1rem, 8.4cqi, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery a.poster:not(:active) {
+    transition-duration: 220ms;
+  }
+
+  .gallery a.poster:hover:not(:active) {
+    scale: 1.02;
+    box-shadow:
+      0 0 0 1px var(--rim),
+      0 3px 5px var(--shade),
+      0 12px 22px -9px rgb(43 37 28 / 25%);
+  }
+}
+
+@media (max-width: 767px) {
+  .gallery {
+    grid-auto-columns: clamp(156px, 45%, 218px);
+  }
+}

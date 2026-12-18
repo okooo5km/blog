@@ -17,13 +17,58 @@ export default defineType({
       // @ts-ignore
       of: [{ type: 'reference', to: { type: 'project' } }],
     }),
-  
+
     defineField({
       name: 'heroPhotos',
-      title: '首页图片',
-      description: '首页顶部的几张图片（推荐设置 6 张）',
+      title: '首页高光',
+      description:
+        '拖动调整顺序。推荐使用 4:5 竖图，底部留出约三成空间放文字。',
       type: 'array',
-      of: [{ type: 'image' }],
+      of: [
+        {
+          type: 'image',
+          title: '高光',
+          fields: [
+            defineField({ name: 'title', title: '标题', type: 'string' }),
+            defineField({ name: 'description', title: '描述', type: 'string' }),
+            defineField({
+              name: 'url',
+              title: '链接',
+              type: 'url',
+              description: '留空时只展示图片和文字。',
+              validation: (rule) => rule.uri({ scheme: ['https', 'http'] }),
+            }),
+          ],
+          preview: {
+            select: { title: 'title', subtitle: 'description', media: 'asset' },
+          },
+        },
+      ],
+    }),
+
+    defineField({
+      name: 'shareImages',
+      title: '社交分享图',
+      description:
+        '用于 Open Graph 和 X。推荐 1200 × 630，留空使用网站默认图。博客文章仍使用各自的封面。',
+      type: 'object',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        ['home', '首页'],
+        ['blog', '博客列表'],
+        ['projects', '产品'],
+        ['guestbook', '留言墙'],
+      ].map(([name, title]) =>
+        defineField({
+          name,
+          title,
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({ name: 'alt', title: '图片说明', type: 'string' }),
+          ],
+        })
+      ),
     }),
 
     defineField({
@@ -87,7 +132,7 @@ export default defineType({
       ],
     }),
   ],
-    
+
   preview: {
     select: {},
     prepare: () => ({

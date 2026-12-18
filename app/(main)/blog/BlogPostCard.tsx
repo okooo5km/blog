@@ -51,7 +51,7 @@ export function BlogPostCard({
           sizes={
             archive
               ? '(min-width: 1024px) 480px, (min-width: 800px) 652px, 100vw'
-              : '(max-width: 640px) 36vw, 216px'
+              : '(max-width: 640px) 39vw, 280px'
           }
         />
       </div>

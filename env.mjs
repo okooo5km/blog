@@ -14,6 +14,7 @@ const server = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
   LINK_PREVIEW_API_BASE_URL: z.string().optional(),
   SITE_NOTIFICATION_EMAIL_TO: z.string().optional(),
+  SANITY_HERO_PHOTOS_PREVIEW: z.string().optional(),
 })
 
 const client = z.object({
@@ -45,6 +46,7 @@ const processEnv = {
   NEXT_PUBLIC_SITE_EMAIL_FROM: process.env.NEXT_PUBLIC_SITE_EMAIL_FROM,
   LINK_PREVIEW_API_BASE_URL: process.env.LINK_PREVIEW_API_BASE_URL,
   SITE_NOTIFICATION_EMAIL_TO: process.env.SITE_NOTIFICATION_EMAIL_TO,
+  SANITY_HERO_PHOTOS_PREVIEW: process.env.SANITY_HERO_PHOTOS_PREVIEW,
   NEXT_PUBLIC_SITE_LINK_PREVIEW_ENABLED:
     process.env.NEXT_PUBLIC_SITE_LINK_PREVIEW_ENABLED == 'true',
 }

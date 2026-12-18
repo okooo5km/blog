@@ -1,3 +1,65 @@
+.intro {
+  padding-block: 12px 4px;
+}
+.intro h1 {
+  font-size: clamp(1.5rem, 6.8vw, 2rem);
+  line-height: 1.32;
+  color: var(--ink);
+}
+.name {
+  position: relative;
+  white-space: nowrap;
+}
+.name svg {
+  position: absolute;
+  pointer-events: none;
+  left: -7%;
+  bottom: -0.24em;
+  width: 114%;
+  color: var(--accent);
+  opacity: 0.8;
+}
+.intro p {
+  margin-top: 14px;
+  line-height: 1.6;
+  font-size: clamp(0.875rem, 3.9vw, 1.0625rem);
+  color: var(--heading);
+}
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  margin-inline: -8px;
+  max-width: 392px;
+}
+.links :is(a, button) {
+  min-height: 44px;
+  width: 44px;
+  flex-shrink: 1;
+}
+.links svg {
+  scale: 1.1;
+}
+@media (min-width: 640px) {
+  .intro {
+    padding-block: 16px 8px;
+  }
+  .intro h1 {
+    font-size: clamp(2.25rem, 4vw, 2.625rem);
+  }
+  .intro p {
+    font-size: 1.125rem;
+    margin-top: 16px;
+    letter-spacing: 0.035em;
+  }
+  .links {
+    margin-top: 24px;
+    margin-inline: -11px 0;
+    max-width: 388px;
+  }
+}
+
 .wave {
   position: relative;
   display: inline-block;

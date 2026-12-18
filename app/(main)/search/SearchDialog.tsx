@@ -2,7 +2,7 @@
 
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, Search, X } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
@@ -14,6 +14,7 @@ import styles from './search.module.css'
 import { useSearch } from './useSearch'
 
 export function SearchDialog() {
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -32,17 +33,19 @@ export function SearchDialog() {
   }, [])
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <button
-          type="button"
-          aria-label="搜索文章"
-          aria-keyshortcuts="Meta+K Control+K"
-          title="搜索文章 (⌘ K / Ctrl K)"
-          className="icon-link grid size-11 shrink-0 place-items-center md:size-10"
-        >
-          <Search size={20} strokeWidth={1.8} />
-        </button>
-      </Dialog.Trigger>
+      {pathname !== '/' && (
+        <Dialog.Trigger asChild>
+          <button
+            type="button"
+            aria-label="搜索文章"
+            aria-keyshortcuts="Meta+K Control+K"
+            title="搜索文章 (⌘ K / Ctrl K)"
+            className="icon-link grid size-11 shrink-0 place-items-center md:size-10"
+          >
+            <Search size={20} strokeWidth={1.8} />
+          </button>
+        </Dialog.Trigger>
+      )}
       <Dialog.Portal>
         <Dialog.Overlay className={styles.shade} />
         <Dialog.Content

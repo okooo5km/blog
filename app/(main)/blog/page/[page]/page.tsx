@@ -1,16 +1,15 @@
+import type { ResolvingMetadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 
-import { BlogArchive, blogMetadata } from '~/app/(main)/blog/BlogArchive'
+import { BlogArchive, getBlogMetadata } from '~/app/(main)/blog/BlogArchive'
 
 type Props = { params: Promise<{ page: string }> }
 
-export async function generateMetadata({ params }: Props) {
-  const { page } = await params
-  return {
-    ...blogMetadata,
-    title: `我的博客 · 第 ${page} 页`,
-    alternates: { canonical: `/blog/page/${page}` },
-  }
+export async function generateMetadata(
+  { params }: Props,
+  parent: ResolvingMetadata
+) {
+  return getBlogMetadata((await params).page, parent)
 }
 
 export default async function ArchivePage({ params }: Props) {
