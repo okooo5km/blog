@@ -43,7 +43,7 @@
   width: 100%;
   aspect-ratio: 4 / 5;
   min-height: calc(90cqi + 4rem);
-  border: clamp(3px, 1.8cqi, 4px) solid var(--paper);
+  border: clamp(3px, 1.8cqi, 4px) solid #fff;
   background: #eee8dd;
   box-shadow:
     0 0 0 1px var(--rim),
