@@ -8,7 +8,7 @@ import { SPONSOR_LINKS } from './Sponsor'
 
 export function FooterSponsorLinks() {
   return (
-    <div className="flex items-center gap-3 text-zinc-400 dark:text-zinc-500">
+    <div className="flex items-center gap-3 text-[var(--muted)]">
       <span className="text-xs">支持一下</span>
       {SPONSOR_LINKS.map(({ key, label, cta, src, Icon, hoverClass }) => (
         <ElegantPopover
@@ -18,6 +18,7 @@ export function FooterSponsorLinks() {
             <div className="flex flex-col items-center">
               <Image
                 src={src}
+                unoptimized
                 alt={`${label}二维码`}
                 width={750}
                 height={1124}
@@ -33,7 +34,7 @@ export function FooterSponsorLinks() {
           <button
             type="button"
             aria-label={label}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition hover:scale-110 ${hoverClass}`}
+            className={`icon-link inline-flex h-8 w-9 items-center justify-center ${hoverClass}`}
           >
             <Icon className="h-4 w-4" />
           </button>

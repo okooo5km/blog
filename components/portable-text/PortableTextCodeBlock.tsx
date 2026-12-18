@@ -37,55 +37,41 @@ export function PortableTextCodeBlock({
     <div
       data-blockid={value._key}
       data-filename={value.filename}
-      className="group relative mr-3 rounded-3xl border border-[--tw-prose-pre-border] dark:bg-zinc-800/80 md:mr-0"
+      className="os-card group relative mr-3 md:mr-0"
     >
       <ClientOnly>
-        <Commentable className="z-30 -mr-1.5 md:mr-0" blockId={value._key} />
+        <Commentable className="z-30 -mr-3 md:mr-0" blockId={value._key} />
       </ClientOnly>
-      <>
-        <div className="relative flex text-xs leading-6 text-slate-400">
-          {Boolean(value.filename) && (
-            <>
-              <div className="mt-2 flex min-w-0 items-center break-all border-b border-t border-b-emerald-700 border-t-transparent px-4 py-1 font-medium text-emerald-700 dark:border-b-emerald-200 dark:text-emerald-200">
-                {value.filename}
-              </div>
-              <div className="flex flex-auto overflow-hidden rounded-tr-3xl pt-2">
-                <div className="-mr-px flex-auto rounded-tl border border-zinc-300/40 bg-zinc-200/50 dark:border-zinc-500/30 dark:bg-zinc-700/50" />
-              </div>
-            </>
-          )}
-          <div className="absolute right-0 top-2 flex h-8 items-center pr-4">
-            <div className="relative -mr-0.5 flex">
-              <ElegantTooltip content="复制">
-                <button
-                  type="button"
-                  aria-label="复制代码"
-                  className="text-zinc-400 hover:text-zinc-500 dark:text-zinc-500 dark:hover:text-zinc-400"
-                  onClick={onClickCopy}
-                >
-                  {hasCopied ? (
-                    <ClipboardCheckIcon className="h-5 w-5" />
-                  ) : (
-                    <ClipboardDataIcon className="h-5 w-5" />
-                  )}
-                </button>
-              </ElegantTooltip>
-            </div>
-          </div>
-        </div>
-
-        <SyntaxHighlighter
-          language={language}
-          showLineNumbers
-          useInlineStyles={false}
-          codeTagProps={{
-            style: { whiteSpace: 'pre' },
-            className: `language-${language}`,
-          }}
-        >
-          {value.code}
-        </SyntaxHighlighter>
-      </>
+      <div className="os-bar flex items-center justify-between gap-3 py-1.5 pl-4 pr-2">
+        <span className="break-all font-mono text-xs text-[var(--muted)]">
+          {value.filename || language}
+        </span>
+        <ElegantTooltip content={hasCopied ? '已复制' : '复制'}>
+          <button
+            type="button"
+            aria-label={hasCopied ? '已复制' : '复制代码'}
+            className="icon-link -my-1 shrink-0 rounded-lg p-2.5"
+            onClick={onClickCopy}
+          >
+            {hasCopied ? (
+              <ClipboardCheckIcon className="h-4 w-4 text-[var(--link)]" />
+            ) : (
+              <ClipboardDataIcon className="h-4 w-4" />
+            )}
+          </button>
+        </ElegantTooltip>
+      </div>
+      <SyntaxHighlighter
+        language={language}
+        showLineNumbers
+        useInlineStyles={false}
+        codeTagProps={{
+          style: { whiteSpace: 'pre' },
+          className: `language-${language}`,
+        }}
+      >
+        {value.code}
+      </SyntaxHighlighter>
     </div>
   )
 }

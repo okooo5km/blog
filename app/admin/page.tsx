@@ -1,4 +1,4 @@
-import { Card, Grid, Metric, Text, Title } from '@tremor/react'
+import { Grid, Metric, Text } from '@tremor/react'
 import { sql } from 'drizzle-orm'
 import React from 'react'
 
@@ -18,24 +18,37 @@ export default async function AdminPage() {
 
   return (
     <>
-      <Title>后台仪表盘</Title>
+      <h1>后台仪表盘</h1>
 
-      <Grid numItemsMd={2} numItemsLg={3} className="mt-6 gap-6">
-        <Card>
+      <Grid
+        numItemsSm={3}
+        className="os-card mt-5 divide-y divide-[var(--line)] sm:divide-x sm:divide-y-0"
+      >
+        <div className="flex items-center justify-between gap-2 px-5 py-3 sm:block sm:py-5">
           <Text>总评论</Text>
 
-          {count && 'comments' in count && <Metric>{count.comments}</Metric>}
-        </Card>
-        <Card>
+          {count && 'comments' in count && (
+            <Metric className="admin-count tabular-nums sm:mt-2">
+              {count.comments}
+            </Metric>
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-2 px-5 py-3 sm:block sm:py-5">
           <Text>总订阅</Text>
           {count && 'subscribers' in count && (
-            <Metric>{count.subscribers}</Metric>
+            <Metric className="admin-count tabular-nums sm:mt-2">
+              {count.subscribers}
+            </Metric>
           )}
-        </Card>
-        <Card>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-5 py-3 sm:block sm:py-5">
           <Text>总留言</Text>
-          {count && 'guestbook' in count && <Metric>{count.guestbook}</Metric>}
-        </Card>
+          {count && 'guestbook' in count && (
+            <Metric className="admin-count tabular-nums sm:mt-2">
+              {count.guestbook}
+            </Metric>
+          )}
+        </div>
       </Grid>
     </>
   )

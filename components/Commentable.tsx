@@ -14,10 +14,7 @@ import {
   clearReply,
   focusBlock,
 } from '~/app/(main)/blog/blog-post.state'
-import {
-  NewCommentIcon,
-  XIcon,
-} from '~/assets'
+import { NewCommentIcon, XIcon } from '~/assets'
 import { HoverCard } from '~/components/ui/HoverCard'
 import {
   type CommentDto,
@@ -37,7 +34,7 @@ type CommentableProps = {
 
 function Root({ className, blockId }: CommentableProps) {
   const { postId, comments, currentBlockId } = useSnapshot(blogPostState)
-  const [isCommenting, setIsCommenting] = React.useState(false)
+  const isCommenting = currentBlockId === blockId
   const currentComments = React.useMemo(
     () => comments.filter((c) => c.body.blockId === blockId),
     [comments, blockId]
@@ -76,13 +73,17 @@ function Root({ className, blockId }: CommentableProps) {
         commentsRef.current
           .querySelector(`[data-commentid="${id}"]`)
           ?.scrollIntoView({
-            behavior: 'smooth',
+            behavior: 'auto',
           })
       }
     }, 300)
   }, [])
 
-  const { mutate: createComment, isPending: isLoading } = useMutation({
+  const {
+    mutate: createComment,
+    isPending: isLoading,
+    isError,
+  } = useMutation({
     mutationKey: ['comment', postId],
     mutationFn: async (comment: string) => {
       const res = await fetch(`/api/comments/${postId}`, {
@@ -98,6 +99,7 @@ function Root({ className, blockId }: CommentableProps) {
           parentId: blogPostState.replyingTo?.id,
         }),
       })
+      if (!res.ok) throw new Error('Failed to post comment')
       const data: CommentDto = await res.json()
       return data
     },
@@ -168,10 +170,6 @@ function Root({ className, blockId }: CommentableProps) {
     }
   }, [blockId, isCommenting])
 
-  React.useEffect(() => {
-    setIsCommenting(currentBlockId === blockId)
-  }, [blockId, currentBlockId])
-
   // 面板内容经由全站唯一的 ClerkHost 通过 React portal 渲染，React 合成事件
   // 沿 Host 的树冒泡而不经过 HoverCard.Content，Radix DismissableLayer 会把面板内
   // （如 textarea）的点击/聚焦误判为“外部交互”。DOM 上目标仍在内容元素内，据此拦截。
@@ -188,8 +186,10 @@ function Root({ className, blockId }: CommentableProps) {
         {top3Users.length > 0 && (
           <m.button
             type="button"
+            aria-label="查看段落评论"
+            aria-expanded={isCommenting}
             className={clsxm(
-              'absolute -right-2 top-[4px] flex origin-top-right appearance-none flex-col items-center justify-end -space-y-1 md:right-[calc(100%+1.65rem)] md:w-16 md:flex-row md:-space-x-1.5 md:space-y-0',
+              'absolute -right-3 top-1 flex origin-top-right appearance-none flex-col items-center justify-end -space-y-1 md:right-[calc(100%+2.25rem)] md:w-16 md:flex-row md:-space-x-1.5 md:space-y-0',
               className
             )}
             initial={{ opacity: 0, scale: 0.95 }}
@@ -205,7 +205,7 @@ function Root({ className, blockId }: CommentableProps) {
                 width={20}
                 height={20}
                 unoptimized
-                className="pointer-events-none h-5 w-5 select-none rounded-full ring-2 ring-white dark:ring-zinc-800"
+                className="pointer-events-none h-5 w-5 select-none rounded-full shadow-sm ring-2 ring-[var(--paper)]"
               />
             ))}
           </m.button>
@@ -214,14 +214,17 @@ function Root({ className, blockId }: CommentableProps) {
       <HoverCard.Trigger asChild>
         <button
           type="button"
+          aria-label="添加段落评论"
+          aria-expanded={isCommenting}
           className={clsxm(
-            'absolute -right-1 top-[5px] flex h-full origin-top-right translate-x-1.5 scale-95 transform-gpu appearance-none items-start opacity-0 transition-all group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 md:right-[calc(100%+6px)]',
+            'absolute -right-4 top-0 flex h-7 w-7 items-center justify-center rounded-md bg-[var(--tint)] text-[color:var(--link)] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:right-[calc(100%+6px)]',
+            isCommenting && 'opacity-100',
             className
           )}
           onClick={handleToggleCommenting}
           onPointerEnter={() => void importCommentPanel()}
         >
-          <NewCommentIcon className="pointer-events-none h-5 w-5 select-none rounded-xl bg-zinc-100 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 md:rounded-none md:bg-transparent" />
+          <NewCommentIcon className="pointer-events-none h-[18px] w-[18px] select-none" />
         </button>
       </HoverCard.Trigger>
       <AnimatePresence>
@@ -239,20 +242,25 @@ function Root({ className, blockId }: CommentableProps) {
             >
               <m.div
                 key="new-comment-wrapper"
-                initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                initial={{ opacity: 0, y: 4, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                exit={{ opacity: 0, y: 4, scale: 0.985 }}
               >
-                <button
-                  type="button"
-                  className="group absolute inset-x-0 -top-3 z-50 flex justify-end mr-1 mt-4"
-                  onClick={handleToggleCommenting}
-                >
-                  <XIcon className="h-6 w-6 rounded-full border border-zinc-400/20 bg-white/95 p-1 text-zinc-500 backdrop-blur transition-all group-hover:w-12 group-hover:text-zinc-700 dark:border-zinc-500/30 dark:bg-zinc-800/95 dark:text-zinc-400 dark:group-hover:text-zinc-200" />
-                </button>
+                <header className="os-bar -mx-4 -mt-4 flex items-center justify-between py-1.5 pl-4 pr-2">
+                  <span className="text-sm font-semibold">段落评论</span>
+                  <button
+                    type="button"
+                    aria-label="关闭段落评论"
+                    className="icon-link rounded-lg p-2.5 text-[color:var(--muted)] transition-colors hover:bg-[var(--hover)] hover:text-[color:var(--ink)]"
+                    onClick={handleToggleCommenting}
+                  >
+                    <XIcon className="h-4 w-4" />
+                  </button>
+                </header>
                 <CommentPanel
                   comments={currentComments}
                   isLoading={isLoading}
+                  isError={isError}
                   formRef={formRef}
                   commentsRef={commentsRef}
                   onSubmit={onSubmit}
@@ -269,4 +277,3 @@ function Root({ className, blockId }: CommentableProps) {
 export const Commentable = React.memo(Root)
 Commentable.displayName = 'Commentable'
 Root.displayName = 'Commentable.Root'
-

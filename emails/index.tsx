@@ -2,6 +2,8 @@ import { Button } from '@react-email/button'
 import { Html } from '@react-email/html'
 import * as React from 'react'
 
+import { emailStyles } from './_components'
+
 export default function Email() {
   return (
     <Html>
@@ -9,7 +11,7 @@ export default function Email() {
         pX={20}
         pY={12}
         href="https://example.com"
-        style={{ background: '#000', color: '#fff' }}
+        style={emailStyles.primary}
       >
         Click me
       </Button>

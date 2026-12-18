@@ -5,20 +5,23 @@ import { prettifyNumber } from '~/lib/math'
 import { useVisit } from '~/lib/visit'
 
 export function VisitorStats() {
-  const { data } = useVisit()
+  const data = useVisit()
   const visitor = data?.lastVisitor
   return (
-    <div className="flex min-h-4 flex-col items-center justify-start gap-2 text-xs text-zinc-500 dark:text-zinc-400 sm:flex-row">
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[color:var(--muted)] sm:justify-start">
       <span className="flex items-center gap-1">
-        <UsersIcon className="h-4 w-4" />
+        <UsersIcon className="h-4 w-4 shrink-0" />
         总浏览量&nbsp;
-        <span className="font-medium" title={data?.totalViews?.toString()}>
+        <span
+          className="px-0.5 font-mono text-xs font-medium tabular-nums text-[color:var(--ink)]"
+          title={data?.totalViews?.toString()}
+        >
           {data ? prettifyNumber(data.totalViews, true) : '—'}
         </span>
       </span>
       {visitor && (
         <span className="flex items-center gap-1">
-          <CursorClickIcon className="h-4 w-4" />
+          <CursorClickIcon className="h-4 w-4 shrink-0" />
           最近访客来自&nbsp;
           {[visitor.city, visitor.country].filter(Boolean).join(', ')}
           <span>{visitor.flag}</span>

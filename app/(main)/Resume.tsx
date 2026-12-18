@@ -13,27 +13,27 @@ type Resume = {
 
 export function Resume({ resume }: { resume: Resume[] }) {
   return (
-    <div className="rounded-2xl border border-zinc-100 p-6 dark:border-zinc-700/40">
-      <h2 className="flex items-center text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-        <BriefcaseIcon className="h-5 w-5 flex-none" />
+    <div className="os-card px-5 py-6">
+      <h2 className="flex items-center text-base font-semibold">
+        <BriefcaseIcon className="h-5 w-5 flex-none text-[var(--muted)]" />
         <span className="ml-2">工作经历</span>
       </h2>
-      <ol className="mt-6 space-y-4">
+      <ol className="mt-6 space-y-7">
         {resume.map((role, roleIndex) => (
-          <li key={roleIndex} className="flex gap-4">
-            <div className="relative mt-1 flex h-10 w-10 flex-none items-center justify-center rounded-full shadow-md shadow-zinc-800/5 ring-1 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0">
+          <li key={roleIndex} className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 flex-none items-center justify-center">
               <Image
                 src={role.logo}
                 alt={role.company}
-                className="h-8 w-8 rounded-full"
+                className="h-8 w-8 rounded-md"
                 width={100}
                 height={100}
                 unoptimized
               />
             </div>
-            <dl className="flex flex-auto flex-wrap gap-x-2">
+            <dl className="flex flex-auto flex-wrap gap-x-2 gap-y-1.5">
               <dt className="sr-only">公司</dt>
-              <dd className="w-full flex-none text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <dd className="w-full flex-none text-balance text-sm font-medium text-zinc-900 dark:text-zinc-100">
                 {role.company}
               </dd>
               <dt className="sr-only">职位</dt>
@@ -41,7 +41,7 @@ export function Resume({ resume }: { resume: Resume[] }) {
                 {role.title}
               </dd>
               <dt className="sr-only">日期</dt>
-              <dd className="ml-auto text-xs text-zinc-500/80 dark:text-zinc-400/80">
+              <dd className="ml-auto text-xs tabular-nums text-[var(--muted)]">
                 {role.start}
                 <span aria-hidden="true">—</span> {role.end ?? '至今'}
               </dd>

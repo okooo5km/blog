@@ -63,9 +63,10 @@ const nextConfig = {
         permanent: false,
       },
       {
-        source: '/bilibili',
-        destination: 'https://space.bilibili.com/376027669',
-        permanent: true,
+        source: '/douyin',
+        destination:
+          'https://www.douyin.com/user/MS4wLjABAAAAwaTY6ddcyL-9Lfw3JpzKKqsS5QgTwMbG5BoQ4guUBa8',
+        permanent: false,
       },
       {
         source: '/tg',
@@ -73,9 +74,10 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: '/youtube',
-        destination: 'https://www.youtube.com/@okooo5km',
-        permanent: true,
+        source: '/xiaohongshu',
+        destination:
+          'https://www.xiaohongshu.com/user/profile/5986f9e75e87e72fd0ad56ce',
+        permanent: false,
       },
     ]
   },

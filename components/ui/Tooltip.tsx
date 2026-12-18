@@ -16,7 +16,7 @@ const TooltipContent = React.forwardRef<
     ref={ref}
     sideOffset={sideOffset}
     className={clsxm(
-      'z-50 overflow-hidden rounded-md bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 ring-1 ring-zinc-900/10 transition dark:bg-zinc-800 dark:text-zinc-200 dark:ring-white/10',
+      'os-popup z-50 overflow-hidden px-3 py-1.5 text-xs font-medium',
       className
     )}
     {...props}
@@ -45,7 +45,7 @@ export function ElegantTooltip({
   const [open, setOpen] = React.useState(false)
 
   return (
-    <Tooltip.Provider disableHoverableContent delayDuration={0.2}>
+    <Tooltip.Provider disableHoverableContent delayDuration={200}>
       <Tooltip.Root open={open} onOpenChange={setOpen}>
         <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
         <AnimatePresence>

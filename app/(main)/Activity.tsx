@@ -53,7 +53,7 @@ export function Activity() {
         <Tooltip.Trigger asChild>
           <div className="pointer-events-auto relative flex items-center">
             <m.div
-              className="absolute left-1 top-1 h-6 w-6 select-none rounded-[6px] bg-zinc-500/10 dark:bg-zinc-200/10"
+              className="absolute left-1 top-1 h-6 w-6 select-none rounded-[6px] bg-[var(--tint)]"
               animate={{ opacity: [0, 0.65, 0], scale: [1, 1.4, 1] }}
               transition={{
                 duration: 1.5,
@@ -68,7 +68,7 @@ export function Activity() {
               priority
               fetchPriority="high"
               unoptimized
-              className="pointer-events-none select-none"
+              className="pointer-events-none relative select-none drop-shadow-sm"
             />
           </div>
         </Tooltip.Trigger>

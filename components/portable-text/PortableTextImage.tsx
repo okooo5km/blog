@@ -8,6 +8,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 import { clsxm } from '~/lib/cn'
 
 export function PortableTextImage({
@@ -38,10 +39,10 @@ export function PortableTextImage({
       <Dialog.Root open={isZoomed} onOpenChange={setIsZoomed}>
         {isZoomed && (
           <div
-            className="relative"
+            className="relative mx-auto max-w-full"
             style={{
               width: value.dimensions.width,
-              height: value.dimensions.height,
+              aspectRatio: `${value.dimensions.width} / ${value.dimensions.height}`,
             }}
           />
         )}
@@ -50,11 +51,15 @@ export function PortableTextImage({
           {!isZoomed && (
             <div
               className={clsxm(
-                hasLabel ? 'rounded-2xl bg-zinc-100 p-2 dark:bg-zinc-800' : ''
+                'not-prose',
+                hasLabel && 'os-card media-frame mx-auto w-fit max-w-full'
               )}
             >
               <m.div className="relative" layoutId={`image_${value._key}`}>
-                <Dialog.Trigger>
+                <Dialog.Trigger
+                  className="mx-auto block max-w-full"
+                  aria-label={value.alt || value.label || '图片预览'}
+                >
                   <Image
                     src={value.url}
                     width={value.dimensions.width}
@@ -63,7 +68,9 @@ export function PortableTextImage({
                     blurDataURL={value.lqip}
                     className={clsxm(
                       'relative z-20 cursor-zoom-in dark:brightness-75 dark:transition-[filter] dark:hover:brightness-100',
-                      hasLabel ? 'rounded-xl' : 'rounded-xl md:rounded-3xl'
+                      hasLabel
+                        ? 'frame-image'
+                        : 'rounded-lg ring-1 ring-[var(--rim)]'
                     )}
                     alt={value.alt || ''}
                     sizes="(max-width: 768px) 100vw, 672px"
@@ -71,7 +78,7 @@ export function PortableTextImage({
                 </Dialog.Trigger>
               </m.div>
               {hasLabel && (
-                <span className="flex w-full items-center justify-center text-center text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="mt-2 block text-center text-xs text-[var(--muted)]">
                   {value.label}
                 </span>
               )}
@@ -81,47 +88,21 @@ export function PortableTextImage({
 
         <AnimatePresence>
           {isZoomed && (
-            <Dialog.Portal forceMount>
-              <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
-                {/* Overlay */}
-                <Dialog.Overlay asChild>
-                  <m.div
-                    className="absolute inset-0 bg-black/50"
-                    initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                    animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
-                    exit={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                  />
-                </Dialog.Overlay>
-
-                <Dialog.Content className="w-full overflow-hidden">
-                  <div className="relative flex aspect-[3/2] items-center justify-center">
-                    <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <m.div
-                        layoutId={`image_${value._key}`}
-                        className="absolute inset-0"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 300,
-                          damping: 30,
-                          duration: 0.5,
-                        }}
-                      >
-                        <Image
-                          src={value.url}
-                          width={value.dimensions.width}
-                          height={value.dimensions.height}
-                          placeholder={value.lqip ? 'blur' : 'empty'}
-                          blurDataURL={value.lqip}
-                          className="mx-auto h-full overflow-hidden object-contain"
-                          alt={value.alt || ''}
-                          unoptimized
-                        />
-                      </m.div>
-                    </div>
-                  </div>
-                </Dialog.Content>
-              </Dialog.Close>
-            </Dialog.Portal>
+            <PortableTextPreview
+              title={value.alt || value.label || '图片预览'}
+              layoutId={`image_${value._key}`}
+            >
+              <Image
+                src={value.url}
+                width={value.dimensions.width}
+                height={value.dimensions.height}
+                placeholder={value.lqip ? 'blur' : 'empty'}
+                blurDataURL={value.lqip}
+                className="mx-auto max-h-[calc(95dvh-4rem)] w-auto rounded-lg object-contain"
+                alt={value.alt || ''}
+                unoptimized
+              />
+            </PortableTextPreview>
           )}
         </AnimatePresence>
       </Dialog.Root>

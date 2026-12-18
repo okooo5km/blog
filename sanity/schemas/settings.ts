@@ -10,8 +10,8 @@ export default defineType({
   fields: [
     defineField({
       name: 'projects',
-      title: '项目展示列表',
-      description: '在 `/projects` 页面展示的项目列表',
+      title: '产品展示列表',
+      description: '在 `/projects` 页面展示的产品列表',
       type: 'array',
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore

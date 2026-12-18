@@ -12,7 +12,7 @@ export function PortableTextTweet({
   return (
     <ClientOnly>
       {typeof value.id === 'string' && (
-        <div className="flex justify-center">
+        <div className="not-prose flex justify-center">
           <Tweet id={value.id} />
         </div>
       )}

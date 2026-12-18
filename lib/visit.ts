@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { usePathname } from 'next/navigation'
+import { useSyncExternalStore } from 'react'
 
 export type VisitStats = {
   totalViews: number
@@ -9,9 +10,18 @@ export type VisitStats = {
   lastVisitor?: { country: string; city?: string; flag: string } | null
 }
 
+const subscribe = () => () => {}
+
 export function useVisit() {
+  // The footer and article hydrate independently but share one query. Keep
+  // each boundary's server markup until React has hydrated that boundary.
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  )
   const pathname = usePathname()
-  return useQuery<VisitStats>({
+  const { data } = useQuery<VisitStats>({
     queryKey: ['visit', pathname],
     queryFn: async () => {
       const response = await fetch('/api/visit', {
@@ -27,4 +37,5 @@ export function useVisit() {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   })
+  return hydrated ? data : undefined
 }

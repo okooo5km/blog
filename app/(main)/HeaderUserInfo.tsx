@@ -66,9 +66,7 @@ function UserInfo() {
 
     switch (strategy) {
       case 'from_oauth_github':
-        return GitHubBrandIcon as (
-          props: React.ComponentProps<'svg'>
-        ) => React.JSX.Element
+        return GitHubBrandIcon
       case 'from_oauth_google':
         return GoogleBrandIcon
       default:
@@ -81,9 +79,9 @@ function UserInfo() {
       <SignedIn key="user-info">
         <m.div
           className="pointer-events-auto relative flex h-10 items-center"
-          initial={{ opacity: 0, x: 25 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 25 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
           <UserButton
             afterSignOutUrl={pathname}
@@ -103,9 +101,9 @@ function UserInfo() {
       <SignedOut key="sign-in">
         <m.div
           className="pointer-events-auto"
-          initial={{ opacity: 0, x: 25 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 25 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
           <Tooltip.Provider disableHoverableContent>
             <Tooltip.Root open={tooltipOpen} onOpenChange={setTooltipOpen}>
@@ -114,7 +112,7 @@ function UserInfo() {
                   <button
                     type="button"
                     aria-label="登录"
-                    className="group h-10 rounded-full bg-gradient-to-b from-zinc-50/50 to-white/90 px-3 text-sm shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur transition dark:from-zinc-900/50 dark:to-zinc-800/90 dark:ring-white/10 dark:hover:ring-white/20"
+                    className="icon-link grid h-11 w-11 place-items-center md:h-10 md:w-10"
                   >
                     <UserArrowLeftIcon className="h-5 w-5" />
                   </button>

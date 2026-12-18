@@ -5,10 +5,12 @@ import { getLatestBlogPosts } from '~/sanity/queries'
 import { BlogPostCard } from './BlogPostCard'
 
 export async function BlogPosts({
+  archive = false,
   limit = 5,
   offset = 0,
   prioritizeFirst = false,
 }: {
+  archive?: boolean
   limit?: number
   offset?: number
   /** 仅在文章列表首屏（前两张卡片位于折叠线以上）时开启，首页不要开启 */
@@ -17,7 +19,7 @@ export async function BlogPosts({
   const posts = await getLatestBlogPosts({ limit, offset, forDisplay: true })
 
   if (!posts?.length) {
-    return (<strong>🏃 我的新文章很快就会发布，不要着急！</strong>)
+    return <strong className="block p-5">暂无文章</strong>
   }
 
   const postIdKeys = posts.map(({ _id }) => kvKeys.postViews(_id))
@@ -33,6 +35,7 @@ export async function BlogPosts({
     <>
       {posts.map((post, idx) => (
         <BlogPostCard
+          archive={archive}
           post={post}
           views={views[idx] ?? 0}
           priority={prioritizeFirst && idx < 2}

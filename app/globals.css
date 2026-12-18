@@ -2,32 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  text-rendering: optimizeLegibility;
-  background-color: var(--bg-color);
-  scroll-behavior: smooth;
-  scroll-padding-top: 3rem;
+/* Baton SmartisanPalette. The R1 canvas repeats every four points. */
+:root {
+  --stripe-a: #f5f5f3;
+  --stripe-b: #f7f7f6;
+  --header: #fff;
+  --paper: #fff;
+  --console: #f4f4f2;
+  --line: #ecece9;
+  --rim: rgb(28 33 42 / 6%);
+  --edge: rgb(28 33 42 / 11%);
+  --shade: rgb(28 33 42 / 4%);
+  --shine: rgb(255 255 255 / 85%);
+  --ink: #333;
+  --heading: #555;
+  --muted: #70727a;
+  --accent: theme('colors.cobalt.500');
+  --link: theme('colors.cobalt.700');
+  --tint: theme('colors.cobalt.100');
+  --red: #e64d42;
+  --hover: rgb(0 0 0 / 3.8%);
+  --key: #f6f6f5;
+  --key-top: #fdfdfc;
+  --field: #fafaf9;
+  --track: #eeeef0;
+  --thumb: #fff;
+  --radius-card: 20px;
+  --radius-control: 13px;
 }
 
-html.light {
-  --bg-color: theme('colors.zinc.50');
-}
 html.dark {
-  --bg-color: theme('colors.primary.900');
+  --stripe-a: #1b1c1f;
+  --stripe-b: #1d1e21;
+  --header: #24262c;
+  --paper: #27292f;
+  --console: #1d1f24;
+  --line: rgb(255 255 255 / 7%);
+  --rim: rgb(255 255 255 / 8.5%);
+  --edge: rgb(255 255 255 / 12%);
+  --shade: rgb(0 0 0 / 26%);
+  --shine: rgb(255 255 255 / 6%);
+  --ink: #eef0f4;
+  --heading: #d7dbe2;
+  --muted: #a1a7b2;
+  --accent: theme('colors.cobalt.400');
+  --link: theme('colors.cobalt.300');
+  --tint: theme('colors.cobalt.900');
+  --red: #f0594e;
+  --hover: rgb(255 255 255 / 5.5%);
+  --key: #32353d;
+  --key-top: #3a3e47;
+  --field: #1d1f24;
+  --track: #191b20;
+  --thumb: #484c57;
+}
+
+/* Superellipses meet the straight edges with continuous curvature. */
+:where(*, *::before, *::after) {
+  corner-shape: superellipse(1.55);
+}
+:where(.rounded-full, .cl-avatarBox, .cl-avatarImage, [data-ui='Avatar']) {
+  corner-shape: round;
+}
+
+html {
+  text-rendering: optimizeLegibility;
+  color: var(--ink);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--stripe-b) 0 2px,
+    var(--stripe-a) 2px 4px
+  );
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  accent-color: var(--accent);
 }
 
 [data-radix-popper-content-wrapper] {
   z-index: 99999 !important;
 }
-
 [data-floating-ui-portal] {
   z-index: 100000;
 }
 
 ::selection {
-  background-color: theme('colors.lime.500');
-  color: theme('colors.lime.950');
+  background-color: var(--tint);
+  color: var(--link);
+}
+
+:where(a, button, [tabindex], input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 @keyframes typing-pulse {
@@ -43,4 +108,280 @@ html.dark {
 code {
   word-break: break-all;
   word-wrap: break-word;
+}
+
+.os-card,
+.os-popup {
+  background: var(--paper);
+  border: 1px solid var(--rim);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 1px 2px var(--shade),
+    0 6px 18px -10px var(--shade);
+}
+
+.os-popup {
+  color: var(--ink);
+  max-width: calc(100vw - 1.5rem);
+  box-shadow:
+    0 2px 5px var(--shade),
+    0 9px 26px rgb(0 0 0 / 12%);
+}
+
+.os-panel {
+  background: var(--console);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 1px 2px var(--shade),
+    0 1px var(--shine);
+}
+
+.os-bar {
+  color: var(--heading);
+  border-bottom: 1px solid var(--line);
+}
+
+.os-bar > svg {
+  color: var(--muted);
+}
+.site-header,
+.site-footer {
+  background: var(--header);
+}
+.site-header {
+  border-bottom: 1px solid var(--rim);
+}
+.site-footer {
+  border-top: 1px solid var(--rim);
+}
+
+.icon-link {
+  color: var(--muted);
+  transition:
+    color 150ms,
+    scale 140ms ease-out;
+}
+.icon-link:hover,
+.icon-link:focus-visible {
+  color: var(--link);
+}
+
+.os-button {
+  background: linear-gradient(var(--key-top), var(--key));
+  color: var(--heading);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  box-shadow:
+    inset 0 1px var(--shine),
+    0 1px 2px var(--shade);
+  transition:
+    background-color 120ms,
+    box-shadow 120ms,
+    filter 120ms,
+    scale 120ms;
+}
+
+.os-button.os-primary,
+.os-button.os-danger {
+  background: linear-gradient(var(--key-light), var(--key-dark));
+  color: white;
+  border-color: rgb(0 0 0 / 12%);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 18%),
+    0 1px 2px var(--shade);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 14%);
+  font-weight: 600;
+}
+.os-primary {
+  --key-light: theme('colors.cobalt.500');
+  --key-dark: theme('colors.cobalt.600');
+}
+.os-danger {
+  --key-light: var(--red);
+  --key-dark: #cf3a30;
+}
+:is(a, button).os-button:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+.dark :is(a, button).os-button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+:is(a, button).os-button:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 16%);
+}
+.os-button:disabled,
+.os-field:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-key {
+  border-color: var(--edge);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 1px var(--shine),
+    inset 0 -1px var(--shade),
+    0 1px 2px var(--rim);
+}
+a.page-key:hover {
+  color: var(--link);
+}
+.page-key[aria-current='page'] {
+  color: white;
+  font-weight: 600;
+  background: linear-gradient(
+    theme('colors.cobalt.700'),
+    theme('colors.cobalt.600')
+  );
+  border-color: rgb(35 65 139 / 38%);
+  box-shadow:
+    inset 0 2px 4px rgb(25 49 112 / 26%),
+    0 1px var(--shine);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 15%);
+}
+.page-key[aria-hidden='true'] {
+  box-shadow: none;
+}
+
+.os-field {
+  border: 1px solid var(--rim);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px var(--shade);
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.os-field::placeholder {
+  color: var(--muted);
+}
+.os-field:focus,
+.os-field:focus-within {
+  outline: none;
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 11%, transparent);
+}
+
+.theme-switch {
+  position: relative;
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: var(--track);
+  box-shadow: inset 0 1px 2px var(--shade);
+}
+.theme-switch span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.theme-switch label:hover span {
+  color: var(--ink);
+}
+.theme-switch input:checked + span {
+  color: var(--link);
+}
+.theme-switch .theme-indicator {
+  left: 3px;
+  top: 3px;
+  background: var(--thumb);
+  box-shadow:
+    0 1px 3px var(--rim),
+    0 1px 1px var(--shade);
+}
+.theme-switch input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0.35;
+    translate: 0 8px;
+  }
+}
+@keyframes preview-fade {
+  from {
+    opacity: 0.5;
+  }
+}
+
+@keyframes navigation-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Animate new route roots, leaving the shared chrome and loading states still. */
+  .route-content > :where(div, article, section, form, h1):not([data-loading]) {
+    animation: page-arrive 260ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .navigation-progress {
+    width: 100%;
+    transform-origin: left;
+    animation: navigation-progress 1.6s 120ms ease-out both;
+  }
+  .comment__message:is(.os-panel, .os-field) {
+    animation: preview-fade 140ms ease-out;
+  }
+  .interactive-card {
+    transition:
+      translate 180ms ease-out,
+      box-shadow 180ms ease-out,
+      scale 140ms ease-out;
+  }
+  .reaction-icon {
+    transition: scale 150ms ease-out;
+  }
+  @media (hover: hover) {
+    .interactive-card:hover {
+      translate: 0 -2px;
+      box-shadow:
+        0 2px 4px var(--shade),
+        0 10px 22px -10px var(--shade);
+    }
+    .reaction-button:hover:not(:disabled) .reaction-icon {
+      scale: 1.12;
+    }
+  }
+  .interactive-card:active {
+    translate: none;
+    scale: 0.992;
+    transition-duration: 80ms;
+  }
+  :is(a, button).os-button:active:not(:disabled) {
+    scale: 0.98;
+    transition-duration: 80ms;
+  }
+  .icon-link:active:not(:disabled),
+  .reaction-button:active:not(:disabled) .reaction-icon {
+    scale: 0.94;
+    transition-duration: 80ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .os-button,
+  .icon-link {
+    transition: none;
+  }
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
 }

@@ -1,4 +1,4 @@
-import { Card, Text, TextInput, Title } from '@tremor/react'
+import { TextInput } from '@tremor/react'
 import { and, isNull, lte } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
@@ -52,7 +52,7 @@ export default function CreateNewsletterPage() {
 
     try {
       // 发送 newsletter
-      await getResend().emails.send({
+      const { error } = await getResend().emails.send({
         subject: data.subject,
         from: emailConfig.from,
         to: env.SITE_NOTIFICATION_EMAIL_TO ?? [],
@@ -64,35 +64,40 @@ export default function CreateNewsletterPage() {
         }),
       })
 
+      if (error) throw new Error(error.message)
+
       // 记录到数据库
       await db.insert(newsletters).values({
         ...data,
         sentAt: new Date(),
       })
-
-      redirect('/admin/newsletters')
     } catch (error) {
       console.error('发送 newsletter 失败:', error)
       throw new Error('发送失败，请稍后重试')
     }
+    redirect('/admin/newsletters')
   }
 
   return (
     <>
-      <Title>Create a newsletter</Title>
+      <h1>Create a newsletter</h1>
 
-      <Card className="mt-6">
+      <div className="os-card mt-5 p-4 sm:p-6">
         <form className="flex flex-col gap-4" action={addNewsletter}>
-          <div className="flex flex-col space-y-3">
-            <Text>Subject</Text>
-            <TextInput name="subject" required />
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="subject" className="text-sm font-medium">
+              Subject
+            </label>
+            <TextInput
+              className="os-field"
+              name="subject"
+              id="subject"
+              required
+            />
           </div>
 
           <div className="flex flex-col space-y-2">
-            <label
-              htmlFor="body"
-              className="block text-sm font-medium leading-6 text-zinc-800 dark:text-zinc-200"
-            >
+            <label htmlFor="body" className="text-sm font-medium">
               Body
             </label>
             <div className="mt-2">
@@ -100,20 +105,20 @@ export default function CreateNewsletterPage() {
                 rows={20}
                 name="body"
                 id="body"
-                className="block w-full rounded-md border-0 px-2 py-2 text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 placeholder:text-zinc-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 dark:bg-slate-800 dark:text-zinc-100 dark:ring-zinc-700 sm:text-sm sm:leading-6"
+                className="os-field block w-full px-3 py-2 sm:text-sm"
                 defaultValue={''}
                 required
               />
             </div>
           </div>
 
-          <footer className="border-t border-gray-900/10 pt-6 dark:border-gray-100/10">
+          <footer className="border-t border-[var(--line)] pt-4">
             <div className="flex justify-end">
               <Button type="submit">Create</Button>
             </div>
           </footer>
         </form>
-      </Card>
+      </div>
     </>
   )
 }

@@ -7,7 +7,6 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import Image from 'next/image'
 import React from 'react'
-import { useSnapshot } from 'valtio'
 
 import { UTurnLeftIcon } from '~/assets'
 import { useClerkSignedIn } from '~/components/clerk/clerk-store'
@@ -17,7 +16,7 @@ import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 import { clsxm } from '~/lib/cn'
 import { parseDisplayName } from '~/lib/string'
 
-import { guestbookState, setMessages, setReplyingTo } from './guestbook.state'
+import { setReplyingTo } from './guestbook.state'
 
 dayjs.extend(relativeTime)
 
@@ -28,9 +27,7 @@ type MessageThread = {
   replies: GuestbookDto[]
 }
 
-function groupMessagesIntoThreads(
-  messages: GuestbookDto[]
-): MessageThread[] {
+function groupMessagesIntoThreads(messages: GuestbookDto[]): MessageThread[] {
   const byId = new Map<string, GuestbookDto>()
   for (const msg of messages) {
     byId.set(msg.id, msg)
@@ -102,33 +99,33 @@ function Message({
   const signedIn = useClerkSignedIn()
 
   return (
-    <div id={message.id} className="group/message relative pb-2">
+    <div id={message.id} className="relative">
       {showConnector && (
         <span
-          className="absolute left-5 top-16 -ml-px h-[calc(100%-4rem)] w-px bg-zinc-200/80 dark:bg-zinc-800/80"
+          className="absolute bottom-0 left-4 top-12 w-px bg-[var(--rim)] sm:left-5 sm:top-14"
           aria-hidden="true"
         />
       )}
       <div
         className={clsxm(
-          '-mx-2 rounded-xl px-2 py-2 transition-colors duration-500',
-          highlighted && 'bg-lime-50/60 dark:bg-lime-900/10'
+          '-mx-2 flex items-start gap-3 rounded-lg px-2 py-3 transition-colors duration-300 sm:py-2.5',
+          highlighted && 'bg-[var(--tint)]'
         )}
       >
-        <div className="relative flex items-start space-x-3">
-          <Image
-            src={
-              message.userInfo?.imageUrl ??
-              `/avatars/avatar_${(avatarFallbackIndex % 8) + 1}.png`
-            }
-            alt=""
-            width={40}
-            height={40}
-            className="h-10 w-10 flex-shrink-0 rounded-full bg-zinc-200 ring-2 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-800"
-            unoptimized
-          />
-          <div className="-mt-1 flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
-            <b className="text-sm font-bold dark:text-zinc-100">
+        <Image
+          src={
+            message.userInfo?.imageUrl ??
+            `/avatars/avatar_${(avatarFallbackIndex % 8) + 1}.png`
+          }
+          alt=""
+          width={40}
+          height={40}
+          className="h-8 w-8 shrink-0 rounded-full bg-[var(--console)] shadow-sm ring-1 ring-[var(--rim)] sm:h-10 sm:w-10"
+          unoptimized
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 [overflow-wrap:anywhere]">
+            <b className="text-sm font-semibold text-[color:var(--ink)]">
               {parseDisplayName(message.userInfo || {})}
             </b>
             {message.parentId && message.parentUserInfo && (
@@ -137,19 +134,20 @@ function Message({
                 onClick={() => {
                   const el = document.getElementById(message.parentId)
                   if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    el.scrollIntoView({ behavior: 'auto', block: 'center' })
                     el.dispatchEvent(new CustomEvent('guestbook:highlight'))
                   }
                 }}
-                className="flex items-center gap-1 text-[11px] text-zinc-400 transition-colors hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                className="inline-flex items-center gap-1 rounded-md px-1.5 text-xs text-[color:var(--link)] transition-colors hover:bg-[var(--tint)]"
               >
-                <UTurnLeftIcon className="h-3 w-3" />
+                <UTurnLeftIcon className="h-3 w-3 shrink-0" />
                 回复了 {parseDisplayName(message.parentUserInfo)}
               </button>
             )}
             <time
-              dateTime={message.createdAt.toString()}
-              className="inline-flex select-none text-[12px] font-medium opacity-40"
+              dateTime={new Date(message.createdAt).toISOString()}
+              suppressHydrationWarning
+              className="select-none text-xs text-[color:var(--muted)]"
             >
               {dayjs(message.createdAt).locale('zh-cn').fromNow()}
             </time>
@@ -158,16 +156,17 @@ function Message({
                 <button
                   type="button"
                   onClick={() => onReply(message)}
-                  className="ml-auto opacity-0 transition-opacity group-hover/message:opacity-100"
+                  aria-label="回复"
+                  className="icon-link -my-1 ml-auto rounded-md p-2.5 text-[color:var(--muted)] transition-colors hover:bg-[var(--tint)] hover:text-[color:var(--link)]"
                 >
-                  <UTurnLeftIcon className="h-3.5 w-3.5 text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300" />
+                  <UTurnLeftIcon className="h-4 w-4" />
                 </button>
               </ElegantTooltip>
             )}
           </div>
-        </div>
-        <div className="comment__message -mt-4 mb-1 pl-[3.25rem] text-sm">
-          <CommentMarkdown>{message.message}</CommentMarkdown>
+          <div className="comment__message mt-2 text-sm text-[color:var(--ink)]">
+            <CommentMarkdown>{message.message}</CommentMarkdown>
+          </div>
         </div>
       </div>
       <HighlightListener
@@ -214,7 +213,7 @@ function ThreadGroup({
   const allMessages = [thread.root, ...thread.replies]
 
   return (
-    <li>
+    <li className="py-4 sm:py-5">
       {allMessages.map((msg, idx) => (
         <MessageBlock
           key={msg.id}
@@ -231,33 +230,39 @@ function ThreadGroup({
 const ThreadGroupBlock = React.memo(ThreadGroup)
 
 export function GuestbookFeeds(props: { messages?: GuestbookDto[] }) {
-  const { data: feed } = useQuery({
+  const { data: feed, isError } = useQuery({
     queryKey: ['guestbook'],
     queryFn: async () => {
       const res = await fetch('/api/guestbook')
+      if (!res.ok) throw new Error('Failed to fetch guestbook')
       const data = await res.json()
       return data as GuestbookDto[]
     },
     refetchInterval: 30000,
     initialData: props.messages ?? [],
   })
-  const { messages } = useSnapshot(guestbookState)
-  React.useEffect(() => {
-    setMessages(feed ?? [])
-  }, [feed])
-
-  const threads = React.useMemo(
-    () => groupMessagesIntoThreads(messages as GuestbookDto[]),
-    [messages]
-  )
+  const threads = React.useMemo(() => groupMessagesIntoThreads(feed), [feed])
 
   const handleReply = React.useCallback((message: GuestbookDto) => {
     setReplyingTo(message)
   }, [])
 
   return (
-    <div className="relative mt-12">
-      <ul role="list" className="space-y-8 px-1 md:px-4">
+    <div className="relative">
+      {isError && (
+        <p
+          role="alert"
+          className="px-4 pt-3 text-sm text-[color:var(--red)] sm:px-6"
+        >
+          留言加载失败，请稍后重试。
+        </p>
+      )}
+      {!isError && !feed.length && (
+        <p className="px-5 py-8 text-center text-sm text-[var(--muted)]">
+          还没有留言
+        </p>
+      )}
+      <ul role="list" className="divide-y divide-[var(--line)] px-5 sm:px-8">
         {threads.map((thread, idx) => (
           <ThreadGroupBlock
             key={thread.root.id}

@@ -4,6 +4,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { AnimatePresence, m } from 'framer-motion'
 import * as React from 'react'
 
+import { ElegantTooltip } from '~/components/ui/Tooltip'
 import { clsxm } from '~/lib/cn'
 
 const { Root, Trigger, Portal, Anchor } = PopoverPrimitive
@@ -16,7 +17,7 @@ const PopoverContent = React.forwardRef<
     ref={ref}
     sideOffset={sideOffset}
     className={clsxm(
-      'z-50 overflow-hidden rounded-md bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 ring-1 ring-zinc-900/10 transition focus:outline-none dark:bg-zinc-800 dark:text-zinc-200 dark:ring-white/10',
+      'os-popup z-50 overflow-hidden px-3 py-1.5 text-xs font-medium',
       className
     )}
     {...props}
@@ -36,6 +37,7 @@ type ElegantPopoverProps = {
   children: React.ReactNode
   content: React.ReactNode
   contentClassName?: string
+  tooltip?: string
   side?: PopoverPrimitive.PopoverContentProps['side']
   align?: PopoverPrimitive.PopoverContentProps['align']
 }
@@ -44,18 +46,25 @@ export function ElegantPopover({
   children,
   content,
   contentClassName,
+  tooltip,
   side = 'top',
   align = 'center',
 }: ElegantPopoverProps) {
   const [open, setOpen] = React.useState(false)
 
+  const trigger = <Popover.Trigger asChild>{children}</Popover.Trigger>
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>{children}</Popover.Trigger>
+      {tooltip ? (
+        <ElegantTooltip content={tooltip}>{trigger}</ElegantTooltip>
+      ) : (
+        trigger
+      )}
       <AnimatePresence>
         {open && (
           <Popover.Portal forceMount>
             <Popover.Content
+              collisionPadding={12}
               side={side}
               align={align}
               className={contentClassName}

@@ -20,7 +20,7 @@ export default function AboutPage() {
   if (!ABOUT_PAGE_ENABLED) notFound()
 
   return (
-    <Container className="mt-16 sm:mt-24">
+    <Container className="mt-8 sm:mt-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -43,11 +43,11 @@ export default function AboutPage() {
           }).replace(/</g, '\u003c'),
         }}
       />
-      <div className="max-w-2xl">
-        <p className="mb-4 text-sm font-medium text-lime-700 dark:text-lime-400">
+      <div className="os-card mx-auto max-w-3xl p-5 sm:p-9">
+        <p className="mb-4 text-sm font-medium text-cobalt-700 dark:text-cobalt-400">
           关于作者
         </p>
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
           我是十里，
           <br className="sm:hidden" />
           也叫 5km。
@@ -56,8 +56,8 @@ export default function AboutPage() {
           我是一名独立开发者与产品创作者，喜欢做工具，也喜欢把制作过程写下来。这个博客记录我在
           macOS 开发、AI 工具、设计与独立产品上的实践。
         </p>
-        <div className="mt-12 space-y-10 text-base leading-8 text-zinc-600 dark:text-zinc-400">
-          <section>
+        <div className="mt-8 space-y-6 divide-y divide-[var(--line)] text-base leading-8 text-zinc-600 dark:text-zinc-400">
+          <section className="pt-6 first:pt-0">
             <h2 className="mb-3 text-xl font-semibold text-zinc-800 dark:text-zinc-100">
               我在做什么
             </h2>
@@ -67,13 +67,13 @@ export default function AboutPage() {
               Skill，我关心的是：一个工具能否解决自己的问题，也帮到其他人。
             </p>
             <Link
-              className="mt-3 inline-block font-medium text-lime-700 underline underline-offset-4 dark:text-lime-400"
+              className="mt-3 inline-block font-medium text-cobalt-700 underline underline-offset-4 dark:text-cobalt-400"
               href="/projects"
             >
-              看看我的产品与项目 →
+              看看我的产品 →
             </Link>
           </section>
-          <section>
+          <section className="pt-6 first:pt-0">
             <h2 className="mb-3 text-xl font-semibold text-zinc-800 dark:text-zinc-100">
               这里写些什么
             </h2>
@@ -83,20 +83,20 @@ export default function AboutPage() {
               工具的配置与排错。比起只给结论，我更愿意留下问题、尝试过程和适用条件。
             </p>
             <Link
-              className="mt-3 inline-block font-medium text-lime-700 underline underline-offset-4 dark:text-lime-400"
+              className="mt-3 inline-block font-medium text-cobalt-700 underline underline-offset-4 dark:text-cobalt-400"
               href="/blog"
             >
               阅读技术、工具与独立开发笔记 →
             </Link>
           </section>
-          <section>
+          <section className="pt-6 first:pt-0">
             <h2 className="mb-3 text-xl font-semibold text-zinc-800 dark:text-zinc-100">
               交流与勘误
             </h2>
             <p>
               技术文章记录的是当时的实践，系统版本和工具行为可能变化。如果发现问题，欢迎在文章下评论，或到留言墙告诉我。引用文章时，请保留原文链接，方便读者查看上下文。
             </p>
-            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-medium text-lime-700 underline underline-offset-4 dark:text-lime-400">
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-medium text-cobalt-700 underline underline-offset-4 dark:text-cobalt-400">
               <Link href="/guestbook">留言墙</Link>
               <a href="https://github.com/okooo5km">GitHub</a>
               <a href="https://twitter.com/okooo5km">X / Twitter</a>

@@ -1,0 +1,72 @@
+.content {
+  max-width: 72rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: var(--ink);
+}
+
+.content h1 {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.content h1 span {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--tint);
+  color: var(--link);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+/* Match Tremor's input wrapper to the adjacent native textarea. */
+.content form div:global(.os-field) {
+  background: var(--field);
+  border-color: var(--edge);
+  box-shadow: inset 0 1px 3px var(--shade);
+}
+
+.content form div:global(.os-field):focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+
+.content :global(.os-card) p,
+.content :global(.os-card) table {
+  color: var(--muted);
+}
+
+.content :global(.os-card) :global(.admin-count),
+.content :global(.os-card) input,
+.content :global(.os-card) th {
+  color: var(--ink);
+}
+
+.content table tbody tr + tr {
+  border-color: var(--line);
+}
+
+.content tbody tr {
+  transition: background-color 140ms;
+}
+
+.content tbody tr:hover {
+  background-color: var(--hover);
+}
+
+.content td a {
+  color: var(--link);
+}
+
+.content td a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 639px) {
+  .content :global(.admin-count) {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+}

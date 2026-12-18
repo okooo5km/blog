@@ -1,4 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { fontFamily } = require('tailwindcss/defaultTheme')
 
 /** @type {import('tailwindcss').Config} */
@@ -54,77 +53,80 @@ module.exports = {
       },
       DEFAULT: {
         css: {
-          '--tw-prose-body': theme('colors.zinc.600'),
-          '--tw-prose-headings': theme('colors.zinc.900'),
-          '--tw-prose-links': theme('colors.teal.500'),
-          '--tw-prose-links-hover': theme('colors.teal.600'),
-          '--tw-prose-underline': theme('colors.teal.500 / 0.2'),
-          '--tw-prose-underline-hover': theme('colors.teal.500'),
-          '--tw-prose-bold': theme('colors.zinc.900'),
-          '--tw-prose-counters': theme('colors.zinc.900'),
-          '--tw-prose-bullets': theme('colors.zinc.900'),
-          '--tw-prose-hr': theme('colors.zinc.100'),
-          '--tw-prose-quote-borders': theme('colors.yellow.300'),
-          '--tw-prose-captions': theme('colors.zinc.400'),
-          '--tw-prose-code': theme('colors.zinc.700'),
-          '--tw-prose-code-bg': theme('colors.zinc.300 / 0.2'),
+          '--tw-prose-body': 'var(--heading)',
+          '--tw-prose-headings': 'var(--ink)',
+          '--tw-prose-links': 'var(--link)',
+          '--tw-prose-links-hover': 'var(--link)',
+          '--tw-prose-underline': theme('colors.cobalt.500 / 0.2'),
+          '--tw-prose-underline-hover': 'var(--accent)',
+          '--tw-prose-bold': 'var(--ink)',
+          '--tw-prose-counters': 'var(--muted)',
+          '--tw-prose-bullets': 'var(--accent)',
+          '--tw-prose-hr': 'var(--line)',
+          '--tw-prose-quote-borders': 'var(--accent)',
+          '--tw-prose-captions': 'var(--muted)',
+          '--tw-prose-code': 'var(--ink)',
+          '--tw-prose-code-bg': 'var(--console)',
           '--tw-prose-pre-code': theme('colors.zinc.100'),
           '--tw-prose-pre-bg': theme('colors.zinc.900'),
           '--tw-prose-pre-border': theme('colors.zinc.200'),
-          '--tw-prose-th-borders': theme('colors.zinc.200'),
-          '--tw-prose-td-borders': theme('colors.zinc.100'),
+          '--tw-prose-th-borders': 'var(--rim)',
+          '--tw-prose-td-borders': 'var(--line)',
 
-          '--tw-prose-invert-body': theme('colors.zinc.400'),
-          '--tw-prose-invert-headings': theme('colors.zinc.200'),
-          '--tw-prose-invert-links': theme('colors.teal.400'),
-          '--tw-prose-invert-links-hover': theme('colors.teal.400'),
-          '--tw-prose-invert-underline': theme('colors.teal.400 / 0.3'),
-          '--tw-prose-invert-underline-hover': theme('colors.teal.400'),
-          '--tw-prose-invert-bold': theme('colors.zinc.200'),
-          '--tw-prose-invert-counters': theme('colors.zinc.200'),
-          '--tw-prose-invert-bullets': theme('colors.zinc.200'),
-          '--tw-prose-invert-hr': theme('colors.zinc.700 / 0.4'),
-          '--tw-prose-invert-quote-borders': theme('colors.yellow.600'),
-          '--tw-prose-invert-captions': theme('colors.zinc.500'),
-          '--tw-prose-invert-code': theme('colors.zinc.300'),
-          '--tw-prose-invert-code-bg': theme('colors.zinc.200 / 0.05'),
+          '--tw-prose-invert-body': 'var(--heading)',
+          '--tw-prose-invert-headings': 'var(--ink)',
+          '--tw-prose-invert-links': 'var(--link)',
+          '--tw-prose-invert-links-hover': 'var(--link)',
+          '--tw-prose-invert-underline': theme('colors.cobalt.400 / 0.3'),
+          '--tw-prose-invert-underline-hover': 'var(--accent)',
+          '--tw-prose-invert-bold': 'var(--ink)',
+          '--tw-prose-invert-counters': 'var(--muted)',
+          '--tw-prose-invert-bullets': 'var(--accent)',
+          '--tw-prose-invert-hr': 'var(--line)',
+          '--tw-prose-invert-quote-borders': 'var(--accent)',
+          '--tw-prose-invert-captions': 'var(--muted)',
+          '--tw-prose-invert-code': 'var(--ink)',
+          '--tw-prose-invert-code-bg': 'var(--console)',
           '--tw-prose-invert-pre-code': theme('colors.zinc.100'),
           '--tw-prose-invert-pre-bg': 'rgb(0 0 0 / 0.4)',
           '--tw-prose-invert-pre-border': theme('colors.zinc.200 / 0.1'),
-          '--tw-prose-invert-th-borders': theme('colors.zinc.700'),
-          '--tw-prose-invert-td-borders': theme('colors.zinc.800'),
+          '--tw-prose-invert-th-borders': 'var(--rim)',
+          '--tw-prose-invert-td-borders': 'var(--line)',
 
           // Base
           color: 'var(--tw-prose-body)',
           lineHeight: theme('lineHeight.7'),
           '> *': {
-            marginTop: theme('spacing.10'),
-            marginBottom: theme('spacing.10'),
+            marginTop: theme('spacing.8'),
+            marginBottom: theme('spacing.8'),
           },
           p: {
-            marginTop: theme('spacing.7'),
-            marginBottom: theme('spacing.7'),
+            marginTop: theme('spacing.5'),
+            marginBottom: theme('spacing.5'),
           },
 
           // Headings
-          'h2, h3': {
+          'h2, h3, h4': {
             color: 'var(--tw-prose-headings)',
             fontWeight: theme('fontWeight.semibold'),
           },
           h2: {
-            fontSize: theme('fontSize.xl')[0],
-            lineHeight: theme('lineHeight.7'),
-            marginTop: theme('spacing.20'),
+            fontSize: 'clamp(1.25rem, 1rem + 0.5vw, 1.375rem)',
+            lineHeight: theme('lineHeight.8'),
+            marginTop: 'clamp(2.5rem, 6vw, 3.5rem)',
             marginBottom: theme('spacing.4'),
           },
           h3: {
+            fontSize: theme('fontSize.lg')[0],
+            lineHeight: theme('lineHeight.7'),
+            marginTop: theme('spacing.9'),
+            marginBottom: theme('spacing.3'),
+          },
+          h4: {
             fontSize: theme('fontSize.base')[0],
             lineHeight: theme('lineHeight.7'),
-            marginTop: theme('spacing.16'),
-            marginBottom: theme('spacing.4'),
-          },
-          ':is(h2, h3) + *': {
-            marginTop: 0,
+            marginTop: theme('spacing.7'),
+            marginBottom: theme('spacing.2'),
           },
 
           // Inline elements
@@ -146,24 +148,29 @@ module.exports = {
             fontWeight: theme('fontWeight.semibold'),
           },
           code: {
-            display: 'inline-block',
+            display: 'inline',
+            overflowWrap: 'anywhere',
+            boxDecorationBreak: 'clone',
             color: 'var(--tw-prose-code)',
             fontSize: theme('fontSize.sm')[0],
             fontWeight: theme('fontWeight.semibold'),
             backgroundColor: 'var(--tw-prose-code-bg)',
-            borderRadius: theme('borderRadius.lg'),
+            borderRadius: theme('borderRadius.md'),
+            paddingBlock: theme('spacing[0.5]'),
             paddingLeft: theme('spacing.1'),
             paddingRight: theme('spacing.1'),
           },
           'a code': {
             color: 'inherit',
           },
-          ':is(h2, h3) code': {
+          ':is(h2, h3, h4) code': {
             fontWeight: theme('fontWeight.bold'),
           },
 
           // Quotes
           blockquote: {
+            marginBlock: theme('spacing.6'),
+            lineHeight: theme('lineHeight.7'),
             paddingLeft: theme('spacing.6'),
             borderLeftWidth: theme('borderWidth.2'),
             borderLeftColor: 'var(--tw-prose-quote-borders)',
@@ -181,20 +188,24 @@ module.exports = {
             margin: 0,
           },
 
-          // Lists
+          // Separate groups from the surrounding prose, then space only siblings.
+          'ul, ol': {
+            marginBlock: theme('spacing.5'),
+            lineHeight: theme('lineHeight.7'),
+          },
           ul: {
             listStyleType: 'disc',
+            paddingLeft: theme('spacing.5'),
           },
           ol: {
             listStyleType: 'decimal',
-          },
-          'ul, ol': {
             paddingLeft: theme('spacing.6'),
           },
           li: {
-            marginTop: theme('spacing.6'),
-            marginBottom: theme('spacing.6'),
-            paddingLeft: theme('spacing[3.5]'),
+            paddingLeft: theme('spacing.1'),
+          },
+          'li + li': {
+            marginTop: theme('spacing.2'),
           },
           'li::marker': {
             fontSize: theme('fontSize.sm')[0],
@@ -202,17 +213,38 @@ module.exports = {
           },
           'ol > li::marker': {
             color: 'var(--tw-prose-counters)',
+            fontVariantNumeric: 'tabular-nums',
           },
           'ul > li::marker': {
             color: 'var(--tw-prose-bullets)',
           },
-          'li :is(ol, ul)': {
-            marginTop: theme('spacing.4'),
-            marginBottom: theme('spacing.4'),
+          'li > ul': {
+            listStyleType: 'circle',
           },
-          'li :is(li, p)': {
-            marginTop: theme('spacing.3'),
+          'li > ol': {
+            listStyleType: 'lower-alpha',
+          },
+          'li :is(ol, ul)': {
+            marginTop: theme('spacing.2'),
+            marginBottom: 0,
+          },
+          'li li + li': {
+            marginTop: theme('spacing.1'),
+          },
+          'li > p': {
+            marginBlock: 0,
+          },
+          'li > p + p': {
+            marginTop: theme('spacing.2'),
+          },
+          'p:has(+ :is(ol, ul))': {
             marginBottom: theme('spacing.3'),
+          },
+          'p + :is(ol, ul)': {
+            marginTop: theme('spacing.3'),
+          },
+          ':is(h2, h3, h4) + *': {
+            marginTop: 0,
           },
 
           // Code blocks
@@ -221,10 +253,10 @@ module.exports = {
             fontSize: theme('fontSize.sm')[0],
             fontWeight: theme('fontWeight.medium'),
             backgroundColor: 'var(--tw-prose-pre-bg)',
-            borderRadius: theme('borderRadius.3xl'),
+            borderRadius: '9px',
             borderTopLeftRadius: 0,
             borderTopRightRadius: 0,
-            padding: theme('spacing.6'),
+            padding: 'clamp(1rem, 3vw, 1.5rem)',
             overflowX: 'auto',
           },
           'pre code': {
@@ -234,19 +266,16 @@ module.exports = {
             fontWeight: 'inherit',
             backgroundColor: 'transparent',
             borderRadius: 0,
+            overflowWrap: 'normal',
             padding: 0,
           },
 
           // Horizontal rules
           hr: {
-            marginTop: theme('spacing.20'),
-            marginBottom: theme('spacing.20'),
+            marginTop: theme('spacing.10'),
+            marginBottom: theme('spacing.10'),
             borderTopWidth: '1px',
             borderColor: 'var(--tw-prose-hr)',
-            '@screen lg': {
-              marginLeft: `calc(${theme('spacing.12')} * -1)`,
-              marginRight: `calc(${theme('spacing.12')} * -1)`,
-            },
           },
 
           // Tables
@@ -304,8 +333,34 @@ module.exports = {
     }),
     extend: {
       colors: {
+        cobalt: {
+          50: '#f3f6ff',
+          100: '#e7edfd',
+          200: '#c4d6ff',
+          300: '#96b5ff',
+          400: '#6a96ff',
+          500: '#5c89f2',
+          600: '#4a77e5',
+          700: '#355fc4',
+          800: '#304b89',
+          900: '#263452',
+          950: '#19243e',
+        },
+        zinc: {
+          50: '#f9f9f8',
+          100: '#eeefed',
+          200: '#dfe1e5',
+          300: '#c4c8cf',
+          400: '#a1a7b2',
+          500: '#71716e',
+          600: '#555555',
+          700: '#41434a',
+          800: '#32353d',
+          900: '#24262c',
+          950: '#181a1e',
+        },
         primary: {
-          900: '#000212',
+          900: '#1a1b1e',
         },
         // light mode
         tremor: {
@@ -393,6 +448,12 @@ module.exports = {
       },
 
       borderRadius: {
+        sm: '4px',
+        DEFAULT: '6px',
+        md: '10px',
+        lg: 'var(--radius-control)',
+        xl: '16px',
+        '2xl': 'var(--radius-card)',
         'tremor-small': '0.375rem',
         'tremor-default': '0.5rem',
         'tremor-full': '9999px',

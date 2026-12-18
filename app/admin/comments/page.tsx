@@ -1,5 +1,4 @@
 import {
-  Card,
   Grid,
   Metric,
   Table,
@@ -9,7 +8,6 @@ import {
   TableHeaderCell,
   TableRow,
   Text,
-  Title,
 } from '@tremor/react'
 import { desc, sql } from 'drizzle-orm'
 import Link from 'next/link'
@@ -52,34 +50,43 @@ export default async function AdminCommentsPage() {
 
   return (
     <>
-      <Title>评论</Title>
+      <h1>评论</h1>
 
-      <Grid numItemsMd={2} numItemsLg={3} className="mt-6 gap-6">
-        <Card>
+      <Grid
+        numItemsSm={3}
+        className="os-card mt-5 divide-y divide-[var(--line)] sm:divide-x sm:divide-y-0"
+      >
+        <div className="flex items-center justify-between gap-2 px-5 py-3 sm:block sm:py-5">
           <Text>今日评论数</Text>
 
           {commentsCount && 'today_count' in commentsCount && (
-            <Metric>{commentsCount.today_count}</Metric>
+            <Metric className="admin-count tabular-nums sm:mt-2">
+              {commentsCount.today_count}
+            </Metric>
           )}
-        </Card>
-        <Card>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-5 py-3 sm:block sm:py-5">
           <Text>本周评论数</Text>
           {commentsCount && 'this_week_count' in commentsCount && (
-            <Metric>{commentsCount.this_week_count}</Metric>
+            <Metric className="admin-count tabular-nums sm:mt-2">
+              {commentsCount.this_week_count}
+            </Metric>
           )}
-        </Card>
+        </div>
 
-        <Card>
+        <div className="flex items-center justify-between gap-2 px-5 py-3 sm:block sm:py-5">
           <Text>本月评论数</Text>
           {commentsCount && 'this_month_count' in commentsCount && (
-            <Metric>{commentsCount.this_month_count}</Metric>
+            <Metric className="admin-count tabular-nums sm:mt-2">
+              {commentsCount.this_month_count}
+            </Metric>
           )}
-        </Card>
+        </div>
       </Grid>
 
-      <Card className="mt-6">
-        <Table className="mt-5">
-          <TableHead>
+      <div className="os-card mt-5 overflow-hidden p-0">
+        <Table>
+          <TableHead className="os-bar">
             <TableRow>
               <TableHeaderCell>文章</TableHeaderCell>
               <TableHeaderCell>评论内容</TableHeaderCell>
@@ -108,7 +115,7 @@ export default async function AdminCommentsPage() {
             ))}
           </TableBody>
         </Table>
-      </Card>
+      </div>
     </>
   )
 }

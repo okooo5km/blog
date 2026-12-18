@@ -1,12 +1,10 @@
 import {
-  Card,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeaderCell,
   TableRow,
-  Title,
 } from '@tremor/react'
 import { desc, sql } from 'drizzle-orm'
 
@@ -28,17 +26,19 @@ export default async function AdminNewslettersPage() {
 
   return (
     <>
-      <Title className="mb-3">
-        Total newsletters{' '}
-        {typeof count === 'object' && 'total' in count && (
-          <span>{count.total}</span>
-        )}
-      </Title>
-      <Button href="newsletters/new">New</Button>
+      <div className="flex items-center justify-between gap-2">
+        <h1>
+          Total newsletters{' '}
+          {typeof count === 'object' && 'total' in count && (
+            <span>{count.total}</span>
+          )}
+        </h1>
+        <Button href="newsletters/new">New</Button>
+      </div>
 
-      <Card className="mt-6">
-        <Table className="mt-5">
-          <TableHead>
+      <div className="os-card mt-5 overflow-hidden p-0">
+        <Table>
+          <TableHead className="os-bar">
             <TableRow>
               <TableHeaderCell>Subject</TableHeaderCell>
               <TableHeaderCell>Time</TableHeaderCell>
@@ -57,7 +57,7 @@ export default async function AdminNewslettersPage() {
             ))}
           </TableBody>
         </Table>
-      </Card>
+      </div>
     </>
   )
 }

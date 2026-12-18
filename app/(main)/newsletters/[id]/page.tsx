@@ -68,8 +68,8 @@ export default async function NewsletterRenderPage(props: {
   }
 
   return (
-    <Container className="mt-16">
-      <article className="prose mx-auto max-w-[500px] dark:prose-invert">
+    <Container className="mt-8 sm:mt-12">
+      <article className="os-card prose mx-auto max-w-xl break-words p-5 dark:prose-invert sm:p-8">
         <ReactMarkdown>{newsletter.body}</ReactMarkdown>
       </article>
     </Container>

@@ -5,7 +5,7 @@ import 'dayjs/locale/zh-cn'
 import { SignedIn, SignedOut, SignInButton, useUser } from '@clerk/nextjs'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import { AnimatePresence, m } from 'framer-motion'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import React from 'react'
@@ -41,6 +41,7 @@ const MAX_COMMENT_LENGTH = 999
 type CommentPanelProps = {
   comments: PostIDLessCommentDto[]
   isLoading: boolean
+  isError: boolean
   formRef: React.RefObject<HTMLFormElement | null>
   commentsRef: React.RefObject<HTMLUListElement | null>
   onSubmit: (e?: React.FormEvent<HTMLFormElement> | string) => void
@@ -49,6 +50,7 @@ type CommentPanelProps = {
 function PanelContent({
   comments,
   isLoading,
+  isError,
   formRef,
   commentsRef,
   onSubmit,
@@ -61,22 +63,20 @@ function PanelContent({
   )
 
   return (
-    <main className="flex w-[clamp(140px,75vw,300px)] flex-col">
+    <section className="flex max-h-[calc(90dvh-4rem)] w-[min(320px,calc(100vw-3.5rem))] flex-col">
       {comments.length > 0 && (
-        <header className="-mx-4 -mt-4 rounded-t-xl border-b border-zinc-400/20 bg-zinc-100/50 dark:border-zinc-300/10 dark:bg-black/20">
-          <ul
-            ref={commentsRef}
-            className="flex max-h-[50vh] w-full flex-col space-y-0.5 overflow-x-hidden overflow-y-scroll p-4 [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_28px,black_100%)]"
-          >
-            {comments.map((c) => (
-              <CommentItem key={c.id} {...c} isMe={isMe} />
-            ))}
-          </ul>
-        </header>
+        <ul
+          ref={commentsRef}
+          className="-mx-4 max-h-[45dvh] min-h-0 space-y-3 overflow-y-auto border-b border-[var(--line)] bg-[var(--console)] p-4"
+        >
+          {comments.map((c) => (
+            <CommentItem key={c.id} {...c} isMe={isMe} />
+          ))}
+        </ul>
       )}
       <form
         className={clsxm(
-          'flex flex-col gap-2 pt-2 transition-opacity',
+          '-mx-1 flex flex-col gap-2 overflow-y-auto px-1 pb-1 pt-3 transition-opacity motion-safe:scroll-smooth',
           isLoading && 'pointer-events-none opacity-50'
         )}
         ref={formRef}
@@ -84,6 +84,11 @@ function PanelContent({
       >
         <SignedIn>
           <CommentTextarea isLoading={isLoading} onSubmit={onSubmit} />
+          {isError && (
+            <p role="alert" className="text-xs text-[color:var(--red)]">
+              评论发送失败，请稍后重试。
+            </p>
+          )}
         </SignedIn>
 
         <SignedOut>
@@ -97,7 +102,7 @@ function PanelContent({
           </div>
         </SignedOut>
       </form>
-    </main>
+    </section>
   )
 }
 
@@ -144,7 +149,7 @@ function Comment({
           <Image
             src={c.userInfo.imageUrl ?? ''}
             alt=""
-            className="h-6 w-6 select-none rounded-full"
+            className="h-6 w-6 select-none rounded-full shadow-sm ring-1 ring-[var(--rim)]"
             width={24}
             height={24}
             unoptimized
@@ -152,54 +157,50 @@ function Comment({
         </div>
         <div
           className={clsxm(
-            'flex flex-1 flex-col',
+            'flex min-w-0 flex-1 flex-col',
             isMyself ? 'items-end' : 'items-start'
           )}
         >
           <span
             className={clsxm(
-              'flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200',
+              'flex max-w-full items-center gap-2 text-xs font-semibold text-[color:var(--ink)]',
               isMyself && 'flex-row-reverse'
             )}
           >
-            {!isMyself && <span>{parseDisplayName(c.userInfo)}</span>}
-            <span className="inline-flex select-none text-[10px] font-medium opacity-40">
+            {!isMyself && (
+              <span className="truncate">{parseDisplayName(c.userInfo)}</span>
+            )}
+            <span className="shrink-0 select-none text-[11px] font-normal text-[color:var(--muted)]">
               {dayjs(c.createdAt).locale('zh-cn').fromNow()}
             </span>
           </span>
 
           <div
             className={clsxm(
-              'comment__message group relative inline-block break-all rounded-xl px-2 py-1 text-sm text-zinc-800 dark:text-zinc-200',
+              'comment__message relative rounded-[10px] border border-[var(--rim)] px-2.5 py-1.5 text-sm text-[color:var(--ink)] shadow-sm',
               isMyself
-                ? 'rounded-br-sm bg-sky-300/40 dark:bg-sky-600/80'
-                : 'rounded-bl-sm bg-zinc-600/5 dark:bg-zinc-500/20'
+                ? 'max-w-full rounded-br-sm bg-[var(--tint)]'
+                : 'max-w-[calc(100%-2rem)] rounded-bl-sm bg-[var(--paper)]'
             )}
           >
             {!isMyself && (
-              <div className="absolute inset-y-0 -right-4 flex h-full translate-x-0.5 transform-gpu items-center opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">
+              <div className="absolute left-full top-0 pl-1">
                 <ElegantTooltip content="回复">
-                  <m.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.96 }}
-                    className="flex h-6 w-6 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800"
+                  <button
+                    aria-label="回复"
+                    type="button"
+                    className="icon-link flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--muted)] transition-colors hover:bg-[var(--tint)] hover:text-[color:var(--link)]"
                     onClick={onClickReply}
                   >
                     <UTurnLeftIcon className="h-4 w-4" />
-                  </m.button>
+                  </button>
                 </ElegantTooltip>
               </div>
             )}
             {parentComment && (
-              <div
-                className={clsxm(
-                  'border-l-2 pl-1.5 text-[12px] !leading-3',
-                  isMyself
-                    ? 'border-zinc-500 text-zinc-600 dark:border-zinc-400 dark:text-zinc-300'
-                    : 'border-zinc-500 text-zinc-600 dark:border-zinc-400 dark:text-zinc-300'
-                )}
-                role="button"
-                tabIndex={0}
+              <button
+                type="button"
+                className="mb-1 block w-full border-l-2 border-[var(--accent)] pl-1.5 text-left text-xs text-zinc-600 hover:text-[color:var(--link)] dark:text-zinc-300"
                 onClick={() =>
                   window.dispatchEvent(
                     new CustomEvent('scroll-to-comment', {
@@ -214,7 +215,7 @@ function Comment({
                 <span className="line-clamp-1 w-full max-w-[240px]">
                   {parentComment.body.text}
                 </span>
-              </div>
+              </button>
             )}
             <CommentMarkdown>{c.body.text}</CommentMarkdown>
           </div>
@@ -238,6 +239,7 @@ function CommentTextarea({ isLoading, onSubmit }: CommentTextareaProps) {
   const [comment, setComment] = React.useState('')
   const [isPreviewing, setIsPreviewing] = React.useState(false)
 
+  const reduceMotion = useReducedMotion()
   const { replyingTo } = useSnapshot(blogPostState)
 
   const onClickSend = React.useCallback(
@@ -280,32 +282,34 @@ function CommentTextarea({ isLoading, onSubmit }: CommentTextareaProps) {
       <AnimatePresence>
         {replyingTo && (
           <m.header
-            className="flex w-full items-stretch justify-between gap-1.5"
+            className="flex w-full items-stretch justify-between gap-1.5 overflow-hidden rounded-md bg-[var(--tint)] px-2 text-[color:var(--link)]"
+            transition={reduceMotion ? { duration: 0 } : undefined}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
           >
             <div className="flex items-center">
-              <UTurnLeftIcon className="h-4 w-4 text-zinc-500" />
+              <UTurnLeftIcon className="h-4 w-4" />
             </div>
-            <span className="line-clamp-1 flex-1 shrink-0 border-l-2 border-zinc-300 pl-1.5 text-xs text-zinc-600 dark:border-zinc-600 dark:text-zinc-400">
+            <span className="min-w-0 flex-1 truncate py-1 text-xs">
               {replyingTo.body.text}
             </span>
             <div className="flex items-center">
-              <m.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.96 }}
+              <button
+                type="button"
+                aria-label="取消回复"
+                className="rounded p-1 hover:bg-[var(--hover)]"
                 onClick={clearReply}
               >
-                <XSquareIcon className="h-5 w-5" />
-              </m.button>
+                <XSquareIcon className="h-4 w-4" />
+              </button>
             </div>
           </m.header>
         )}
       </AnimatePresence>
-      <div className="flex w-full items-end pb-1">
+      <div className="flex w-full items-start gap-2">
         {isPreviewing ? (
-          <div className="comment__message flex-1 shrink-0 break-all px-2 py-1 text-sm text-zinc-800 dark:text-zinc-200">
+          <div className="comment__message os-panel min-h-16 min-w-0 flex-1 px-2.5 py-1.5 text-sm text-[color:var(--ink)]">
             <CommentMarkdown>{comment}</CommentMarkdown>
           </div>
         ) : (
@@ -313,7 +317,8 @@ function CommentTextarea({ isLoading, onSubmit }: CommentTextareaProps) {
             ref={textareaRef}
             id="comment"
             name="comment"
-            className="block flex-1 shrink-0 resize-none border-0 bg-transparent p-0 text-sm leading-6 text-zinc-800 placeholder-zinc-400 outline-none focus:outline-none focus:ring-0 dark:text-zinc-200 dark:placeholder-zinc-500"
+            aria-label="评论内容"
+            className="os-field block min-h-16 min-w-0 flex-1 resize-none px-2.5 py-1.5 text-sm leading-6"
             placeholder={
               replyingTo
                 ? `回复 ${parseDisplayName(replyingTo.userInfo)} 的评论...`
@@ -330,24 +335,24 @@ function CommentTextarea({ isLoading, onSubmit }: CommentTextareaProps) {
         <Image
           src={me?.imageUrl ?? ''}
           alt=""
-          className="h-6 w-6 select-none rounded-full"
+          className="h-6 w-6 select-none rounded-full shadow-sm ring-1 ring-[var(--rim)]"
           width={24}
           height={24}
           unoptimized
         />
       </div>
-      <footer className="flex h-5 w-full items-center justify-between">
+      <footer className="flex min-h-8 w-full flex-wrap items-center gap-2">
         <span
           className={clsxm(
-            'flex-1 shrink-0 select-none text-[10px] text-zinc-500 transition-opacity',
-            comment.length > 0 ? 'opacity-100' : 'opacity-0'
+            'select-none text-xs leading-5 text-[color:var(--muted)] transition-opacity',
+            comment.length > 0 ? 'opacity-100' : 'invisible'
           )}
         >
           支持 <b>Markdown</b> 与{' '}
           <RichLink
             favicon={false}
             href="https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
-            className="font-bold hover:underline"
+            className="font-semibold text-[color:var(--link)] hover:underline"
           >
             GFM
           </RichLink>
@@ -356,50 +361,48 @@ function CommentTextarea({ isLoading, onSubmit }: CommentTextareaProps) {
           {comment.length > 0 && (
             <m.aside
               key="send-button-wrapper"
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              initial={{ opacity: 0, scale: 0.98, y: 4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: 8 }}
-              className="flex select-none items-center gap-2.5"
+              exit={{ opacity: 0, scale: 0.98, y: 4 }}
+              className="ml-auto flex select-none items-center gap-2"
             >
               <span
                 className={clsxm(
-                  'font-mono text-[10px]',
+                  'font-mono text-xs tabular-nums',
                   comment.length > MAX_COMMENT_LENGTH
-                    ? 'text-red-500'
-                    : 'text-zinc-500'
+                    ? 'text-[color:var(--red)]'
+                    : 'text-[color:var(--muted)]'
                 )}
               >
                 {comment.length}/{MAX_COMMENT_LENGTH}
               </span>
 
               <ElegantTooltip content={isPreviewing ? '关闭预览' : '预览一下'}>
-                <m.button
-                  className="appearance-none"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                <button
+                  aria-label={isPreviewing ? '关闭预览' : '预览一下'}
+                  className="icon-link inline-flex h-8 w-9 items-center justify-center"
                   type="button"
                   disabled={isLoading}
                   onClick={() => setIsPreviewing((prev) => !prev)}
                 >
                   {isPreviewing ? (
-                    <EyeCloseIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
+                    <EyeCloseIcon className="h-[18px] w-[18px]" />
                   ) : (
-                    <EyeOpenIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
+                    <EyeOpenIcon className="h-[18px] w-[18px]" />
                   )}
-                </m.button>
+                </button>
               </ElegantTooltip>
 
               <ElegantTooltip content="发送">
-                <m.button
-                  className="appearance-none"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                <button
+                  aria-label="发送评论"
+                  className="os-button os-primary inline-flex h-8 w-10 items-center justify-center"
                   type="submit"
                   disabled={isLoading}
                   onClick={onClickSend}
                 >
-                  <TiltedSendIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
-                </m.button>
+                  <TiltedSendIcon className="h-[18px] w-[18px]" />
+                </button>
               </ElegantTooltip>
             </m.aside>
           )}

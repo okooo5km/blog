@@ -25,60 +25,51 @@ const navigation = [
 export function Sidebar() {
   const pathname = usePathname()
   function isActive(href: string) {
-    return pathname === `/admin${href}`
+    const section = `/admin${href}`
+    return (
+      pathname === section ||
+      (href !== '' && pathname.startsWith(`${section}/`))
+    )
   }
 
   return (
-    <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
-      {/* Sidebar component, swap this element with another sidebar if you like */}
-      <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-white px-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex h-16 shrink-0 items-center">
-          <Image className="h-8 w-auto" src={logo} alt="" />
-        </div>
-        <nav className="flex flex-1 flex-col">
-          <ul role="list" className="flex flex-1 flex-col gap-y-7">
-            <li>
-              <ul role="list" className="-mx-2 space-y-1">
-                {navigation.map((item) => (
-                  <li key={item.name}>
-                    <Link
-                      prefetch={false}
-                      href={`/admin${item.href}`}
-                      className={clsxm(
-                        isActive(item.href)
-                          ? 'bg-gray-50 text-indigo-600 dark:bg-slate-800 dark:text-white'
-                          : 'text-gray-700 hover:bg-gray-50 hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white',
-                        'group flex items-center gap-x-3 rounded-md p-2 text-sm font-semibold leading-6'
-                      )}
-                    >
-                      <item.icon
-                        className={clsxm(
-                          isActive(item.href)
-                            ? 'text-indigo-600 dark:text-slate-300'
-                            : 'text-gray-400 group-hover:text-indigo-600 dark:text-slate-600 dark:group-hover:text-slate-300',
-                          'h-5 w-5 shrink-0'
-                        )}
-                        aria-hidden="true"
-                      />
-                      {item.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
-
-            <li className="-mx-6 mt-auto">
+    <aside className="border-b border-[var(--rim)] bg-[var(--paper)] lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-60 lg:flex-col lg:border-b-0 lg:border-r">
+      <div className="os-bar flex items-center justify-between px-4 py-3 lg:px-5 lg:py-5">
+        <Image
+          className="h-8 w-auto rounded-lg shadow-sm"
+          src={logo}
+          alt="5km"
+        />
+        <Link
+          href="/"
+          className="os-button flex items-center gap-2 px-3 py-1 text-xs font-medium"
+        >
+          <HomeIcon className="h-4 w-4" aria-hidden="true" />
+          返回前台
+        </Link>
+      </div>
+      <nav aria-label="后台导航" className="overflow-auto p-2 lg:p-4">
+        <ul className="grid grid-cols-[1fr_1fr_1fr_auto] gap-1 lg:grid-cols-1 lg:gap-2">
+          {navigation.map((item) => (
+            <li key={item.name}>
               <Link
-                href="/"
-                className="flex items-center gap-x-4 px-6 py-3 text-sm font-semibold leading-6 text-gray-900 hover:bg-gray-50 dark:text-slate-50 dark:hover:bg-slate-800"
+                prefetch={false}
+                href={`/admin${item.href}`}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                className={clsxm(
+                  'flex flex-col items-center gap-x-3 rounded-lg px-2 py-2 text-xs font-medium transition-colors sm:flex-row sm:justify-center sm:text-sm lg:justify-start lg:px-3 lg:py-2.5',
+                  isActive(item.href)
+                    ? 'bg-[var(--tint)] text-[var(--link)]'
+                    : 'text-[var(--ink)] hover:bg-[var(--hover)]'
+                )}
               >
-                <HomeIcon className="h-5 w-5" aria-hidden="true" />
-                返回前台
+                <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                {item.name}
               </Link>
             </li>
-          </ul>
-        </nav>
-      </div>
-    </div>
+          ))}
+        </ul>
+      </nav>
+    </aside>
   )
 }

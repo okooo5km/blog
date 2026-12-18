@@ -17,7 +17,7 @@ export async function GET() {
     '## 站点入口',
     '',
     '- [全部文章](https://5km.studio/blog)',
-    '- [产品与项目](https://5km.studio/projects)',
+    '- [产品](https://5km.studio/projects)',
     '- [RSS](https://5km.studio/feed.xml)',
     '- [Sitemap](https://5km.studio/sitemap.xml)',
     '',

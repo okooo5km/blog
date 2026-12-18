@@ -11,7 +11,6 @@ export function PortableTextBlocksNormal({
 }: PortableTextComponentProps<any>) {
   const isEmpty = !Boolean(
     value.children
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       .map((child: any) => ('text' in child ? child.text : ''))
       .join('')
   )
@@ -40,7 +39,7 @@ export function PortableTextBlocksH1({
     <h2
       id={value._key}
       data-blockid={value._key}
-      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-10 md:pr-0"
+      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:text-[var(--accent)] after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-100 md:pr-0"
     >
       <a
         href={`#${value._key as string}`}
@@ -63,9 +62,13 @@ export function PortableTextBlocksH2({
     <h2
       id={value._key}
       data-blockid={value._key}
-      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-100 md:pr-0"
+      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:text-[var(--accent)] after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-100 md:pr-0"
     >
-      <a href={`#${value._key as string}`} className="absolute inset-0" />
+      <a
+        href={`#${value._key as string}`}
+        className="absolute inset-0"
+        aria-label="链接到本节"
+      />
       <ClientOnly>
         <Commentable blockId={value._key} />
       </ClientOnly>
@@ -82,9 +85,13 @@ export function PortableTextBlocksH3({
     <h3
       id={value._key}
       data-blockid={value._key}
-      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-10 md:pr-0"
+      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:text-[var(--accent)] after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-100 md:pr-0"
     >
-      <a href={`#${value._key as string}`} className="absolute inset-0" />
+      <a
+        href={`#${value._key as string}`}
+        className="absolute inset-0"
+        aria-label="链接到本节"
+      />
       <ClientOnly>
         <Commentable blockId={value._key} />
       </ClientOnly>
@@ -101,9 +108,13 @@ export function PortableTextBlocksH4({
     <h4
       id={value._key}
       data-blockid={value._key}
-      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-10 md:pr-0"
+      className="group relative pr-3 after:pointer-events-none after:inline after:select-none after:text-[var(--accent)] after:opacity-0 after:transition-opacity after:will-change-[opacity] after:content-['_#'] hover:after:opacity-100 md:pr-0"
     >
-      <a href={`#${value._key as string}`} className="absolute inset-0" />
+      <a
+        href={`#${value._key as string}`}
+        className="absolute inset-0"
+        aria-label="链接到本节"
+      />
       <ClientOnly>
         <Commentable blockId={value._key} />
       </ClientOnly>
@@ -119,7 +130,7 @@ export function PortableTextBlocksBlockquote({
   return (
     <blockquote
       data-blockid={value._key}
-      className="group relative pr-3 md:pr-0"
+      className="group relative rounded-r-lg bg-[var(--console)] py-3 pl-4 pr-5 not-italic text-[var(--ink)]"
     >
       <ClientOnly>
         <Commentable blockId={value._key} />
@@ -136,7 +147,7 @@ export function PortableTextBlocksListItem({
   return (
     <li data-blockid={value._key} className="group relative pr-3 md:pr-0">
       <ClientOnly>
-        <Commentable className="mr-5" blockId={value._key} />
+        <Commentable className="md:mr-5" blockId={value._key} />
       </ClientOnly>
       {children}
     </li>

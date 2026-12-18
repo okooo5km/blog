@@ -1,20 +1,24 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  m,
-  type MotionValue,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'framer-motion'
 import Image from 'next/image'
-import React from 'react'
 
 import { prettifyNumber } from '~/lib/math'
 import { type Post } from '~/sanity/schemas/post'
 
-function moodToReactions(mood: Post['mood']) {
+const reactionLabels = {
+  claps: '鼓掌',
+  tada: '庆祝',
+  confetti: '撒花',
+  fire: '火热',
+  pray: '祈祷',
+  cry: '难过',
+  heart: '喜欢',
+  hugs: '抱抱',
+  'thumbs-up': '赞',
+}
+
+function moodToReactions(mood: Post['mood']): (keyof typeof reactionLabels)[] {
   switch (mood) {
     case 'happy':
       return ['claps', 'tada', 'confetti', 'fire']
@@ -30,19 +34,14 @@ export function BlogReactions({
   mood,
   reactions,
 }: Pick<Post, '_id' | 'mood'> & { reactions?: number[] }) {
-  const mouseY = useMotionValue(Infinity)
-  const onMouseMove = React.useCallback(
-    (e: React.MouseEvent) => {
-      mouseY.set(e.clientY)
-    },
-    [mouseY]
-  )
   const queryClient = useQueryClient()
   const queryKey = ['reactions', _id]
   const { data: cachedReactions = [0, 0, 0, 0] } = useQuery({
     queryKey,
     queryFn: async (): Promise<number[]> => {
-      const response = await fetch(`/api/reactions?id=${encodeURIComponent(_id)}`)
+      const response = await fetch(
+        `/api/reactions?id=${encodeURIComponent(_id)}`
+      )
       if (!response.ok) throw new Error('无法读取点赞数量')
       return JSON.parse(await response.text())
     },
@@ -52,103 +51,75 @@ export function BlogReactions({
   })
   const mutation = useMutation({
     mutationFn: async (index: number): Promise<number[]> => {
-      const response = await fetch(`/api/reactions?id=${encodeURIComponent(_id)}&index=${index}`, { method: 'PATCH' })
-      if (!response.ok) throw new Error(response.status === 429 ? '操作太快，请稍后再试' : '点赞失败，请重试')
+      const response = await fetch(
+        `/api/reactions?id=${encodeURIComponent(_id)}&index=${index}`,
+        { method: 'PATCH' }
+      )
+      if (!response.ok)
+        throw new Error(
+          response.status === 429 ? '操作太快，请稍后再试' : '点赞失败，请重试'
+        )
       return JSON.parse(await response.text()).data
     },
-    onSuccess: data => queryClient.setQueryData(queryKey, data),
+    onSuccess: (data) => queryClient.setQueryData(queryKey, data),
   })
 
   return (
-    <m.div
-      className="pointer-events-auto flex w-12 flex-col items-center justify-center gap-8 rounded-3xl bg-gradient-to-b from-zinc-100/80 to-white/90 px-1 pb-8 pt-4 ring-1 ring-zinc-400/10 backdrop-blur-lg dark:from-zinc-800/80 dark:to-zinc-950/80 dark:ring-zinc-500/10"
-      onMouseMove={onMouseMove}
-      onMouseLeave={() => mouseY.set(Infinity)}
-      initial={{
-        opacity: 0,
-        y: 8,
-        rotateY: 90,
-      }}
-      animate={{
-        opacity: 1,
-        y: 0,
-        rotateY: 0,
-      }}
-      transition={{
-        delay: 0.5,
-        duration: 0.55,
-        type: 'spring',
-        damping: 15,
-        stiffness: 180,
-      }}
-    >
+    <div className="pointer-events-auto relative flex w-14 flex-col items-center justify-center gap-9 px-1 pb-9 pt-4">
       {moodToReactions(mood).map((reaction, idx) => (
         <ReactIcon
           key={idx}
-          y={mouseY}
+          label={reactionLabels[reaction]}
           image={`/reactions/${reaction}.png`}
           count={cachedReactions[idx]}
           onClick={() => mutation.mutate(idx)}
           disabled={mutation.isPending}
         />
       ))}
-      {mutation.isError && <span role="status" className="text-xs">{mutation.error.message}</span>}
-    </m.div>
+      {mutation.isError && (
+        <span
+          role="status"
+          className="os-card absolute right-0 top-full mt-2 w-max max-w-36 px-3 py-2 text-xs text-[var(--red)]"
+        >
+          {mutation.error.message}
+        </span>
+      )}
+    </div>
   )
 }
 
 function ReactIcon({
-  y,
+  label,
   image,
   count = 0,
   onClick,
   disabled,
 }: {
-  y: MotionValue
+  label: string
   image: string
   count?: number
   disabled?: boolean
   onClick?: () => void
 }) {
-  const ref = React.useRef<HTMLButtonElement>(null)
-
-  const distance = useTransform(y, (val) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { y: 0, height: 0 }
-
-    return val - bounds.y - bounds.height / 2
-  })
-
-  const heightSync = useTransform(distance, [-120, 0, 120], [24, 36, 24])
-  const height = useSpring(heightSync, {
-    mass: 0.1,
-    stiffness: 180,
-    damping: 15,
-  })
-
   return (
-    <m.button
-      ref={ref}
+    <button
       type="button"
-      style={{ height }}
-      className="relative aspect-square h-8"
-      whileTap={{
-        scale: 1.3,
-      }}
+      aria-label={label + ' ' + count}
+      className="reaction-button relative grid h-8 w-8 place-items-center rounded-md disabled:opacity-60"
       onClick={onClick}
       disabled={disabled}
     >
       <Image
         src={image}
         alt=""
-        className="inline-block"
-        priority
-        fetchPriority="high"
-        fill
+        className="reaction-icon"
+        width={26}
+        height={26}
         unoptimized
       />
-      <span className="absolute -bottom-6 left-0 flex w-full items-center justify-center whitespace-nowrap text-[12px] font-semibold text-zinc-700/30 dark:text-zinc-200/25">
+      <span className="absolute -bottom-6 left-0 flex w-full items-center justify-center whitespace-nowrap text-[12px] font-semibold tabular-nums text-[var(--muted)]">
         {prettifyNumber(count, true)}
       </span>
-    </m.button>
+    </button>
   )
 }

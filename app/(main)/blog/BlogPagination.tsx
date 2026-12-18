@@ -51,14 +51,14 @@ function PageList({
   className?: string
 }) {
   return (
-    <ol className={clsxm('items-center gap-1 sm:gap-1.5', className)}>
+    <ol className={clsxm('items-center gap-1 min-[375px]:gap-2', className)}>
       {items.map((item) => {
         if (typeof item !== 'number') {
           return (
             <li
               key={item}
               aria-hidden="true"
-              className="inline-flex h-9 w-6 items-center justify-center text-sm text-zinc-400 dark:text-zinc-500 sm:h-10 sm:w-8"
+              className="inline-flex h-9 w-5 items-center justify-center text-sm text-[var(--muted)] sm:h-10 sm:w-8"
             >
               ···
             </li>
@@ -68,20 +68,14 @@ function PageList({
         return (
           <li key={item}>
             {item === page ? (
-              <span
-                aria-current="page"
-                className={clsxm(
-                  itemBase,
-                  'bg-lime-600 text-white shadow-sm shadow-lime-600/20 dark:bg-lime-400 dark:text-zinc-900'
-                )}
-              >
+              <span aria-current="page" className={itemBase}>
                 {item}
               </span>
             ) : (
               <Link
                 href={getPageHref(item)}
                 aria-label={`第 ${item} 页`}
-                className={clsxm(itemBase, linkStyle)}
+                className={itemBase}
               >
                 {item}
               </Link>
@@ -94,11 +88,7 @@ function PageList({
 }
 
 const itemBase =
-  'inline-flex h-9 min-w-9 select-none items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums transition sm:h-10 sm:min-w-10'
-const linkStyle =
-  'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-600 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100'
-const arrowStyle =
-  'bg-white/80 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-800/80 dark:ring-white/10'
+  'os-button page-key inline-flex h-9 min-w-9 select-none items-center justify-center px-1 text-sm tabular-nums min-[375px]:h-10 min-[375px]:min-w-10 sm:h-11 sm:min-w-11'
 
 export function BlogPagination({
   page,
@@ -115,16 +105,16 @@ export function BlogPagination({
   return (
     <nav
       aria-label="文章分页"
-      className="mt-16 flex flex-col items-center gap-3"
+      className="mt-10 flex flex-col items-center gap-4 sm:mt-12"
     >
-      <div className="flex items-center gap-1 sm:gap-1.5">
+      <div className="flex items-center gap-1 min-[375px]:gap-2">
         {hasPrev ? (
           <Link
             href={getPageHref(page - 1)}
             rel="prev"
             aria-label="上一页"
             title="上一页"
-            className={clsxm(itemBase, linkStyle, arrowStyle, 'mr-1 sm:mr-2')}
+            className={clsxm(itemBase, 'mr-1 sm:mr-2')}
           >
             <ChevronLeft
               aria-hidden="true"
@@ -137,8 +127,7 @@ export function BlogPagination({
             aria-hidden="true"
             className={clsxm(
               itemBase,
-              arrowStyle,
-              'mr-1 text-zinc-300 shadow-none dark:text-zinc-600 sm:mr-2'
+              'pointer-events-none mr-1 opacity-50 sm:mr-2'
             )}
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={2.25} />
@@ -163,7 +152,7 @@ export function BlogPagination({
             rel="next"
             aria-label="下一页"
             title="下一页"
-            className={clsxm(itemBase, linkStyle, arrowStyle, 'ml-1 sm:ml-2')}
+            className={clsxm(itemBase, 'ml-1 sm:ml-2')}
           >
             <ChevronRight
               aria-hidden="true"
@@ -176,15 +165,14 @@ export function BlogPagination({
             aria-hidden="true"
             className={clsxm(
               itemBase,
-              arrowStyle,
-              'ml-1 text-zinc-300 shadow-none dark:text-zinc-600 sm:ml-2'
+              'pointer-events-none ml-1 opacity-50 sm:ml-2'
             )}
           >
             <ChevronRight className="h-4 w-4" strokeWidth={2.25} />
           </span>
         )}
       </div>
-      <p className="text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="text-xs text-[var(--muted)]">
         第 {page} / {pages} 页
       </p>
     </nav>

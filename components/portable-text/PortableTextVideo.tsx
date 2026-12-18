@@ -2,12 +2,13 @@
 
 import { type PortableTextComponentProps } from '@portabletext/react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { AnimatePresence, m } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
+import { Maximize2 } from 'lucide-react'
 import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
-import { clsxm } from '~/lib/cn'
+import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 
 export function PortableTextVideo({
   value,
@@ -25,8 +26,13 @@ export function PortableTextVideo({
   )
 
   if (!value.url) {
-    return <div className="p-4">Missing Video URL</div>
+    return <div className="p-4">视频地址缺失</div>
   }
+
+  const videoUrl =
+    value.source === 'bilibili'
+      ? `${value.url}${value.url.includes('?') ? '&' : '?'}autoplay=0`
+      : value.url
 
   return (
     <div data-blockid={value._key} className="group relative pr-3 md:pr-0">
@@ -35,92 +41,43 @@ export function PortableTextVideo({
       </ClientOnly>
 
       <Dialog.Root open={isZoomed} onOpenChange={setIsZoomed}>
-        <AnimatePresence>
-          {!isZoomed && (
-            <div
-              className={clsxm(
-                'w-full rounded-2xl bg-zinc-100  dark:bg-zinc-800',
-                hasLabel ? 'p-2' : 'px-2 pt-2'
-              )}
+        <div className="not-prose os-panel w-full p-2">
+          <div className="relative aspect-video">
+            {!isZoomed && (
+              <iframe
+                loading="lazy"
+                className="absolute inset-0 h-full w-full rounded-md"
+                src={videoUrl}
+                title={value.title || '视频'}
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            )}
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            {hasLabel && (
+              <span className="text-xs text-[var(--muted)]">{value.title}</span>
+            )}
+            <Dialog.Trigger
+              className="icon-link ml-auto shrink-0 p-1.5"
+              aria-label="放大视频"
             >
-              <m.div className="relative">
-                <Dialog.Trigger className="relative z-20 w-full cursor-zoom-in rounded-xl pt-[56.25%] dark:brightness-75 dark:transition-[filter] dark:hover:brightness-100">
-                  <iframe
-                    loading="lazy"
-                    style={{
-                      height: '100%',
-                      width: '100%',
-                      border: 0,
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                    }}
-                    className="rounded-xl"
-                    src={
-                      value.source === 'bilibili'
-                        ? `${value.url}&autoplay=0`
-                        : value.url
-                    }
-                    title={value.title}
-                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  ></iframe>
-                </Dialog.Trigger>
-              </m.div>
-              {hasLabel && (
-                <span className="flex w-full items-center justify-center text-center text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                  {value.title}
-                </span>
-              )}
-            </div>
-          )}
-        </AnimatePresence>
-
+              <Maximize2 className="h-4 w-4" />
+            </Dialog.Trigger>
+          </div>
+        </div>
         <AnimatePresence>
           {isZoomed && (
-            <Dialog.Portal forceMount>
-              <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
-                {/* Overlay */}
-                <Dialog.Overlay asChild>
-                  <m.div
-                    className="absolute inset-0 bg-black/50"
-                    initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                    animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
-                    exit={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                  />
-                </Dialog.Overlay>
-
-                <Dialog.Content className="w-full overflow-hidden">
-                  <div className="relative flex aspect-[3/2] items-center justify-center">
-                    <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <m.div
-                        layoutId={`image_${value._key}`}
-                        className="absolute inset-0"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 300,
-                          damping: 30,
-                          duration: 0.5,
-                        }}
-                      >
-                        <iframe
-                          loading="lazy"
-                          style={{
-                            height: '100%',
-                            width: '100%',
-                            border: 0,
-                          }}
-                          src={`${value.url}?autoplay=0`}
-                          title={value.title}
-                          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                          allowFullScreen
-                        ></iframe>
-                      </m.div>
-                    </div>
-                  </div>
-                </Dialog.Content>
-              </Dialog.Close>
-            </Dialog.Portal>
+            <PortableTextPreview title={value.title || '视频预览'}>
+              <iframe
+                loading="lazy"
+                className="mx-auto aspect-video max-h-[calc(95dvh-4rem)] w-full rounded-lg"
+                src={videoUrl}
+                title={value.title || '视频'}
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </PortableTextPreview>
           )}
         </AnimatePresence>
       </Dialog.Root>

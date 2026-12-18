@@ -1,132 +1,131 @@
 'use client'
 
-import { m, useScroll, type Variants } from 'framer-motion'
 import React from 'react'
 
-import { clsxm } from '~/lib/cn'
-
-interface HeadingNode {
-  _type: 'span'
-  text: string
-  _key: string
-}
-
-interface Node {
+interface Heading {
   _type: 'block'
   style: 'h1' | 'h2' | 'h3' | 'h4'
   _key: string
-  children?: HeadingNode[]
+  children?: { text?: string }[]
 }
 
-const parseOutline = (nodes: Node[]) => {
-  return nodes
-    .filter((node) => node._type === 'block' && node.style.startsWith('h'))
-    .map((node) => {
-      return {
-        style: node.style === 'h1' ? 'h2' : node.style,
-        text: node.children?.map((child) => child.text ?? '').join('') ?? '',
-        id: node._key,
-      }
-    })
+interface Section {
+  id: string
+  text: string
+  level: number
+  children: Section[]
 }
 
-const listVariants = {
-  hidden: {
-    opacity: 0,
-  },
-  visible: {
-    opacity: 1,
-    transition: {
-      when: 'beforeChildren',
-      staggerChildren: 0.08,
-      delay: 0.255,
-      type: 'spring',
-      stiffness: 150,
-      damping: 20,
-    },
-  },
-} satisfies Variants
-const itemVariants = {
-  hidden: {
-    opacity: 0,
-    y: 5,
-    filter: 'blur(8px)',
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-  },
-} satisfies Variants
+function parseOutline(headings: Heading[]) {
+  const roots: Section[] = []
+  const parents: Section[] = []
+  for (const heading of headings) {
+    if (heading._type !== 'block' || !/^h[1-4]$/.test(heading.style)) continue
+    const text = heading.children
+      ?.map((child) => child.text)
+      .join('')
+      .trim()
+    if (!text) continue
 
-export function BlogPostTableOfContents({ headings }: { headings: Node[] }) {
-  const outline = parseOutline(headings)
-  const { scrollY } = useScroll()
-  const [highlightedHeadingId, setHighlightedHeadingId] = React.useState<
-    string | null
-  >(null)
+    // Match PortableTextBlocksH1, which renders an h2 under the article title.
+    const level = Math.max(2, Number(heading.style[1]))
+    const section: Section = { id: heading._key, text, level, children: [] }
+    while (parents.length && parents.at(-1).level >= level) parents.pop()
+    const siblings = parents.at(-1)?.children ?? roots
+    siblings.push(section)
+    parents.push(section)
+  }
+  return roots
+}
+
+function SectionList({
+  sections,
+  activeId,
+}: {
+  sections: Section[]
+  activeId: string | null
+}) {
+  return (
+    <ol>
+      {sections.map(({ id, text, children }) => (
+        <li key={id}>
+          <a
+            href={`#${id}`}
+            aria-current={id === activeId ? 'location' : undefined}
+          >
+            {text}
+          </a>
+          {children.length > 0 && (
+            <SectionList sections={children} activeId={activeId} />
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function BlogPostTableOfContents({ headings }: { headings: Heading[] }) {
+  const sections = React.useMemo(() => parseOutline(headings), [headings])
+  const navRef = React.useRef<HTMLElement>(null)
+  const [activeId, setActiveId] = React.useState<string | null>(null)
 
   React.useEffect(() => {
-    const handleScroll = () => {
-      const articleElement = document.querySelector<HTMLElement>(
-        'article[data-postid]'
-      )
-      const outlineYs = outline.map((node) => {
-        const el = document.querySelector<HTMLAnchorElement>(
-          `article ${node.style}:where([id="${node.id}"]) > a`
-        )
-        if (!el) return 0
+    const nav = navRef.current
+    const article = document.querySelector('article[data-postid]')
+    if (!nav || !article) return
 
-        return el.getBoundingClientRect().top
-      })
+    const targets = Array.from(nav.querySelectorAll('a'), (link) =>
+      document.getElementById(link.hash.slice(1))
+    ).filter(Boolean)
 
-      if (articleElement) {
-        if (scrollY.get() > articleElement.scrollHeight) {
-          setHighlightedHeadingId(null)
-        } else {
-          const idx = outlineYs.findIndex((y) => y > 0)
-          if (idx === -1) {
-            setHighlightedHeadingId(outline[outline.length - 1]?.id ?? null)
-          } else {
-            setHighlightedHeadingId(outline[idx]?.id ?? null)
-          }
+    const update = () => {
+      if (!nav.offsetWidth) return
+      const anchor =
+        parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop
+        ) || 0
+      let current: string | null = null
+      if (article.getBoundingClientRect().bottom > anchor) {
+        for (const target of targets) {
+          if (target.getBoundingClientRect().top > anchor + 1) break
+          current = target.id
         }
       }
+      if (window.scrollY === 0 && nav.scrollTop) {
+        nav.scrollTo({ top: 0, behavior: 'instant' })
+      }
+      setActiveId(current)
     }
 
-    window.addEventListener('scroll', handleScroll)
-
+    const observer = new ResizeObserver(update)
+    observer.observe(article)
+    observer.observe(nav)
+    window.addEventListener('scroll', update, { passive: true })
     return () => {
-      window.removeEventListener('scroll', handleScroll)
+      observer.disconnect()
+      window.removeEventListener('scroll', update)
     }
-  }, [outline, scrollY])
+  }, [sections])
+
+  React.useEffect(() => {
+    const nav = navRef.current
+    const active = nav?.querySelector('[aria-current]')
+    if (!active || nav.scrollHeight <= nav.clientHeight) return
+    // Only scroll the outline. scrollIntoView would also move the article.
+    const row = active.getBoundingClientRect()
+    const bounds = nav.getBoundingClientRect()
+    if (row.top < bounds.top || row.bottom > bounds.bottom) {
+      nav.scrollTo({
+        top: nav.scrollTop + row.top - bounds.top - nav.clientHeight / 3,
+      })
+    }
+  }, [activeId])
+
+  if (!sections.length) return null
 
   return (
-    <m.ul
-      initial="hidden"
-      animate="visible"
-      variants={listVariants}
-      className="group pointer-events-auto flex flex-col space-y-2 text-zinc-500"
-    >
-      {outline.map((node) => (
-        <m.li
-          key={node.id}
-          variants={itemVariants}
-          className={clsxm(
-            'text-[12px] font-medium leading-[18px] transition-colors duration-300',
-            node.style === 'h3' && 'ml-1',
-            node.style === 'h4' && 'ml-2',
-            node.id === highlightedHeadingId
-              ? 'text-zinc-900 dark:text-zinc-200'
-              : 'hover:text-zinc-700 dark:hover:text-zinc-400 group-hover:[&:not(:hover)]:text-zinc-400 dark:group-hover:[&:not(:hover)]:text-zinc-600'
-          )}
-          aria-label={node.id === highlightedHeadingId ? '当前位置' : undefined}
-        >
-          <a href={`#${node.id}`} className="block w-full">
-            {node.text}
-          </a>
-        </m.li>
-      ))}
-    </m.ul>
+    <nav ref={navRef} aria-label="文章目录" className="article-outline">
+      <SectionList sections={sections} activeId={activeId} />
+    </nav>
   )
 }

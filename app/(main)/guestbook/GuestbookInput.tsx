@@ -1,23 +1,16 @@
 'use client'
 
 import { useUser } from '@clerk/nextjs'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import {
-  AnimatePresence,
-  m,
-  useMotionTemplate,
-  useMotionValue,
-} from 'framer-motion'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
-import { useReward } from 'react-rewards'
 import TextareaAutosize from 'react-textarea-autosize'
 import { useSnapshot } from 'valtio'
 
 import {
   guestbookState,
   setReplyingTo,
-  signBook,
 } from '~/app/(main)/guestbook/guestbook.state'
 import {
   EyeCloseIcon,
@@ -35,7 +28,6 @@ import { clsxm } from '~/lib/cn'
 import { parseDisplayName } from '~/lib/string'
 
 const MAX_MESSAGE_LENGTH = 600
-const REWARDS_ID = 'guestbook-rewards'
 
 interface User {
   id: string
@@ -46,6 +38,8 @@ interface User {
 
 export function GuestbookInput() {
   const { user } = useUser()
+  const queryClient = useQueryClient()
+  const reduceMotion = useReducedMotion()
   const { replyingTo } = useSnapshot(guestbookState)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const userListRef = React.useRef<HTMLDivElement>(null)
@@ -55,32 +49,6 @@ export function GuestbookInput() {
   const [searchQuery, setSearchQuery] = React.useState('')
   const [cursorPosition, setCursorPosition] = React.useState(0)
   const [selectedIndex, setSelectedIndex] = React.useState(0)
-
-  const { reward } = useReward(REWARDS_ID, 'emoji', {
-    position: 'absolute',
-    emoji: [
-      '🤓',
-      '😊',
-      '🥳',
-      '🤩',
-      '🤪',
-      '🤯',
-      '🥰',
-      '😎',
-      '🤗',
-      '😇',
-      '🥸',
-      '🤠',
-      '💯',
-      '🤔',
-      '🤫',
-      '🤭',
-      '🙏',
-      '👀',
-      '👨🏻‍💻',
-    ],
-    elementCount: 62,
-  })
 
   // 预加载用户列表，避免首次输入 @ 时的延迟
   const { data: users = [] } = useQuery<User[]>({
@@ -96,7 +64,13 @@ export function GuestbookInput() {
     gcTime: 600000, // 10分钟缓存保留时间
   })
 
-  const { mutate: signGuestbook, isPending: isLoading } = useMutation({
+  const {
+    mutate: signGuestbook,
+    isPending: isLoading,
+    isSuccess,
+    reset,
+    isError,
+  } = useMutation({
     mutationKey: ['guestbook'],
     mutationFn: async () => {
       const res = await fetch('/api/guestbook', {
@@ -109,6 +83,7 @@ export function GuestbookInput() {
           parentId: replyingTo?.id ?? null,
         }),
       })
+      if (!res.ok) throw new Error('Failed to post message')
       const data: GuestbookDto = await res.json()
       return data
     },
@@ -116,8 +91,13 @@ export function GuestbookInput() {
       setMessage('')
       setIsPreviewing(false)
       setReplyingTo(null)
-      reward()
-      signBook(data)
+      queryClient.setQueryData<GuestbookDto[]>(
+        ['guestbook'],
+        (previous = []) => [
+          data,
+          ...previous.filter((item) => item.id !== data.id),
+        ]
+      )
     },
   })
 
@@ -129,18 +109,25 @@ export function GuestbookInput() {
     signGuestbook()
   }
 
+  const filteredUsers = React.useMemo(() => {
+    if (!searchQuery) return users
+
+    const query = searchQuery.toLowerCase()
+    return users.filter((u) => u.name.toLowerCase().includes(query))
+  }, [users, searchQuery])
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (showUserList && filteredUsers.length > 0) {
       switch (e.key) {
         case 'ArrowDown':
           e.preventDefault()
-          setSelectedIndex((prev) => 
+          setSelectedIndex((prev) =>
             prev < filteredUsers.length - 1 ? prev + 1 : 0
           )
           break
         case 'ArrowUp':
           e.preventDefault()
-          setSelectedIndex((prev) => 
+          setSelectedIndex((prev) =>
             prev > 0 ? prev - 1 : filteredUsers.length - 1
           )
           break
@@ -164,14 +151,15 @@ export function GuestbookInput() {
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value
     const newCursorPosition = e.target.selectionStart
-    
+
+    if (isSuccess) reset()
     setMessage(newValue)
     setCursorPosition(newCursorPosition)
-    
+
     // 检查光标前的字符是否是 @
     const textBeforeCursor = newValue.slice(0, newCursorPosition)
     const lastAtIndex = textBeforeCursor.lastIndexOf('@')
-    
+
     if (lastAtIndex !== -1 && lastAtIndex === newCursorPosition - 1) {
       setShowUserList(true)
       setSearchQuery('')
@@ -179,7 +167,7 @@ export function GuestbookInput() {
     } else if (lastAtIndex !== -1) {
       const textAfterAt = textBeforeCursor.slice(lastAtIndex + 1)
       const hasSpace = textAfterAt.includes(' ')
-      
+
       if (!hasSpace) {
         setSearchQuery(textAfterAt)
         setShowUserList(true)
@@ -195,15 +183,15 @@ export function GuestbookInput() {
   const handleSelectUser = (selectedUser: User) => {
     const textBeforeCursor = message.slice(0, cursorPosition)
     const lastAtIndex = textBeforeCursor.lastIndexOf('@')
-    
+
     if (lastAtIndex !== -1) {
       const textBeforeAt = message.slice(0, lastAtIndex)
       const textAfterCursor = message.slice(cursorPosition)
       const newMessage = `${textBeforeAt}@${selectedUser.name} ${textAfterCursor}`
-      
+
       setMessage(newMessage)
       setShowUserList(false)
-      
+
       // 设置光标位置到用户名后
       setTimeout(() => {
         if (textareaRef.current) {
@@ -215,21 +203,12 @@ export function GuestbookInput() {
     }
   }
 
-  const filteredUsers = React.useMemo(() => {
-    if (!searchQuery) return users
-    
-    const query = searchQuery.toLowerCase()
-    return users.filter(u => 
-      u.name.toLowerCase().includes(query)
-    )
-  }, [users, searchQuery])
-
   // Auto-focus and scroll when entering reply mode
   React.useEffect(() => {
     if (replyingTo && textareaRef.current) {
-      textareaRef.current.focus()
+      textareaRef.current.focus({ preventScroll: true })
       textareaRef.current.scrollIntoView({
-        behavior: 'smooth',
+        behavior: 'auto',
         block: 'center',
       })
     }
@@ -244,115 +223,60 @@ export function GuestbookInput() {
         const containerHeight = container.offsetHeight
         const buttonTop = selectedButton.offsetTop
         const buttonHeight = selectedButton.offsetHeight
-        
+
         if (buttonTop < container.scrollTop) {
           container.scrollTop = buttonTop
-        } else if (buttonTop + buttonHeight > container.scrollTop + containerHeight) {
+        } else if (
+          buttonTop + buttonHeight >
+          container.scrollTop + containerHeight
+        ) {
           container.scrollTop = buttonTop + buttonHeight - containerHeight
         }
       }
     }
   }, [selectedIndex, showUserList])
 
-  const mouseX = useMotionValue(0)
-  const mouseY = useMotionValue(0)
-  const handleMouseMove = React.useCallback(
-    ({ clientX, clientY, currentTarget }: React.MouseEvent) => {
-      const bounds = currentTarget.getBoundingClientRect()
-      mouseX.set(clientX - bounds.left)
-      mouseY.set(clientY - bounds.top)
-    },
-    [mouseX, mouseY]
-  )
-  const background = useMotionTemplate`radial-gradient(320px circle at ${mouseX}px ${mouseY}px, var(--spotlight-color) 0%, transparent 85%)`
-
   if (!user) {
-    return (
-      <div className="h-[82px] animate-pulse rounded-xl bg-white/70 ring-2 ring-zinc-200/30 dark:bg-zinc-800/80 dark:ring-zinc-700/30" />
-    )
+    return <div className="os-panel h-24 motion-safe:animate-pulse" />
   }
 
   return (
     <div
       className={clsxm(
-        'group relative flex w-full rounded-xl bg-gradient-to-b from-zinc-50/50 to-white/70 p-2 pb-6 shadow-xl shadow-zinc-500/10 ring-2 ring-zinc-200/30 transition-opacity [--spotlight-color:rgb(236_252_203_/_0.25)] dark:from-zinc-900/70 dark:to-zinc-800/60 dark:shadow-zinc-700/10 dark:ring-zinc-700/30 dark:[--spotlight-color:rgb(217_249_157_/_0.04)] md:p-4',
+        'relative flex w-full gap-2 transition-opacity sm:gap-3',
         isLoading && 'pointer-events-none opacity-50'
       )}
-      onMouseMove={handleMouseMove}
     >
-      <m.div
-        className="pointer-events-none absolute -inset-px z-0 rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background }}
-        aria-hidden="true"
-      />
-      <div
-        className={clsxm(
-          'pointer-events-none absolute inset-0 z-0 select-none overflow-hidden rounded-xl mix-blend-overlay',
-          isLoading && 'opacity-0'
-        )}
-      >
-        <svg
-          aria-hidden="true"
-          className="absolute inset-x-0 inset-y-[-30%] h-[160%] w-full skew-y-[-18deg] fill-black/5 stroke-zinc-900/10 dark:fill-[hsla(0,0%,100%,.03)] dark:stroke-white/10"
-        >
-          <defs>
-            <pattern
-              id=":R1d6hd6:"
-              width="72"
-              height="56"
-              patternUnits="userSpaceOnUse"
-              x="50%"
-              y="16"
-            >
-              <path d="M.5 56V.5H72" fill="none"></path>
-            </pattern>
-          </defs>
-          <rect
-            width="100%"
-            height="100%"
-            strokeWidth="0"
-            fill="url(#:R1d6hd6:)"
-          ></rect>
-          <svg x="50%" y="16" className="overflow-visible">
-            <rect strokeWidth="0" width="73" height="57" x="0" y="56"></rect>
-            <rect strokeWidth="0" width="73" height="57" x="72" y="168"></rect>
-          </svg>
-        </svg>
-      </div>
-
-      <div className="z-10 h-8 w-8 shrink-0 md:h-10 md:w-10">
+      <div className="h-8 w-8 shrink-0 sm:h-10 sm:w-10">
         <Image
           src={user.imageUrl}
           alt=""
           width={40}
           height={40}
-          className="h-8 w-8 select-none rounded-full md:h-10 md:w-10"
+          className="h-8 w-8 select-none rounded-full shadow-sm ring-1 ring-[var(--rim)] sm:h-10 sm:w-10"
           unoptimized
         />
       </div>
 
-      <div className="z-10 ml-2 flex-1 shrink-0 md:ml-4">
+      <div className="min-w-0 flex-1">
         <AnimatePresence>
           {replyingTo && (
             <m.div
+              transition={reduceMotion ? { duration: 0 } : undefined}
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mb-2 flex items-center gap-2 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+              className="mb-2 flex items-center gap-2 overflow-hidden rounded-md bg-[var(--tint)] px-2 py-1 text-xs text-[color:var(--link)]"
             >
               <UTurnLeftIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">
-                回复{' '}
-                <b>
-                  {parseDisplayName(
-                    replyingTo.userInfo || {}
-                  )}
-                </b>
+                回复 <b>{parseDisplayName(replyingTo.userInfo || {})}</b>
               </span>
               <button
                 type="button"
                 onClick={() => setReplyingTo(null)}
-                className="ml-auto shrink-0 rounded p-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                aria-label="取消回复"
+                className="ml-auto shrink-0 rounded-md p-1 hover:bg-[var(--hover)]"
               >
                 <XSquareIcon className="h-3.5 w-3.5" />
               </button>
@@ -362,7 +286,7 @@ export function GuestbookInput() {
         <div className="relative">
           {isPreviewing ? (
             <div
-              className="comment__message flex-1 shrink-0 px-2 py-1 text-sm text-zinc-800 dark:text-zinc-200"
+              className="os-field comment__message min-h-20 px-3 py-2 text-sm text-[color:var(--ink)]"
               key="preview"
             >
               <CommentMarkdown>{message}</CommentMarkdown>
@@ -370,7 +294,8 @@ export function GuestbookInput() {
           ) : (
             <TextareaAutosize
               ref={textareaRef}
-              className="block w-full shrink-0 resize-none border-0 bg-transparent p-0 text-sm leading-6 text-zinc-800 placeholder-zinc-400 outline-none transition-[height] will-change-[height] focus:outline-none focus:ring-0 dark:text-zinc-200 dark:placeholder-zinc-500"
+              aria-label="留言内容"
+              className="os-field block min-h-20 w-full resize-none px-3 py-2 text-sm leading-6"
               value={message}
               onChange={handleInputChange}
               placeholder={
@@ -378,32 +303,31 @@ export function GuestbookInput() {
                   ? '正在发送中...'
                   : replyingTo
                     ? `回复 ${parseDisplayName(replyingTo.userInfo || {})}...`
-                    : '说点什么吧，万一火不了呢...'
+                    : '写下你的留言…'
               }
               onKeyDown={handleKeyDown}
               maxRows={8}
-              autoFocus
               disabled={isLoading}
             />
           )}
-          
+
           {/* 用户列表 */}
           <AnimatePresence>
             {showUserList && filteredUsers.length > 0 && (
               <m.div
                 ref={userListRef}
-                initial={{ opacity: 0, y: -10 }}
+                initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="absolute left-0 top-full z-50 mt-1 max-h-48 w-64 overflow-y-auto rounded-lg bg-white shadow-lg ring-1 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-700"
+                exit={{ opacity: 0, y: -4 }}
+                className="os-popup absolute left-0 top-full z-50 mt-1 max-h-48 w-full overflow-y-auto p-1 sm:w-64"
               >
                 {filteredUsers.map((u, index) => (
                   <button
                     key={u.id}
                     className={clsxm(
-                      'flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors',
-                      'hover:bg-zinc-50 dark:hover:bg-zinc-700/50',
-                      index === selectedIndex && 'bg-zinc-100 dark:bg-zinc-700/70'
+                      'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors',
+                      index === selectedIndex &&
+                        'bg-[var(--tint)] text-[color:var(--link)]'
                     )}
                     onClick={() => handleSelectUser(u)}
                     onMouseEnter={() => setSelectedIndex(index)}
@@ -414,13 +338,11 @@ export function GuestbookInput() {
                         alt=""
                         width={24}
                         height={24}
-                        className="h-6 w-6 rounded-full"
+                        className="h-6 w-6 shrink-0 rounded-full"
                         unoptimized
                       />
                     )}
-                    <span className="text-zinc-800 dark:text-zinc-200">
-                      {u.name}
-                    </span>
+                    <span className="truncate">{u.name}</span>
                   </button>
                 ))}
               </m.div>
@@ -428,14 +350,27 @@ export function GuestbookInput() {
           </AnimatePresence>
         </div>
 
-        <footer className="-mb-1.5 mt-3 flex h-5 w-full items-center justify-between">
+        {isError && (
+          <p role="alert" className="mt-2 text-xs text-[color:var(--red)]">
+            留言发送失败，请稍后重试。
+          </p>
+        )}
+        <footer className="mt-2 flex min-h-8 w-full flex-wrap items-center gap-2">
           <span
             className={clsxm(
-              'flex-1 shrink-0 select-none text-[10px] text-zinc-500 transition-opacity',
-              message.length > 0 ? 'opacity-100' : 'opacity-0'
+              'select-none text-xs leading-5 text-[color:var(--muted)] transition-opacity',
+              message.length > 0 || isSuccess ? 'opacity-100' : 'invisible'
             )}
           >
-            {isLoading ? (
+            {isSuccess && !message ? (
+              <m.span
+                role="status"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              >
+                留言已发送
+              </m.span>
+            ) : isLoading ? (
               <span className="flex items-center gap-2">
                 <LoadingSpinner size="sm" />
                 正在发送留言...
@@ -446,7 +381,7 @@ export function GuestbookInput() {
                 <RichLink
                   favicon={false}
                   href="https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
-                  className="font-bold hover:underline"
+                  className="font-semibold text-[color:var(--link)] hover:underline"
                 >
                   GFM
                 </RichLink>
@@ -458,17 +393,17 @@ export function GuestbookInput() {
             {message.length > 0 && (
               <m.aside
                 key="send-button-wrapper"
-                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                initial={{ opacity: 0, scale: 0.98, y: 4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98, y: 8 }}
-                className="flex select-none items-center gap-2.5"
+                exit={{ opacity: 0, scale: 0.98, y: 4 }}
+                className="ml-auto flex select-none items-center gap-2"
               >
                 <span
                   className={clsxm(
-                    'font-mono text-[10px]',
+                    'font-mono text-xs tabular-nums',
                     message.length > MAX_MESSAGE_LENGTH
-                      ? 'text-red-500'
-                      : 'text-zinc-500'
+                      ? 'text-[color:var(--red)]'
+                      : 'text-[color:var(--muted)]'
                   )}
                 >
                   {message.length}/{MAX_MESSAGE_LENGTH}
@@ -477,45 +412,39 @@ export function GuestbookInput() {
                 <ElegantTooltip
                   content={isPreviewing ? '关闭预览' : '预览一下'}
                 >
-                  <m.button
-                    className="appearance-none"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                  <button
+                    aria-label={isPreviewing ? '关闭预览' : '预览一下'}
+                    className="icon-link inline-flex h-8 w-9 items-center justify-center"
                     type="button"
                     disabled={isLoading}
                     onClick={() => setIsPreviewing((prev) => !prev)}
                   >
                     {isPreviewing ? (
-                      <EyeCloseIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
+                      <EyeCloseIcon className="h-[18px] w-[18px]" />
                     ) : (
-                      <EyeOpenIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
+                      <EyeOpenIcon className="h-[18px] w-[18px]" />
                     )}
-                  </m.button>
+                  </button>
                 </ElegantTooltip>
 
-                <ElegantTooltip content={isLoading ? "正在发送..." : "发送"}>
-                  <m.button
-                    className="appearance-none"
-                    whileHover={{ scale: isLoading ? 1 : 1.05 }}
-                    whileTap={{ scale: isLoading ? 1 : 0.95 }}
+                <ElegantTooltip content={isLoading ? '正在发送...' : '发送'}>
+                  <button
+                    aria-label="发送留言"
+                    className="os-button os-primary inline-flex h-8 w-10 items-center justify-center"
                     type="button"
                     disabled={isLoading}
                     onClick={onClickSend}
                   >
                     {isLoading ? (
-                      <LoadingSpinner className="text-zinc-800 dark:text-zinc-200" />
+                      <LoadingSpinner size="sm" />
                     ) : (
-                      <TiltedSendIcon className="h-5 w-5 text-zinc-800 dark:text-zinc-200" />
+                      <TiltedSendIcon className="h-[18px] w-[18px]" />
                     )}
-                  </m.button>
+                  </button>
                 </ElegantTooltip>
               </m.aside>
             )}
           </AnimatePresence>
-          <div
-            className="pointer-events-none absolute bottom-0 right-0 w-1/2 select-none"
-            id={REWARDS_ID}
-          />
         </footer>
       </div>
     </div>

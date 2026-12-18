@@ -1,0 +1,48 @@
+.wave {
+  position: relative;
+  display: inline-block;
+  touch-action: manipulation;
+}
+
+.wave::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.wave > span {
+  display: inline-block;
+  pointer-events: none;
+  transform-origin: 70% 80%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .greeting {
+    animation: wave 850ms ease-in-out;
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(18deg);
+  }
+  36% {
+    transform: rotate(-10deg);
+  }
+  54% {
+    transform: rotate(16deg);
+  }
+  72% {
+    transform: rotate(-6deg);
+  }
+  88% {
+    transform: rotate(4deg);
+  }
+}

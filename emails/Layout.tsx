@@ -1,9 +1,10 @@
-import * as React from 'react'
+import type * as React from 'react'
 
 import { emailConfig } from '../config/email'
 import {
   Body,
   Container,
+  emailStyles,
   Head,
   Hr,
   Html,
@@ -29,13 +30,11 @@ export default function Layout({
       <Head />
       <Preview>{previewText}</Preview>
       <Tailwind>
-        <Body className="mx-auto my-auto bg-zinc-50 pt-[32px] font-sans">
-          <Container className="mx-auto my-[40px] w-[465px] max-w-[465px] rounded-2xl border border-solid border-zinc-100 bg-white px-[24px] py-[20px]">
-            {children}
-          </Container>
+        <Body style={emailStyles.canvas}>
+          <Container style={emailStyles.card}>{children}</Container>
 
-          <Container className="mx-auto mt-[32px] w-[465px]">
-            <Hr className="mx-0 my-[20px] h-px w-full bg-zinc-100" />
+          <Container className="mx-auto mt-[16px] max-w-[465px] text-[#555555]">
+            <Hr style={emailStyles.divider} />
             <Section>
               <Img
                 src={`${emailConfig.baseUrl}/icon.png`}
@@ -47,7 +46,7 @@ export default function Layout({
               <Text className="text-center">
                 <Link
                   href="https://5km.studio"
-                  className="text-zinc-700 underline"
+                  className="text-[#333333] underline"
                 >
                   <strong>十里</strong>
                 </Link>
@@ -56,26 +55,26 @@ export default function Layout({
               </Text>
               <Text className="text-center">
                 <Link
-                  href="/twitter"
-                  className="text-xs text-zinc-600 underline"
+                  href={`${emailConfig.baseUrl}/twitter`}
+                  className="text-xs text-[#4a77e5] underline"
                 >
                   Twitter
                 </Link>{' '}
                 |&nbsp;
                 <Link
-                  href="/github"
-                  className="text-xs text-zinc-600 underline"
+                  href={`${emailConfig.baseUrl}/github`}
+                  className="text-xs text-[#4a77e5] underline"
                 >
                   GitHub
                 </Link>
               </Text>
               {/* 添加取消订阅链接 */}
               {unsubscribeUrl && (
-                <Text className="mt-4 text-center text-xs text-zinc-400">
+                <Text className="mt-4 text-center text-xs text-[#555555]">
                   如果您不想继续接收此类邮件，可以
                   <Link
                     href={unsubscribeUrl}
-                    className="text-zinc-400 underline"
+                    className="text-[#555555] underline"
                   >
                     点击这里退订
                   </Link>

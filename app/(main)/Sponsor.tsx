@@ -1,7 +1,7 @@
 'use client'
 import { Coffee, MessageCircle, Wallet } from 'lucide-react'
 import Image from 'next/image'
-import React from 'react'
+import type React from 'react'
 
 import { ElegantPopover } from '~/components/ui/Popover'
 
@@ -43,15 +43,11 @@ export const SPONSOR_LINKS: SponsorLink[] = [
 
 export function Sponsor() {
   return (
-    <div className="relative rounded-2xl border border-zinc-100 p-6 transition-opacity dark:border-zinc-700/40">
-      <h2 className="flex items-center justify-center text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-        <span className="mr-1">☕️</span>
-        <span>支持一下</span>
+    <div className="relative text-center">
+      <h2 className="text-sm font-medium text-[var(--heading)]">
+        请我喝杯咖啡
       </h2>
-      <p className="mt-2 text-center text-xs text-zinc-600 dark:text-zinc-400 md:text-sm">
-        如果我的内容对你有帮助，可以请我喝杯咖啡 🫶
-      </p>
-      <div className="mt-6 flex items-center justify-center gap-4">
+      <div className="mt-4 flex items-center justify-center gap-4">
         {SPONSOR_LINKS.map(({ key, label, cta, src, Icon, hoverClass }) => (
           <ElegantPopover
             key={key}
@@ -60,13 +56,14 @@ export function Sponsor() {
               <div className="flex flex-col items-center">
                 <Image
                   src={src}
+                  unoptimized
                   alt={`${label}二维码`}
                   width={750}
                   height={1124}
                   sizes="288px"
-                  className="h-auto w-72 rounded"
+                  className="h-auto w-72 max-w-full rounded"
                 />
-                <span className="mt-2 w-72 text-center text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                <span className="mt-2 w-72 max-w-full text-center text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   {cta}
                 </span>
               </div>
@@ -75,7 +72,7 @@ export function Sponsor() {
             <button
               type="button"
               aria-label={label}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 transition hover:scale-110 dark:border-zinc-700/60 dark:bg-zinc-800/40 dark:text-zinc-400 ${hoverClass}`}
+              className={`icon-link inline-flex h-11 w-11 items-center justify-center ${hoverClass}`}
             >
               <Icon className="h-5 w-5" />
             </button>

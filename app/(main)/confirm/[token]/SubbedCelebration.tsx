@@ -6,14 +6,16 @@ import { useReward } from 'react-rewards'
 export function SubbedCelebration() {
   const { reward } = useReward('subbed-celebration', 'confetti', {
     position: 'absolute',
-    elementCount: 160,
+    elementCount: 12,
     spread: 80,
     elementSize: 8,
-    lifetime: 400,
+    lifetime: 65,
   })
 
   React.useEffect(() => {
-    setTimeout(() => reward(), 500)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setTimeout(() => reward(), 250)
+    return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

@@ -8,6 +8,7 @@ import React from 'react'
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
 import { Latex } from '~/components/Latex'
+import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 
 export function PortableTextLatex({
   value,
@@ -29,9 +30,9 @@ export function PortableTextLatex({
           {!isZoomed && (
             <div>
               <m.div className="relative">
-                <Dialog.Trigger className="w-full">
-                  <div className="rounded-xl py-1 md:rounded-3xl">
-                    {<Latex body={value.body ?? ''} displayMode />}
+                <Dialog.Trigger className="w-full cursor-zoom-in">
+                  <div className="os-panel py-1">
+                    <Latex body={value.body ?? ''} displayMode />
                   </div>
                 </Dialog.Trigger>
               </m.div>
@@ -41,39 +42,11 @@ export function PortableTextLatex({
 
         <AnimatePresence>
           {isZoomed && (
-            <Dialog.Portal forceMount>
-              <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
-                {/* Overlay */}
-                <Dialog.Overlay asChild>
-                  <m.div
-                    className="absolute inset-0 bg-black/50"
-                    initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                    animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
-                    exit={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                  />
-                </Dialog.Overlay>
-
-                <Dialog.Content className="w-full overflow-hidden">
-                  <div className="relative flex aspect-[3/2] items-center justify-center">
-                    <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <m.div
-                        className="absolute inset-0"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 300,
-                          damping: 30,
-                          duration: 0.5,
-                        }}
-                      >
-                        <div className="rounded-xl py-1 md:rounded-3xl">
-                          {<Latex body={value.body ?? ''} displayMode />}
-                        </div>
-                      </m.div>
-                    </div>
-                  </div>
-                </Dialog.Content>
-              </Dialog.Close>
-            </Dialog.Portal>
+            <PortableTextPreview title="公式预览">
+              <div className="os-card px-4 py-6 text-[var(--ink)]">
+                <Latex body={value.body ?? ''} displayMode />
+              </div>
+            </PortableTextPreview>
           )}
         </AnimatePresence>
       </Dialog.Root>

@@ -1,161 +1,73 @@
-.cl-card, .cl-userButtonPopoverCard {
-  @apply backdrop-blur-xl backdrop-saturate-150 border shadow-xl shadow-zinc-500/10;
-  @apply bg-zinc-50/80 text-zinc-800 border-zinc-200;
-  @apply py-4;
-  --accent: theme('colors.zinc.900');
-  --accentDark: theme('colors.zinc.800');
+/* Clerk's public element selectors also cover sign-in and profile portals. */
+.cl-rootBox {
+  max-width: 100%;
 }
 
-.cl-formButtonPrimary {
-  --accent: theme('colors.zinc.900');
-  --accentDark: theme('colors.zinc.800');
-  @apply text-zinc-50;
+.cl-cardBox.os-card,
+.cl-userButtonPopoverCard.os-card {
+  max-width: 100%;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rim);
+  background: var(--paper);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 7%);
+}
+
+.cl-userButtonPopoverCard.os-card {
+  width: min(18rem, calc(100vw - 2rem));
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
+
+.cl-cardBox .cl-card {
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: none;
+}
+
+.cl-cardBox .cl-footer,
+.cl-cardBox .cl-navbar,
+.cl-userButtonPopoverCard .cl-userButtonPopoverFooter {
+  background: var(--console);
+  border-color: var(--line);
+}
+
+.cl-cardBox .cl-footerActionLink,
+.cl-cardBox .cl-formResendCodeLink,
+.cl-cardBox .cl-formFieldAction {
+  color: var(--link);
+}
+
+.cl-cardBox .cl-navbarButton.cl-active {
+  color: var(--link);
+  background: var(--tint);
 }
 
 .cl-modalBackdrop {
-  @apply backdrop-blur-sm backdrop-saturate-150;
-  @apply bg-zinc-100/40;
+  backdrop-filter: blur(4px);
 }
 
-.dark .cl-modalBackdrop {
-  @apply bg-zinc-900/40;
+.cl-cardBox .cl-socialButtonsIconButton,
+.cl-cardBox .cl-socialButtonsBlockButton {
+  border: 1px solid var(--edge);
+  background: linear-gradient(var(--key-top), var(--key));
+  box-shadow:
+    inset 0 1px var(--shine),
+    0 1px 2px var(--shade);
 }
 
-.cl-userButtonPopoverCard {
-  @apply w-64;
+.cl-cardBox .cl-formFieldInput.os-field {
+  border: 1px solid var(--edge);
+  background-color: var(--field);
+  box-shadow: inset 0 1px 3px var(--shade);
 }
 
-.cl-userButtonPopoverActions {
-  @apply mt-1;
+.cl-cardBox .cl-formFieldInput.os-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
 }
 
-.cl-userButtonPopoverCard .cl-userPreview {
-  @apply px-4;
-}
-
-.cl-formFieldInput {
-  @apply bg-transparent text-zinc-800;
-}
-
-.cl-userButtonPopoverActionButton {
-  @apply px-2 gap-1;
-}
-
-.cl-footerActionLink, .cl-formResendCodeLink {
-  @apply text-zinc-900 underline;
-}
-
-.cl-formFieldHintText {
-  font-size: 12px;
-}
-
-.dark {
-  .🔒 , .cl-formField p, .cl-formField p[aria-live="polite"], .cl-formFieldInputShowPasswordButton {
-    @apply text-zinc-400;
-  }
-
-  .cl-card, .cl-userButtonPopoverCard {
-    @apply bg-zinc-900/80 text-zinc-200 border-zinc-800 shadow-zinc-900/20;
-  }
-
-  [class*="cl-internal-"] {
-    --accent: theme('colors.zinc.50');
-    --accentDark: theme('colors.zinc.200');
-    --border: hsla(0, 0%, 100%, 0.08);
-    --accentLightest: hsla(0, 0%, 100%, 0.04);
-    --accentLighter: hsla(0, 0%, 100%, 0.16);
-    --accentDarker: hsla(0, 0%, 100%, 0.64);
-  }
-
-  .cl-profileSectionTitleText {
-    @apply text-zinc-100;
-  }
-
-  .cl-breadcrumbsItem, .cl-breadcrumbsItemDivider,
-  [data-localization-key],
-  .cl-fileDropAreaOuterBox *, .cl-profileSectionContent__password p {
-    @apply text-zinc-400;
-  }
-
-  .cl-navbarButton.cl-active {
-    @apply bg-zinc-400/10;
-  }
-
-  .cl-navbar {
-    @apply border-zinc-800;
-  }
-
-  .cl-userPreviewSecondaryIdentifier, .cl-headerSubtitle, .cl-profileSectionContent__activeDevices p {
-    @apply text-zinc-400;
-  }
-
-  .cl-headerTitle, .cl-socialButtonsBlockButton, .cl-alternativeMethodsBlockButton, .cl-userButtonPopoverActionButtonIcon, .cl-userButtonPopoverActionButtonText {
-    @apply text-zinc-200;
-  }
-
-  .cl-alternativeMethodsBlockButton svg:not(.cl-alternativeMethodsBlockButtonArrow) {
-    @apply invert;
-  }
-
-  .cl-socialButtonsBlockButton, .cl-alternativeMethodsBlockButton {
-    @apply border-zinc-500/20 rounded-xl;
-  }
-
-  .cl-socialButtonsProviderIcon__github, .cl-providerIcon__github {
-    @apply invert;
-  }
-
-  .cl-dividerLine {
-    @apply bg-zinc-200/10;
-  }
-
-  .cl-dividerText {
-    @apply text-zinc-500;
-  }
-
-  .cl-formFieldAction {
-    @apply text-zinc-200 underline;
-  }
-
-  .cl-formFieldLabel {
-    @apply text-zinc-400;
-  }
-
-  .cl-formFieldInput, .cl-identityPreview {
-    @apply bg-transparent text-zinc-200 border-zinc-800;
-  }
-
-  .cl-formButtonPrimary {
-    --accent: theme('colors.zinc.50');
-    --accentDark: theme('colors.zinc.200');
-    @apply text-zinc-900;
-  }
-
-  .cl-footerActionText, .cl-formHeaderSubtitle {
-    @apply text-zinc-400;
-  }
-
-  .cl-footerActionLink, .cl-formHeaderTitle, .cl-formResendCodeLink {
-    @apply text-zinc-100;
-  }
-
-  .cl-modalCloseButton {
-    @apply text-zinc-200;
-  }
-
-  .cl-otpCodeFieldInput {
-    @apply text-zinc-200 border-zinc-700;
-  }
-
-  .cl-formFieldSuccessText__password,
-  .cl-formFieldDirectionsText__password,
-  .cl-formFieldHintText__password,
-  .cl-formFieldInfoText__password,
-  .cl-identityPreviewText {
-    @apply text-zinc-400;
-  }
-
-  .cl-identityPreviewEditButton {
-    @apply text-zinc-200;
-  }
+.dark .cl-socialButtonsProviderIcon__apple,
+.dark .cl-providerIcon__apple,
+.dark .cl-socialButtonsProviderIcon__github,
+.dark .cl-providerIcon__github {
+  filter: invert(1);
 }

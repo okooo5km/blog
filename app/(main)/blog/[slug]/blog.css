@@ -1,70 +1,303 @@
-.comment__message {
-  * {
-    @apply leading-6;
-  }
+/* A 20px outer radius, 1px border and 9px padding yield a 10px inner radius. */
+.media-frame {
+  --frame-padding: 9px;
+  --frame-border: 1px;
+  --inner-radius: calc(
+    var(--radius-card) - var(--frame-padding) - var(--frame-border)
+  );
+  border-width: var(--frame-border);
+  padding: var(--frame-padding);
+}
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight font-semibold;
-  }
+.media-frame .frame-image,
+.media-frame .frame-action {
+  border-radius: var(--inner-radius);
+}
 
-  h1 {
-    @apply text-lg font-bold;
-  }
+/* Let the cover reach the frame without changing the reading column. */
+.post-page {
+  --reading-inset: 1.25rem;
+  padding-inline: var(--reading-inset);
+  padding-bottom: 2rem;
+}
 
-  h2 {
-    font-size: 1.065rem;
-    line-height: 1.75rem;
-    @apply font-bold;
-  }
+.post-page > header > .frame-image,
+.post-page > .frame-image {
+  margin-inline: calc(var(--frame-padding) - var(--reading-inset));
+}
 
-  hr {
-    @apply my-1.5 border-zinc-400 opacity-20;
-  }
-
-  ul {
-    @apply list-disc pl-4;
-  }
-
-  ol {
-    @apply list-decimal pl-4;
-  }
-
-  blockquote {
-    @apply my-1 pl-2 border-l-4 border-zinc-400;
-  }
-
-  img, video {
-    @apply rounded-md;
-    max-height: 350px;
-  }
-
-  pre {
-    @apply my-1.5 whitespace-break-spaces;
-  }
-
-  pre, code:not([class^="language-"]) {
-    @apply px-1 py-0.5 rounded bg-zinc-700/10 text-zinc-900;
-  }
-
-  pre > code {
-    @apply px-0 py-0 bg-transparent !important;
+@media (min-width: 768px) {
+  .post-page {
+    --reading-inset: 2.5rem;
+    padding-bottom: 2.5rem;
   }
 }
 
-.dark .comment__message {
-  hr {
-    @apply border-zinc-100 opacity-20;
+.post-card {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.post-cover {
+  position: relative;
+  overflow: hidden;
+}
+
+.post-archive {
+  display: flex;
+  flex-direction: column;
+}
+
+.post-archive .post-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex: none;
+}
+
+.post-archive h2 {
+  @apply line-clamp-2 text-base sm:text-lg;
+}
+
+.post-archive .post-meta {
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+@container (width < 340px) {
+  .post-archive .post-meta {
+    column-gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+.post-row {
+  display: grid;
+  grid-template-columns: min(36%, 216px) minmax(0, 1fr);
+  column-gap: clamp(12px, 4vw, 16px);
+}
+
+@media (min-width: 640px) {
+  .post-row {
+    column-gap: clamp(12px, 2vw, 24px);
+  }
+}
+
+.post-row .post-cover {
+  min-height: clamp(6.25rem, 22cqi, 7.625rem);
+}
+
+.post-row h2 {
+  @apply line-clamp-3;
+  font-size: clamp(0.9375rem, 3.5cqi, 1.125rem);
+  line-height: 1.4;
+}
+
+.post-row .post-meta {
+  margin-top: 0.625rem;
+}
+
+.post-meta {
+  white-space: nowrap;
+}
+
+.post-detail {
+  display: inline-flex;
+}
+
+@container (width < 480px) {
+  .post-row .post-meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.625rem;
+    row-gap: 0.125rem;
+    font-size: 0.75rem;
   }
 
-  blockquote {
-    @apply border-zinc-50/50;
+  .post-row .post-metrics {
+    grid-column: 1 / -1;
   }
+}
 
-  pre, code:not([class^="language-"]) {
-    @apply bg-zinc-200/20 text-zinc-50;
-  }
+.comment__message {
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
 
-  pre > code {
-    @apply bg-transparent !important;
+.comment__message :is(h1, h2, h3, h4, h5, h6) {
+  @apply font-semibold tracking-tight;
+}
+
+.comment__message h1 {
+  @apply text-lg font-bold;
+}
+
+.comment__message h2 {
+  @apply text-base font-bold;
+}
+
+.comment__message hr {
+  margin: 0.625rem 0;
+  border-color: var(--rim);
+}
+
+.comment__message ul {
+  @apply list-disc pl-4;
+}
+
+.comment__message ol {
+  @apply list-decimal pl-4;
+}
+
+.comment__message li::marker {
+  color: var(--accent);
+}
+
+.comment__message blockquote {
+  margin: 0.375rem 0;
+  padding-left: 0.625rem;
+  border-left: 2px solid var(--accent);
+}
+
+.comment__message :is(img, video) {
+  max-height: 350px;
+  border-radius: 7px;
+}
+
+.comment__message :is(pre, :not(pre) > code, table) {
+  border: 1px solid var(--rim);
+  border-radius: 6px;
+  background: var(--console);
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+.comment__message :not(pre) > code {
+  padding: 0.125rem 0.25rem;
+}
+
+.comment__message pre {
+  padding: 0.375rem 0.5rem;
+  margin: 0.375rem 0;
+  white-space: pre-wrap;
+}
+
+.comment__message table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.375rem 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.comment__message :is(th, td) {
+  padding: 0.25rem 0.625rem;
+  white-space: nowrap;
+}
+
+.comment__message td {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.prose .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-border: 1px solid var(--rim);
+  --tweet-font-color: var(--ink);
+  --tweet-font-color-secondary: var(--muted);
+  --tweet-bg-color: var(--paper);
+  --tweet-bg-color-hover: var(--console);
+  --tweet-color-blue-primary: var(--accent);
+  --tweet-color-blue-secondary: var(--link);
+  --tweet-color-red-primary: var(--red);
+  border-radius: var(--radius-card);
+}
+
+.post-table {
+  width: 100%;
+  color: var(--ink);
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.post-table :is(th, td) {
+  min-width: 7rem;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.post-table tr + tr {
+  border-top: 1px solid var(--line);
+}
+
+.article-outline {
+  max-height: calc(100dvh - 11rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+  padding: 4px;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  font-weight: 500;
+  color: var(--heading);
+}
+
+.article-outline > ol > li + li {
+  margin-top: 4px;
+}
+
+.article-outline ol ol {
+  margin-left: 15px;
+  border-left: 1px solid var(--edge);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.article-outline a {
+  position: relative;
+  display: block;
+  padding: 6px 8px 6px 12px;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+
+.article-outline ol ol a {
+  padding-block: 5px;
+}
+
+.article-outline a:hover {
+  color: var(--link);
+}
+
+.article-outline a[aria-current] {
+  color: var(--link);
+  background: var(--tint);
+}
+
+.article-outline a::before {
+  content: '';
+  position: absolute;
+  inset: 6px auto 6px -1px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.article-outline a[aria-current]::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .article-outline {
+    scroll-behavior: smooth;
   }
 }

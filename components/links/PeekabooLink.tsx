@@ -38,7 +38,7 @@ export function PeekabooLink({
       <RichLink
         href={href}
         className={clsxm(
-          'font-semibold text-zinc-800 hover:underline dark:text-zinc-100',
+          'font-semibold text-[var(--link)] hover:underline',
           className
         )}
         target="_blank"
@@ -54,12 +54,12 @@ export function PeekabooLink({
   }
 
   return (
-    <HoverCard.Root openDelay={0} closeDelay={50} onOpenChange={onOpenChange}>
+    <HoverCard.Root openDelay={220} closeDelay={80} onOpenChange={onOpenChange}>
       <HoverCard.Trigger asChild>
         <RichLink
           href={href}
           className={clsxm(
-            'font-semibold text-zinc-800 hover:underline dark:text-zinc-100',
+            'font-semibold text-[var(--link)] hover:underline',
             className
           )}
           target="_blank"
@@ -71,29 +71,26 @@ export function PeekabooLink({
       <AnimatePresence mode="wait">
         {isOpen && (
           <HoverCard.Portal forceMount>
-            <HoverCard.Content asChild collisionPadding={250}>
+            <HoverCard.Content asChild collisionPadding={12}>
               <m.div
-                className="pointer-events-none relative z-50 w-[400px] origin-top overflow-hidden !p-0"
+                className="pointer-events-none relative z-50 aspect-[8/5] w-[400px] max-w-[calc(100vw-1.5rem)] origin-top overflow-hidden !p-0"
                 initial={{
                   opacity: 0,
-                  scale: 0.965,
-                  y: 9,
-                  height: 0,
+                  scale: 0.985,
+                  y: 4,
                 }}
                 animate={{
                   opacity: 1,
                   scale: 1,
                   y: 0,
-                  height: 250,
                 }}
                 exit={{
                   opacity: 0,
                   scale: 0.98,
-                  y: 8,
-                  height: 0,
+                  y: 4,
                 }}
                 transition={{
-                  duration: 0.2,
+                  duration: 0.16,
                 }}
               >
                 <Image

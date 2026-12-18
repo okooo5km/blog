@@ -1,12 +1,10 @@
 import {
-  Card,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeaderCell,
   TableRow,
-  Title,
 } from '@tremor/react'
 import { desc, lte, sql } from 'drizzle-orm'
 import React from 'react'
@@ -29,16 +27,16 @@ export default async function AdminSubscribersPage() {
 
   return (
     <>
-      <Title>
+      <h1>
         总订阅{' '}
         {typeof count === 'object' && 'total' in count && (
           <span>{count.total}</span>
         )}
-      </Title>
+      </h1>
 
-      <Card className="mt-6">
-        <Table className="mt-5">
-          <TableHead>
+      <div className="os-card mt-5 overflow-hidden p-0">
+        <Table>
+          <TableHead className="os-bar">
             <TableRow>
               <TableHeaderCell>Email</TableHeaderCell>
               <TableHeaderCell>订阅时间</TableHeaderCell>
@@ -57,7 +55,7 @@ export default async function AdminSubscribersPage() {
             ))}
           </TableBody>
         </Table>
-      </Card>
+      </div>
     </>
   )
 }

@@ -30,7 +30,9 @@ export default function UnsubscribePage() {
         }),
       })
 
-      const data: { error?: string; status?: string } = JSON.parse(await response.text())
+      const data: { error?: string; status?: string } = JSON.parse(
+        await response.text()
+      )
 
       if (!response.ok) {
         setStatus('error')
@@ -44,24 +46,24 @@ export default function UnsubscribePage() {
         setMessage('退订成功！感谢您曾经的关注')
         setEmail('') // 清空输入框
       }
-    } catch (error) {
+    } catch {
       setStatus('error')
       setMessage('网络错误，请稍后重试')
     }
   }
 
   return (
-    <Container className="mt-16 sm:mt-24">
+    <Container className="mt-8 sm:mt-12">
       <header className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
           🙏 感谢您的关注
         </h1>
         <p className="my-4 text-base text-zinc-600 dark:text-zinc-400">
           <span className="block text-balance">{description}</span>
         </p>
       </header>
-      <div className="mt-12 flex justify-center sm:mt-20">
-        <div className="flex w-5/6 flex-col items-center justify-center rounded-xl border border-zinc-200/40 bg-zinc-200/20 p-8 text-center dark:border-zinc-700/50 dark:bg-zinc-800/60 lg:w-1/2">
+      <div className="mt-8 flex justify-center">
+        <div className="os-card flex w-full max-w-md flex-col items-center p-6 text-center sm:p-8">
           <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100">
             取消订阅
           </h2>
@@ -71,17 +73,18 @@ export default function UnsubscribePage() {
 
           <input
             type="email"
+            aria-label="要退订的邮箱地址"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="your@email.com"
             disabled={status === 'success'} // 成功后禁用输入
-            className="mt-4 w-full max-w-sm rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-zinc-500 focus:outline-none disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="os-field mt-4 w-full px-4 py-2"
           />
 
           <button
             onClick={handleUnsubscribe}
             disabled={status === 'loading' || status === 'success'}
-            className="mt-6 rounded-lg border border-red-400/20 bg-red-500 px-4 py-2 text-white transition hover:bg-red-600 disabled:opacity-50 dark:border-red-500/30"
+            className="os-button os-danger mt-5 w-full px-4 py-2"
           >
             {status === 'loading'
               ? '处理中...'
@@ -91,7 +94,10 @@ export default function UnsubscribePage() {
           </button>
 
           {message && (
-            <p className={`mt-4 text-sm text-zinc-800 dark:text-zinc-200`}>
+            <p
+              role="status"
+              className={`mt-4 text-sm ${status === 'error' ? 'text-[var(--red)]' : 'text-[var(--link)]'}`}
+            >
               {message}
             </p>
           )}

@@ -7,6 +7,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 
 interface TableCell {
   _key: string
@@ -24,6 +25,29 @@ export function PortableTextTable({
   const [head, ...rows] = value.rows
   const [isZoomed, setIsZoomed] = React.useState(false)
 
+  const table = (
+    <table className="not-prose post-table">
+      {head && head.cells.filter(Boolean).length > 0 && (
+        <thead className="os-bar">
+          <tr>
+            {head.cells.map((cell, index) => (
+              <th key={index}>{cell}</th>
+            ))}
+          </tr>
+        </thead>
+      )}
+      <tbody>
+        {rows.map((row, rowIndex) => (
+          <tr key={rowIndex}>
+            {row.cells.map((cell, cellIndex) => {
+              return <td key={cellIndex}>{cell}</td>
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+
   return (
     <div data-blockid={value._key} className="group relative pr-3 md:pr-0">
       <ClientOnly>
@@ -35,27 +59,8 @@ export function PortableTextTable({
           {!isZoomed && (
             <div>
               <m.div className="relative">
-                <Dialog.Trigger className="w-full">
-                  <table className="table-fixed break-words">
-                    {head && head.cells.filter(Boolean).length > 0 && (
-                      <thead>
-                        <tr>
-                          {head.cells.map((cell, index) => (
-                            <th key={index}>{cell}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                    )}
-                    <tbody>
-                      {rows.map((row, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {row.cells.map((cell, cellIndex) => {
-                            return <td key={cellIndex}>{cell}</td>
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <Dialog.Trigger className="os-card block w-full cursor-zoom-in overflow-x-auto">
+                  {table}
                 </Dialog.Trigger>
               </m.div>
             </div>
@@ -64,56 +69,9 @@ export function PortableTextTable({
 
         <AnimatePresence>
           {isZoomed && (
-            <Dialog.Portal forceMount>
-              <Dialog.Close className="fixed inset-0 z-50 flex h-screen w-screen cursor-zoom-out items-center justify-center">
-                {/* Overlay */}
-                <Dialog.Overlay asChild>
-                  <m.div
-                    className="absolute inset-0 bg-black/50"
-                    initial={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                    animate={{ opacity: 1, backdropFilter: 'blur(12px)' }}
-                    exit={{ opacity: 0, backdropFilter: 'blur(0)' }}
-                  />
-                </Dialog.Overlay>
-
-                <Dialog.Content className="w-full overflow-hidden">
-                  <div className="relative flex aspect-[3/2] items-center justify-center">
-                    <div className="relative flex aspect-[3/2] w-full max-w-7xl items-center">
-                      <m.div
-                        className="absolute inset-0"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 300,
-                          damping: 30,
-                          duration: 0.5,
-                        }}
-                      >
-                        <table>
-                          {head && head.cells.filter(Boolean).length > 0 && (
-                            <thead>
-                              <tr>
-                                {head.cells.map((cell, index) => (
-                                  <th key={index}>{cell}</th>
-                                ))}
-                              </tr>
-                            </thead>
-                          )}
-                          <tbody>
-                            {rows.map((row, rowIndex) => (
-                              <tr key={rowIndex}>
-                                {row.cells.map((cell, cellIndex) => {
-                                  return <td key={cellIndex}>{cell}</td>
-                                })}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </m.div>
-                    </div>
-                  </div>
-                </Dialog.Content>
-              </Dialog.Close>
-            </Dialog.Portal>
+            <PortableTextPreview title="表格预览">
+              <div className="os-card overflow-x-auto">{table}</div>
+            </PortableTextPreview>
           )}
         </AnimatePresence>
       </Dialog.Root>

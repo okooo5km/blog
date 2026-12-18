@@ -1,7 +1,7 @@
-import * as React from 'react'
+import type * as React from 'react'
 import ReactMarkdown from 'react-markdown'
 
-import { Heading, Img, Section } from './_components'
+import { emailStyles, Heading, Img, Section } from './_components'
 import Layout from './Layout'
 
 const NewslettersTemplate = (props: {
@@ -17,18 +17,21 @@ const NewslettersTemplate = (props: {
 
   return (
     <Layout previewText={subject ?? ''} unsubscribeUrl={unsubscribeUrl}>
-      <Heading>{subject}</Heading>
+      <Heading style={emailStyles.heading}>{subject}</Heading>
 
       {body && (
-        <Section className="max-w-[465px] px-2 text-[14px] leading-loose text-zinc-700">
+        <Section className="text-[15px] leading-loose text-[#333333]">
           <ReactMarkdown
             components={{
-              img: ({ src, alt }: React.ImgHTMLAttributes<HTMLImageElement>) => {
+              img: ({
+                src,
+                alt,
+              }: React.ImgHTMLAttributes<HTMLImageElement>) => {
                 return (
                   <Img
                     src={src}
                     alt={alt}
-                    className="mx-auto my-0 max-w-[465px]"
+                    className="mx-auto my-0 h-auto max-w-full rounded-lg"
                   />
                 )
               },

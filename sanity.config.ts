@@ -4,6 +4,7 @@
 
 import { codeInput } from '@sanity/code-input'
 import { table } from '@sanity/table'
+import { buildTheme } from '@sanity/ui/theme'
 import { visionTool } from '@sanity/vision'
 import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
@@ -20,6 +21,37 @@ import settingsType from './sanity/schemas/settings'
 
 export default defineConfig({
   basePath: '/studio',
+  theme: buildTheme({
+    radius: [0, 4, 8, 13, 16, 20, 26],
+    color: {
+      base: {
+        '*': {
+          accent: { fg: ['blue/600', 'blue/400'] },
+          border: ['black/0.08', 'white/0.085'],
+          shadow: {
+            outline: ['black/0.08', 'white/0.085'],
+            umbra: ['black/0.045', 'black/0.26'],
+            ambient: ['black/0.025', 'black/0.1'],
+          },
+        },
+        transparent: { bg: ['gray/100', 'gray/900'] },
+        default: { bg: ['white', 'gray/800'], fg: ['gray/800', 'gray/100'] },
+        positive: { _hue: 'blue' },
+        caution: { _hue: 'orange' },
+      },
+      selectable: {
+        default: {
+          selected: {
+            _blend: ['multiply', 'screen'],
+            bg: ['blue/100', 'blue/800 60%'],
+            fg: ['blue/600', 'blue/200'],
+            icon: ['blue/500', 'blue/400'],
+            muted: { fg: ['gray/600', 'gray/300'] },
+          },
+        },
+      },
+    },
+  }),
   projectId,
   dataset,
   // Add and edit the content schema in the './sanity/schema' folder

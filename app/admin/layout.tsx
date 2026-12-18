@@ -1,8 +1,7 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 
-import { Container } from '~/components/ui/Container'
-
+import styles from './admin.module.css'
 import { Sidebar } from './Sidebar'
 
 export default async function AdminLayout({
@@ -19,10 +18,8 @@ export default async function AdminLayout({
     <div>
       <Sidebar />
 
-      <main className="py-10 lg:pl-72">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <Container className="py-12">{children}</Container>
-        </div>
+      <main className="lg:pl-60">
+        <div className={`route-content ${styles.content}`}>{children}</div>
       </main>
     </div>
   )

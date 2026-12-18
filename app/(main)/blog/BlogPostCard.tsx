@@ -1,11 +1,6 @@
 import Image from 'next/image'
 
-import {
-  CalendarIcon,
-  CursorClickIcon,
-  HourglassIcon,
-  ScriptIcon,
-} from '~/assets'
+import { CursorClickIcon, HourglassIcon, ScriptIcon } from '~/assets'
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { formatPostDate } from '~/lib/date'
 import { prettifyNumber } from '~/lib/math'
@@ -14,72 +9,83 @@ import { type Post } from '~/sanity/schemas/post'
 export function BlogPostCard({
   post,
   views,
+  archive = false,
   priority = false,
 }: {
   post: Post
   views: number
+  archive?: boolean
   priority?: boolean
 }) {
   const { title, slug, mainImage, publishedAt, categories, readingTime } = post
+  const { url, lqip } = mainImage.asset
 
   return (
     <Link
       href={`/blog/${slug}`}
-      className="group relative flex w-full transform-gpu flex-col rounded-3xl bg-transparent ring-2 ring-[--post-image-bg] transition-transform hover:-translate-y-0.5"
-      style={
-        {
-          '--post-image-fg': mainImage.asset.dominant?.foreground,
-          '--post-image-bg': mainImage.asset.dominant?.background,
-          '--post-image': mainImage.asset.lqip
-            ? `url(${mainImage.asset.lqip})`
-            : 'none',
-        } as React.CSSProperties
-      }
+      className={`os-card media-frame post-card interactive-card group ${archive ? 'post-archive' : 'post-row'}`}
+      title={title}
     >
-      <div className="relative aspect-[240/135] w-full">
+      <div className="post-cover frame-image">
         <Image
-          src={mainImage.asset.url}
+          src={url}
           alt=""
-          className="rounded-t-3xl object-cover"
-          placeholder="blur"
-          blurDataURL={mainImage.asset.lqip}
+          className="object-cover object-center"
+          placeholder={lqip ? 'blur' : 'empty'}
+          blurDataURL={lqip}
           fill
           priority={priority}
-          sizes="(max-width: 1024px) 100vw, 560px"
+          sizes={
+            archive
+              ? '(min-width: 1024px) 480px, (min-width: 800px) 652px, 100vw'
+              : '(max-width: 640px) 36vw, 216px'
+          }
         />
       </div>
-      <span className="relative z-10 flex w-full flex-1 shrink-0 flex-col justify-between gap-0.5 rounded-b-[calc(1.5rem+1px)] bg-cover bg-bottom bg-no-repeat p-4 bg-blend-overlay [background-image:var(--post-image)] before:pointer-events-none before:absolute before:inset-0 before:z-10 before:select-none before:rounded-b-[calc(1.5rem-1px)] before:bg-[--post-image-bg] before:opacity-70 before:transition-opacity after:pointer-events-none after:absolute after:inset-0 after:z-10 after:select-none after:rounded-b-[calc(1.5rem-1px)] after:bg-gradient-to-b after:from-transparent after:to-[--post-image-bg] after:backdrop-blur after:transition-opacity group-hover:before:opacity-30 md:p-5">
-        <h2 className="z-20 text-base font-bold tracking-tight text-[--post-image-fg] opacity-70 transition-opacity group-hover:opacity-100 md:text-xl">
+      <div
+        className={
+          archive
+            ? 'flex min-w-0 flex-1 flex-col px-2.5 pb-3 pt-4 sm:px-3 sm:pt-5'
+            : 'min-w-0 self-center pr-1 sm:pr-2'
+        }
+      >
+        <h2 className="text-pretty break-words font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--link)]">
           {title}
         </h2>
-
-        <span className="relative z-20 flex items-center justify-between opacity-50 transition-opacity group-hover:opacity-80">
-          <span className="inline-flex items-center space-x-3">
-            <span className="inline-flex items-center space-x-1 text-[12px] font-medium text-[--post-image-fg] md:text-sm">
-              <CalendarIcon />
-              <span>{formatPostDate(publishedAt)}</span>
-            </span>
-
-            {Array.isArray(categories) && (
-              <span className="inline-flex items-center space-x-1 text-[12px] font-medium text-[--post-image-fg] md:text-sm">
-                <ScriptIcon />
-                <span>{categories.join(', ')}</span>
+        <div className="post-meta flex items-center gap-x-3 gap-y-1 text-xs leading-5 text-[var(--muted)]">
+          <time dateTime={publishedAt}>
+            <span className="sr-only">发布时间</span>
+            {formatPostDate(publishedAt)}
+          </time>
+          {categories?.length > 0 && (
+            <span className="post-detail min-w-0 items-center gap-1">
+              <ScriptIcon />
+              <span className="sr-only">分类</span>
+              <span
+                className={
+                  archive
+                    ? 'whitespace-normal [overflow-wrap:anywhere]'
+                    : 'truncate'
+                }
+              >
+                {categories.join(', ')}
               </span>
-            )}
-          </span>
-          <span className="inline-flex items-center space-x-3 text-[12px] font-medium text-[--post-image-fg] md:text-xs">
-            <span className="inline-flex items-center space-x-1">
+            </span>
+          )}
+          <span className="post-metrics inline-flex items-center gap-x-[inherit]">
+            <span className="post-detail items-center gap-1 tabular-nums">
               <CursorClickIcon />
-              <span>{prettifyNumber(views, true)}</span>
+              <span className="sr-only">阅读量</span>
+              {prettifyNumber(views, true)}
             </span>
-
-            <span className="inline-flex items-center space-x-1">
+            <span className="inline-flex items-center gap-1">
               <HourglassIcon />
-              <span>{readingTime.toFixed(0)}分钟阅读</span>
+              <span className="sr-only">阅读时长</span>
+              {readingTime.toFixed(0)} 分钟
             </span>
           </span>
-        </span>
-      </span>
+        </div>
+      </div>
     </Link>
   )
 }

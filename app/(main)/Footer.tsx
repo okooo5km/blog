@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import React from 'react'
+import type React from 'react'
 
-import { PeekabooLink } from '~/components/links/PeekabooLink'
 import { Container } from '~/components/ui/Container'
 import { navigationItems } from '~/config/nav'
 
@@ -16,10 +15,7 @@ function NavLink({
   children: React.ReactNode
 }) {
   return (
-    <Link
-      href={href}
-      className="transition hover:text-lime-500 dark:hover:text-lime-400"
-    >
+    <Link href={href} className="transition hover:text-[var(--link)]">
       {children}
     </Link>
   )
@@ -39,22 +35,18 @@ function Links() {
 
 export function Footer() {
   return (
-    <footer className="mt-32">
+    <footer className="site-footer mt-12 sm:mt-16">
       <Container.Outer>
-        <div className="border-t border-zinc-100 pb-16 pt-10 dark:border-zinc-700/40">
+        <div className="py-7">
           <Container.Inner>
             <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
-              <p className="text-sm text-zinc-500/80 dark:text-zinc-400/80">
-                &copy; {new Date().getFullYear()} • 5km •{' '}
-                <strong>Fork 自</strong>
-                <PeekabooLink href="https://github.com/CaliCastle/cali.so">
-                  cali.so
-                </PeekabooLink>
+              <p className="text-sm text-[var(--muted)]">
+                &copy; {new Date().getFullYear()} 5km.studio
               </p>
               <Links />
             </div>
           </Container.Inner>
-          <Container.Inner className="mt-6">
+          <Container.Inner className="mt-4">
             <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
               <VisitorStats />
               <FooterSponsorLinks />

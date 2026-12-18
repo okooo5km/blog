@@ -1,5 +1,3 @@
-import { m } from 'framer-motion'
-
 import { clsxm } from '~/lib/cn'
 
 interface LoadingSpinnerProps {
@@ -7,26 +5,25 @@ interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg'
 }
 
-export function LoadingSpinner({ className, size = 'md' }: LoadingSpinnerProps) {
+export function LoadingSpinner({
+  className,
+  size = 'md',
+}: LoadingSpinnerProps) {
   const sizeClasses = {
     sm: 'h-4 w-4',
     md: 'h-5 w-5',
-    lg: 'h-6 w-6'
+    lg: 'h-6 w-6',
   }
 
   return (
-    <m.div
+    <span
+      role="status"
+      aria-label="加载中"
       className={clsxm(
-        'inline-block rounded-full border-2 border-current border-t-transparent',
+        'inline-block rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin',
         sizeClasses[size],
         className
       )}
-      animate={{ rotate: 360 }}
-      transition={{
-        duration: 1,
-        repeat: Infinity,
-        ease: 'linear'
-      }}
     />
   )
 }

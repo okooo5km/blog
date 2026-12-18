@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { PageHeading } from '~/app/(main)/PageHeading'
 import { RichLink } from '~/components/links/RichLink'
 import { Container } from '~/components/ui/Container'
 
@@ -8,8 +9,7 @@ import ThankYouLetterScreenshot1 from './Arc aagD26w9@2x.png'
 import ThankYouLetterScreenshot2 from './Arc ynleUdHy@2x.png'
 
 const title = 'AMA 一对一咨询'
-const description =
-  '5km 提供一对一的咨询服务（Ask Me Anything）。我有桌面应用开发、UI/UX 设计、嵌入式软硬件开发、Web全栈开发、独立创造、内容创作等经验，可以为你解答相关的问题。'
+const description = '聊聊开发、设计和独立创作。'
 
 export const metadata = {
   alternates: { canonical: '/ama' },
@@ -29,17 +29,16 @@ export const metadata = {
 
 export default function AskMeAnythingPage() {
   return (
-    <Container className="mt-16 sm:mt-24">
-      <header className="max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
-          Ask Me Anything / 一对一咨询
-        </h1>
-        <p className="my-6 text-base text-zinc-600 dark:text-zinc-400">
-          <span className="block text-balance">{description}</span>
-        </p>
-      </header>
+    <Container className="mt-8 sm:mt-12">
+      <div className="mx-auto max-w-3xl">
+        <PageHeading
+          title="一对一咨询"
+          description={description}
+          icon="guestbook"
+        />
+      </div>
 
-      <article className="prose dark:prose-invert">
+      <article className="os-card prose mx-auto mt-5 max-w-3xl p-5 dark:prose-invert sm:p-8">
         <h2>咨询内容</h2>
         <p>我可以为你解答以下相关的问题：</p>
         <ul>
@@ -93,7 +92,12 @@ export default function AskMeAnythingPage() {
 
         <p className="flex justify-center md:block md:justify-start">
           <span className="inline-flex flex-col items-center">
-            <Image src={AlipayQR} alt="" className="w-44 dark:brightness-90" />
+            <Image
+              unoptimized
+              src={AlipayQR}
+              alt=""
+              className="w-44 dark:brightness-90"
+            />
             <span className="mt-1 text-sm font-medium">支付宝二维码</span>
           </span>
         </p>
@@ -115,11 +119,13 @@ export default function AskMeAnythingPage() {
         </p>
         <p className="grid items-center gap-4 lg:grid-cols-2">
           <Image
+            unoptimized
             src={ThankYouLetterScreenshot1}
             alt=""
             className="max-w-full"
           />
           <Image
+            unoptimized
             src={ThankYouLetterScreenshot2}
             alt=""
             className="max-w-full"
