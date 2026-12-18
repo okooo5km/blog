@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 
 import { PageHeading } from '~/app/(main)/PageHeading'
+import { BlogExplorer } from '~/app/(main)/search/BlogExplorer'
 import { SocialLink } from '~/components/links/SocialLink'
 import { Container } from '~/components/ui/Container'
 import { getAllLatestBlogPostSlugs } from '~/sanity/queries'
@@ -29,12 +31,9 @@ export async function BlogArchive({ page = 1 }: { page?: number }) {
   const total = (await getAllLatestBlogPostSlugs()).length
   const pages = Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE))
   if (page > pages) notFound()
-  return (
-    <Container className="mt-10 sm:mt-16">
-      <PageHeading title="博客" description={description} icon="blog">
-        <SocialLink href="/feed.xml" platform="rss" />
-      </PageHeading>
-      <div className="mt-9 grid auto-rows-fr grid-cols-1 gap-6 sm:mt-10 lg:grid-cols-2">
+  const archive = (
+    <>
+      <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-6 lg:grid-cols-2">
         <BlogPosts
           archive
           limit={BLOG_PAGE_SIZE}
@@ -43,6 +42,23 @@ export async function BlogArchive({ page = 1 }: { page?: number }) {
         />
       </div>
       <BlogPagination page={page} pages={pages} />
+    </>
+  )
+  return (
+    <Container className="mt-10 sm:mt-16">
+      <PageHeading title="博客" description={description} icon="blog">
+        <SocialLink href="/feed.xml" platform="rss" />
+      </PageHeading>
+      <Suspense
+        fallback={
+          <>
+            <div className="h-[134px] sm:h-[142px]" />
+            {archive}
+          </>
+        }
+      >
+        <BlogExplorer pageSize={BLOG_PAGE_SIZE}>{archive}</BlogExplorer>
+      </Suspense>
     </Container>
   )
 }

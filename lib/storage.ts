@@ -36,6 +36,14 @@ function decode<T>(rows: { value?: string }[]): T | null {
 }
 
 export const storage = {
+  async postViews() {
+    await initializeContext()
+    const { results } = await database()
+      .prepare("SELECT key, value FROM blog_state WHERE key GLOB 'post:views:*' AND (expires_at IS NULL OR expires_at > ?)")
+      .bind(Date.now())
+      .all<{ key: string; value: string }>()
+    return new Map(results.map(({ key, value }) => [key, Number(value)]))
+  },
   async get<T = unknown>(key: string): Promise<T | null> {
     return decode<T>((await read(key).all<{ value: string }>()).results)
   },

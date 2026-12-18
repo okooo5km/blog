@@ -1,11 +1,13 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
+import { blogHref, type Filters } from '~/lib/blog-search'
 import { clsxm } from '~/lib/cn'
 
 type PageItem = number | 'gap-start' | 'gap-end'
 
-function getPageHref(page: number) {
+function getPageHref(page: number, filters?: Filters) {
+  if (filters) return blogHref(filters, page)
   return page === 1 ? '/blog' : `/blog/page/${page}`
 }
 
@@ -45,7 +47,9 @@ function PageList({
   items,
   page,
   className,
+  filters,
 }: {
+  filters?: Filters
   items: PageItem[]
   page: number
   className?: string
@@ -73,7 +77,7 @@ function PageList({
               </span>
             ) : (
               <Link
-                href={getPageHref(item)}
+                href={getPageHref(item, filters)}
                 aria-label={`第 ${item} 页`}
                 className={itemBase}
               >
@@ -93,7 +97,9 @@ const itemBase =
 export function BlogPagination({
   page,
   pages,
+  filters,
 }: {
+  filters?: Filters
   page: number
   pages: number
 }) {
@@ -110,7 +116,7 @@ export function BlogPagination({
       <div className="flex items-center gap-1 min-[375px]:gap-2">
         {hasPrev ? (
           <Link
-            href={getPageHref(page - 1)}
+            href={getPageHref(page - 1, filters)}
             rel="prev"
             aria-label="上一页"
             title="上一页"
@@ -136,11 +142,13 @@ export function BlogPagination({
 
         {/* 窄屏只留首页、末页和当前页，避免一行放不下 */}
         <PageList
+          filters={filters}
           items={getPageItems(page, pages, 0)}
           page={page}
           className="flex sm:hidden"
         />
         <PageList
+          filters={filters}
           items={getPageItems(page, pages, 1)}
           page={page}
           className="hidden sm:flex"
@@ -148,7 +156,7 @@ export function BlogPagination({
 
         {hasNext ? (
           <Link
-            href={getPageHref(page + 1)}
+            href={getPageHref(page + 1, filters)}
             rel="next"
             aria-label="下一页"
             title="下一页"

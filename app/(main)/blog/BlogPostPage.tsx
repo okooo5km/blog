@@ -20,6 +20,7 @@ import { ClientOnly } from '~/components/ClientOnly'
 import { PostPortableText } from '~/components/PostPortableText'
 import { Prose } from '~/components/Prose'
 import { Container } from '~/components/ui/Container'
+import { blogHref } from '~/lib/blog-search'
 import { formatPostDate } from '~/lib/date'
 import { prettifyNumber } from '~/lib/math'
 import { useVisit } from '~/lib/visit'
@@ -91,7 +92,15 @@ export function BlogPostPage({
                 </time>
                 <span className="inline-flex items-center space-x-1.5">
                   <ScriptIcon />
-                  <span>{post.categories.join(', ')}</span>
+                  {post.categories.map((category) => (
+                    <Link
+                      key={category}
+                      className="hover:text-[var(--link)]"
+                      href={blogHref({ category })}
+                    >
+                      {category}
+                    </Link>
+                  ))}
                 </span>
               </div>
               <h1 className="mt-5 w-full break-words text-2xl font-bold leading-snug tracking-tight sm:text-4xl sm:leading-snug md:mt-6">
@@ -121,6 +130,22 @@ export function BlogPostPage({
             <Prose className="mt-9 md:mt-10">
               <PostPortableText value={post.body} />
             </Prose>
+            {!!post.tags?.length && (
+              <nav
+                aria-label="文章标签"
+                className="mt-9 flex flex-wrap gap-x-5 gap-y-1 border-t border-[var(--line)] pt-4"
+              >
+                {post.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={blogHref({ tag })}
+                    className="inline-flex min-h-9 items-center text-sm font-medium text-[var(--link)] hover:underline"
+                  >
+                    #{tag.trim()}
+                  </Link>
+                ))}
+              </nav>
+            )}
           </article>
         </div>
         <aside className="hidden w-14 shrink-0 lg:block">

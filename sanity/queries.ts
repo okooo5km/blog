@@ -22,6 +22,9 @@ export const getAllLatestBlogPostSlugs = () => {
   )
 }
 
+export const publicSearchPosts = groq`*[_type == "post" && !(_id in path("drafts.**"))
+  && !(_id in path("versions.**")) && publishedAt <= now() && defined(slug.current)]`
+
 export const getPublicPostIndex = () =>
   client.fetch<{ title: string; slug: string; description: string }[]>(
     groq`*[_type == "post" && !(_id in path("drafts.**"))
@@ -138,6 +141,7 @@ export const getBlogPostQuery = groq`
     "slug": slug.current,
     "categories": categories[]->title,
     description,
+    tags,
     publishedAt,
     _updatedAt,
     readingTime,

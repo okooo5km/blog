@@ -1,0 +1,114 @@
+.scroller {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: clamp(20px, 3vw, 32px);
+  margin-right: auto;
+}
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+.choice,
+.remove {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  justify-content: center;
+  gap: 5px;
+  color: var(--heading);
+  min-height: 44px;
+  position: relative;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 150ms;
+}
+.choice:focus-visible {
+  outline-offset: -2px;
+}
+.choice:hover,
+.choice[data-active='true'],
+.choice[aria-expanded='true'],
+.remove {
+  color: var(--link);
+}
+.choice[data-active='true']::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 8px);
+  bottom: 1px;
+  height: 2px;
+  width: 16px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.remove {
+  min-height: 36px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(16 20 28 / 33%);
+  backdrop-filter: blur(3px);
+}
+.dialog,
+.sheet {
+  position: fixed;
+  z-index: 101;
+  inset-inline: 0;
+  margin: auto;
+  overflow: hidden;
+  outline: none;
+}
+.dialog {
+  top: max(12px, env(safe-area-inset-top));
+  width: 620px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+.sheet {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-height: 72dvh;
+}
+.options {
+  width: 32rem;
+  max-height: min(460px, var(--radix-popover-content-available-height));
+}
+@media (min-width: 640px) {
+  .dialog {
+    top: 12dvh;
+    max-height: 76dvh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog,
+  .sheet,
+  .shade,
+  .options {
+    animation: arrive 155ms ease-out;
+  }
+  .dialog {
+    --from: -5px;
+  }
+  .sheet,
+  .options {
+    --from: 6px;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--from, 0px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

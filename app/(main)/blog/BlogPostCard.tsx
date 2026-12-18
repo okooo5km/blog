@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { Highlight } from '~/app/(main)/search/Highlight'
 import { CursorClickIcon, HourglassIcon, ScriptIcon } from '~/assets'
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { formatPostDate } from '~/lib/date'
@@ -11,8 +12,20 @@ export function BlogPostCard({
   views,
   archive = false,
   priority = false,
+  query,
+  excerpt,
 }: {
-  post: Post
+  post: Pick<
+    Post,
+    | 'title'
+    | 'slug'
+    | 'mainImage'
+    | 'publishedAt'
+    | 'categories'
+    | 'readingTime'
+  >
+  query?: string
+  excerpt?: string
   views: number
   archive?: boolean
   priority?: boolean
@@ -50,8 +63,13 @@ export function BlogPostCard({
         }
       >
         <h2 className="text-pretty break-words font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--link)]">
-          {title}
+          <Highlight text={title} query={query} />
         </h2>
+        {excerpt && (
+          <p className="mt-2 truncate text-sm text-[var(--muted)]">
+            <Highlight text={excerpt} query={query} />
+          </p>
+        )}
         <div className="post-meta flex items-center gap-x-3 gap-y-1 text-xs leading-5 text-[var(--muted)]">
           <time dateTime={publishedAt}>
             <span className="sr-only">发布时间</span>

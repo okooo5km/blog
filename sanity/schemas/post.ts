@@ -24,6 +24,7 @@ export const Post = z.object({
   publishedAt: z.string(),
   description: z.string(),
   categories: z.array(z.string()),
+  tags: z.array(z.string()).nullish(),
   body: z.any(),
   readingTime: z.number(),
   mood: z.enum(['happy', 'sad', 'neutral']),
@@ -65,6 +66,23 @@ export default defineType({
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       of: [{ type: 'reference', to: { type: 'category' } }],
+    }),
+    defineField({
+      name: 'tags',
+      title: '标签',
+      type: 'array',
+      description: '填写具体的技术或产品名称，如 SwiftUI、Zipic。按回车添加。',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      validation: (rule) =>
+        rule.custom((values: string[] | undefined) => {
+          const keys = (values ?? []).map((v) =>
+            v.trim().normalize('NFKC').toLowerCase()
+          )
+          if (keys.some((key) => !key || key.length > 36))
+            return '每个标签需要 1 到 36 个字符'
+          return new Set(keys).size === keys.length || '请合并重复标签'
+        }),
     }),
     defineField({
       name: 'publishedAt',

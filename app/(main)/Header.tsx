@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import React from 'react'
 
 import { NavigationBar } from '~/app/(main)/NavigationBar'
+import { SearchDialog } from '~/app/(main)/search/SearchDialog'
 import { ThemeSwitcher } from '~/app/(main)/ThemeSwitcher'
 import { UserArrowLeftIcon } from '~/assets'
 import { Avatar } from '~/components/Avatar'
@@ -32,7 +33,8 @@ export function Header() {
             </Avatar>
           </div>
           <NavigationBar.Desktop className="hidden md:block" />
-          <div className="flex items-center justify-end gap-2 sm:gap-3 md:flex-1">
+          <div className="flex items-center justify-end gap-0 min-[360px]:gap-1 sm:gap-2 md:flex-1">
+            <SearchDialog />
             <ClientOnly>
               <HeaderAuth />
             </ClientOnly>
