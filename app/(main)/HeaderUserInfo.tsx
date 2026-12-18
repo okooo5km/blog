@@ -22,7 +22,7 @@ import {
 import { Tooltip } from '~/components/ui/Tooltip'
 
 /** 登录弹窗：由静态登录按钮触发加载 Clerk 后立即打开 */
-function AutoOpenSignIn() {
+export function AutoOpenSignIn({ hash = '' }: { hash?: string }) {
   const clerk = useClerk()
   const pathname = usePathname()
   const { isLoaded, isSignedIn } = useAuth()
@@ -34,9 +34,9 @@ function AutoOpenSignIn() {
     opened.current = true
     // 已登录（例如刚通过评论/留言登录过）的用户不再弹登录窗口
     if (!isSignedIn) {
-      clerk.openSignIn({ forceRedirectUrl: pathname })
+      clerk.openSignIn({ forceRedirectUrl: pathname + hash })
     }
-  }, [clerk, pathname, isLoaded, isSignedIn])
+  }, [clerk, pathname, hash, isLoaded, isSignedIn])
 
   return null
 }

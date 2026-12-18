@@ -1,15 +1,11 @@
 import { clerkClient, currentUser } from '@clerk/nextjs/server'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
 import { emailConfig } from '~/config/email'
 import { db } from '~/db'
-import {
-  type CommentDto,
-  CommentHashids,
-  type PostIDLessCommentDto,
-} from '~/db/dto/comment.dto'
+import { type CommentDto, CommentHashids } from '~/db/dto/comment.dto'
 import { comments } from '~/db/schema'
 import NewCommentEmail from '~/emails/NewComment'
 import NewReplyCommentEmail from '~/emails/NewReplyComment'
@@ -28,13 +24,11 @@ function getKey(id: string) {
 
 type Params = { params: Promise<{ id: string }> }
 export async function GET(req: NextRequest, props: Params) {
-  const params = await props.params;
+  const params = await props.params
   try {
     const postId = params.id
 
-    const { success } = await ratelimit.limit(
-      getKey(postId) + `_${getIP(req)}`
-    )
+    const { success } = await ratelimit.limit(getKey(postId) + `_${getIP(req)}`)
     if (!success) {
       return new Response('Too Many Requests', {
         status: 429,
@@ -52,18 +46,15 @@ export async function GET(req: NextRequest, props: Params) {
       })
       .from(comments)
       .where(eq(comments.postId, postId))
-      .orderBy(asc(comments.createdAt))
+      .orderBy(asc(comments.createdAt), asc(comments.id))
 
     return NextResponse.json(
-      data.map(
-        ({ id, parentId, ...rest }) =>
-          (({
-            ...rest,
-            id: CommentHashids.encode(id),
-            parentId: parentId ? CommentHashids.encode(parentId) : null
-          }) as PostIDLessCommentDto)
-      )
-    );
+      data.map(({ id, parentId, ...rest }) => ({
+        ...rest,
+        id: CommentHashids.encode(id),
+        parentId: parentId ? CommentHashids.encode(parentId) : null,
+      }))
+    )
   } catch (error) {
     return NextResponse.json({ error }, { status: 400 })
   }
@@ -78,7 +69,7 @@ const CreateCommentSchema = z.object({
 })
 
 export async function POST(req: NextRequest, props: Params) {
-  const params = await props.params;
+  const params = await props.params
   const user = await currentUser()
   if (!user) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
@@ -109,7 +100,31 @@ export async function POST(req: NextRequest, props: Params) {
     const data = await req.json()
     const { body, parentId: hashedParentId } = CreateCommentSchema.parse(data)
 
-    const [parentId] = CommentHashids.decode(hashedParentId ?? '')
+    // 两个入口都保留直接父评论，段落归属从父评论继承。
+    let parentId: number | null = null
+    let parentUserId: string | undefined
+    if (hashedParentId != null) {
+      const [id] = CommentHashids.decode(hashedParentId)
+      if (
+        typeof id !== 'number' ||
+        CommentHashids.encode(id) !== hashedParentId
+      ) {
+        return NextResponse.json({ error: 'Invalid parent' }, { status: 400 })
+      }
+      const [parent] = await db
+        .select({ userId: comments.userId, body: comments.body })
+        .from(comments)
+        .where(and(eq(comments.id, id), eq(comments.postId, postId)))
+      if (!parent) {
+        return NextResponse.json(
+          { error: 'Comment not found' },
+          { status: 404 }
+        )
+      }
+      parentId = id
+      parentUserId = parent.userId
+      body.blockId = (parent.body as CommentDto['body'])?.blockId
+    }
     const commentData = {
       postId,
       userId: user.id,
@@ -119,23 +134,17 @@ export async function POST(req: NextRequest, props: Params) {
         lastName: user.lastName,
         imageUrl: user.imageUrl,
       },
-      parentId: parentId ? (parentId as number) : null,
+      parentId,
     }
 
     // 如果是生产环境
     if (env.NODE_ENV === 'production' && env.APP_ENV === 'production') {
       // 如果是回复评论
       if (parentId) {
-        const [parentUserFromDb] = await db
-          .select({
-            userId: comments.userId,
-          })
-          .from(comments)
-          .where(eq(comments.id, parentId as number))
-        if (parentUserFromDb && parentUserFromDb.userId !== user.id) {
+        if (parentUserId && parentUserId !== user.id) {
           const clerk = await clerkClient()
           const { primaryEmailAddressId, emailAddresses } =
-            await clerk.users.getUser(parentUserFromDb.userId)
+            await clerk.users.getUser(parentUserId)
           const primaryEmailAddress = emailAddresses.find(
             (emailAddress) => emailAddress.id === primaryEmailAddressId
           )

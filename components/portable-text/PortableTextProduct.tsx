@@ -67,7 +67,7 @@ export function PortableTextProduct({
                     {/* 图片部分 */}
                     <img
                       src={imageUrl}
-                      className="frame-image relative z-20 w-full cursor-zoom-in dark:brightness-90 dark:transition-[filter] dark:hover:brightness-100"
+                      className="frame-image relative z-20 w-full cursor-zoom-in"
                       alt={value.title}
                     />
                   </Dialog.Trigger>

@@ -4,7 +4,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
-import { BlogPostStateLoader } from '~/app/(main)/blog/BlogPostStateLoader'
 import { BlogReactions } from '~/app/(main)/blog/BlogReactions'
 import { ParagraphCommentsHint } from '~/app/(main)/blog/ParagraphCommentsHint'
 import { Sponsor } from '~/app/(main)/Sponsor'
@@ -28,6 +27,7 @@ import { type PostDetail } from '~/sanity/schemas/post'
 
 import { BlogPostCard } from './BlogPostCard'
 import { BlogPostTableOfContents } from './BlogPostTableOfContents'
+import { CommentLink, PostComments, PostCommentsProvider } from './PostComments'
 
 export function BlogPostPage({
   post,
@@ -58,95 +58,99 @@ export function BlogPostPage({
           >
             <UTurnLeftIcon className="h-5 w-5 stroke-current" />
           </Link>
-          <article
-            data-postid={post._id}
-            className="os-card media-frame post-page"
-          >
-            <header className="flex flex-col items-center border-b border-[var(--line)] pb-7 md:pb-8">
-              <div className="frame-image relative mb-7 aspect-video self-stretch overflow-hidden md:mb-9">
-                <Image
-                  src={post.mainImage.asset.url}
-                  alt={post.title}
-                  className="select-none object-cover"
-                  placeholder={post.mainImage.asset.lqip ? 'blur' : 'empty'}
-                  blurDataURL={post.mainImage.asset.lqip}
-                  priority
-                  sizes="(max-width: 768px) 100vw, 732px"
-                  fill
-                />
-              </div>
-              <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-[var(--muted)]">
-                <Link
-                  href="/"
-                  rel="author"
-                  className="shrink-0 font-semibold text-[var(--link)] hover:underline"
+          <PostCommentsProvider key={post._id} postId={post._id}>
+            <article
+              data-postid={post._id}
+              className="os-card media-frame post-page"
+            >
+              <header className="flex flex-col items-center border-b border-[var(--line)] pb-7 md:pb-8">
+                <div className="frame-image relative mb-7 aspect-video self-stretch overflow-hidden md:mb-9">
+                  <Image
+                    src={post.mainImage.asset.url}
+                    alt={post.title}
+                    className="select-none object-cover"
+                    placeholder={post.mainImage.asset.lqip ? 'blur' : 'empty'}
+                    blurDataURL={post.mainImage.asset.lqip}
+                    priority
+                    sizes="(max-width: 768px) 100vw, 732px"
+                    fill
+                  />
+                </div>
+                <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-[var(--muted)]">
+                  <Link
+                    href="/"
+                    rel="author"
+                    className="shrink-0 font-semibold text-[var(--link)] hover:underline"
+                  >
+                    十里（5km）
+                  </Link>
+                  <time
+                    dateTime={post.publishedAt}
+                    className="flex items-center space-x-1.5"
+                  >
+                    <CalendarIcon />
+                    <span>{formatPostDate(post.publishedAt)}</span>
+                  </time>
+                  <span className="inline-flex items-center space-x-1.5">
+                    <ScriptIcon />
+                    {post.categories.map((category) => (
+                      <Link
+                        key={category}
+                        className="hover:text-[var(--link)]"
+                        href={blogHref({ category })}
+                      >
+                        {category}
+                      </Link>
+                    ))}
+                  </span>
+                </div>
+                <h1 className="mt-5 w-full break-words text-2xl font-bold leading-snug tracking-tight sm:text-4xl sm:leading-snug md:mt-6">
+                  <span className="block text-balance">{post.title}</span>
+                </h1>
+                <p className="my-5 w-full break-words text-sm leading-7 text-[var(--heading)] md:my-6 md:text-base md:leading-8">
+                  {post.description}
+                </p>
+                <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[var(--muted)]">
+                  <span
+                    className="inline-flex items-center space-x-1.5"
+                    title={currentViews?.toString()}
+                  >
+                    <CursorClickIcon />
+                    <span>{prettifyNumber(currentViews ?? 0, true)}次点击</span>
+                  </span>
+
+                  <span className="inline-flex items-center space-x-1.5">
+                    <HourglassIcon />
+                    <span>{post.readingTime.toFixed(0)}分钟阅读</span>
+                  </span>
+                  <CommentLink />
+                </div>
+              </header>
+              <ClientOnly>
+                <ParagraphCommentsHint key={post._id} postKey={post._id} />
+              </ClientOnly>
+              <Prose className="mt-9 md:mt-10">
+                <PostPortableText value={post.body} />
+              </Prose>
+              {!!post.tags?.length && (
+                <nav
+                  aria-label="文章标签"
+                  className="mt-9 flex flex-wrap gap-x-5 gap-y-1 border-t border-[var(--line)] pt-4"
                 >
-                  十里（5km）
-                </Link>
-                <time
-                  dateTime={post.publishedAt}
-                  className="flex items-center space-x-1.5"
-                >
-                  <CalendarIcon />
-                  <span>{formatPostDate(post.publishedAt)}</span>
-                </time>
-                <span className="inline-flex items-center space-x-1.5">
-                  <ScriptIcon />
-                  {post.categories.map((category) => (
+                  {post.tags.map((tag) => (
                     <Link
-                      key={category}
-                      className="hover:text-[var(--link)]"
-                      href={blogHref({ category })}
+                      key={tag}
+                      href={blogHref({ tag })}
+                      className="inline-flex min-h-9 items-center text-sm font-medium text-[var(--link)] hover:underline"
                     >
-                      {category}
+                      #{tag.trim()}
                     </Link>
                   ))}
-                </span>
-              </div>
-              <h1 className="mt-5 w-full break-words text-2xl font-bold leading-snug tracking-tight sm:text-4xl sm:leading-snug md:mt-6">
-                <span className="block text-balance">{post.title}</span>
-              </h1>
-              <p className="my-5 w-full break-words text-sm leading-7 text-[var(--heading)] md:my-6 md:text-base md:leading-8">
-                {post.description}
-              </p>
-              <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[var(--muted)]">
-                <span
-                  className="inline-flex items-center space-x-1.5"
-                  title={currentViews?.toString()}
-                >
-                  <CursorClickIcon />
-                  <span>{prettifyNumber(currentViews ?? 0, true)}次点击</span>
-                </span>
-
-                <span className="inline-flex items-center space-x-1.5">
-                  <HourglassIcon />
-                  <span>{post.readingTime.toFixed(0)}分钟阅读</span>
-                </span>
-              </div>
-            </header>
-            <ClientOnly>
-              <ParagraphCommentsHint key={post._id} postKey={post._id} />
-            </ClientOnly>
-            <Prose className="mt-9 md:mt-10">
-              <PostPortableText value={post.body} />
-            </Prose>
-            {!!post.tags?.length && (
-              <nav
-                aria-label="文章标签"
-                className="mt-9 flex flex-wrap gap-x-5 gap-y-1 border-t border-[var(--line)] pt-4"
-              >
-                {post.tags.map((tag) => (
-                  <Link
-                    key={tag}
-                    href={blogHref({ tag })}
-                    className="inline-flex min-h-9 items-center text-sm font-medium text-[var(--link)] hover:underline"
-                  >
-                    #{tag.trim()}
-                  </Link>
-                ))}
-              </nav>
-            )}
-          </article>
+                </nav>
+              )}
+            </article>
+            <PostComments />
+          </PostCommentsProvider>
         </div>
         <aside className="hidden w-14 shrink-0 lg:block">
           <div className="sticky top-24 flex justify-end">
@@ -182,10 +186,6 @@ export function BlogPostPage({
           </div>
         </section>
       ) : null}
-
-      <ClientOnly>
-        <BlogPostStateLoader post={post} />
-      </ClientOnly>
     </Container>
   )
 }

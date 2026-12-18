@@ -67,7 +67,7 @@ export function PortableTextImage({
                     placeholder={value.lqip ? 'blur' : 'empty'}
                     blurDataURL={value.lqip}
                     className={clsxm(
-                      'relative z-20 cursor-zoom-in dark:brightness-75 dark:transition-[filter] dark:hover:brightness-100',
+                      'relative z-20 cursor-zoom-in',
                       hasLabel
                         ? 'frame-image'
                         : 'rounded-lg ring-1 ring-[var(--rim)]'

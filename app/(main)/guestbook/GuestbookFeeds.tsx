@@ -14,75 +14,14 @@ import { CommentMarkdown } from '~/components/CommentMarkdown'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 import { clsxm } from '~/lib/cn'
+import { groupThreads, type Thread } from '~/lib/comment-threads'
 import { parseDisplayName } from '~/lib/string'
 
 import { setReplyingTo } from './guestbook.state'
 
 dayjs.extend(relativeTime)
 
-// -- Thread grouping utilities --
-
-type MessageThread = {
-  root: GuestbookDto
-  replies: GuestbookDto[]
-}
-
-function groupMessagesIntoThreads(messages: GuestbookDto[]): MessageThread[] {
-  const byId = new Map<string, GuestbookDto>()
-  for (const msg of messages) {
-    byId.set(msg.id, msg)
-  }
-
-  // Walk up parentId chain to find the root ancestor
-  function findRoot(msg: GuestbookDto): GuestbookDto {
-    let current = msg
-    const visited = new Set<string>()
-    while (
-      current.parentId &&
-      byId.has(current.parentId) &&
-      !visited.has(current.parentId)
-    ) {
-      visited.add(current.id)
-      current = byId.get(current.parentId)!
-    }
-    return current
-  }
-
-  const roots = new Map<string, GuestbookDto>()
-  const replyMap = new Map<string, GuestbookDto[]>()
-
-  for (const msg of messages) {
-    const root = findRoot(msg)
-    if (!roots.has(root.id)) {
-      roots.set(root.id, root)
-      replyMap.set(root.id, [])
-    }
-    if (root.id !== msg.id) {
-      replyMap.get(root.id)?.push(msg)
-    }
-  }
-
-  const threads: MessageThread[] = []
-  for (const [rootId, root] of roots) {
-    const replies = replyMap.get(rootId) ?? []
-    replies.sort(
-      (a, b) =>
-        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-    )
-    threads.push({ root, replies })
-  }
-
-  // Sort threads descending by root createdAt (newest at top)
-  threads.sort(
-    (a, b) =>
-      new Date(b.root.createdAt).getTime() -
-      new Date(a.root.createdAt).getTime()
-  )
-
-  return threads
-}
-
-// -- Components --
+type MessageThread = Thread<GuestbookDto>
 
 function Message({
   message,
@@ -241,7 +180,7 @@ export function GuestbookFeeds(props: { messages?: GuestbookDto[] }) {
     refetchInterval: 30000,
     initialData: props.messages ?? [],
   })
-  const threads = React.useMemo(() => groupMessagesIntoThreads(feed), [feed])
+  const threads = React.useMemo(() => groupThreads(feed), [feed])
 
   const handleReply = React.useCallback((message: GuestbookDto) => {
     setReplyingTo(message)
