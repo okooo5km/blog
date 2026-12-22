@@ -39,16 +39,18 @@ export function Header() {
           <div className="flex items-center justify-end gap-0 min-[360px]:gap-1 sm:gap-2 md:flex-1">
             <SearchDialog />
             <LanguageSwitcher />
-            <ClientOnly>
-              <HeaderAuth />
-            </ClientOnly>
             <div className="w-10">
               <ClientOnly>
                 <ThemeSwitcher />
               </ClientOnly>
             </div>
+            <NavigationBar.Mobile className="relative z-50 md:hidden" />
+            <div className="grid size-11 flex-none place-items-center md:size-10">
+              <ClientOnly>
+                <HeaderAuth />
+              </ClientOnly>
+            </div>
           </div>
-          <NavigationBar.Mobile className="relative z-50 -mr-2 md:hidden" />
         </div>
       </Container>
     </header>
