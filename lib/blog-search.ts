@@ -110,6 +110,7 @@ export function categoryName(name: string, custom?: string) {
     嵌入式开发: 'Embedded development',
     博客: 'Blog',
     生活: 'Life',
+    生活与思考: 'Life and reflections',
     独立开发: 'Indie development',
     产品: 'Products',
     工具: 'Tools',

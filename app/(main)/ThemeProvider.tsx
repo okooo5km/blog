@@ -3,19 +3,17 @@
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
 import { type ComponentProps, useEffect, useState } from 'react'
 
+import { onPageResume } from '~/lib/page-resume'
 import { syncTheme } from '~/lib/theme-preference'
 
 function ThemeSync() {
   const { resolvedTheme, setTheme, theme } = useTheme()
 
   useEffect(() => {
-    const onShow = (event: PageTransitionEvent) => {
-      if (!event.persisted) return
+    return onPageResume(window, () => {
       const saved = syncTheme(window)
       if (saved !== theme) setTheme(saved)
-    }
-    window.addEventListener('pageshow', onShow)
-    return () => window.removeEventListener('pageshow', onShow)
+    })
   }, [setTheme, theme])
 
   useEffect(() => {

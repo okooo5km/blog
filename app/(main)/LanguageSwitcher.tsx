@@ -11,6 +11,7 @@ import {
   systemLocale,
 } from '~/lib/language-preference'
 import { type LanguagePreference, localeCookie } from '~/lib/locale'
+import { onPageResume } from '~/lib/page-resume'
 
 const scrollKey = 'language-scroll'
 function navigate(url: URL | undefined) {
@@ -61,16 +62,15 @@ export function LanguageSwitcher() {
   }
 
   useEffect(() => {
-    const sync = (reason: 'restore' | 'languagechange' | 'storage') => {
+    let lastSystem = systemLocale(navigator)
+    const sync = () => {
       const state = syncPreference(window)
       const current = systemLocale(navigator)
       const changed =
         previous.current !== undefined && previous.current !== state.preference
-      previous.current = state.preference
       setSelected(state.preference)
       setSystem(current)
-      const follow =
-        reason === 'languagechange' && state.preference === 'system'
+      const follow = current !== lastSystem && state.preference === 'system'
       // A change in another tab must not discard a comment or guestbook draft.
       if (
         Array.from(document.querySelectorAll('textarea')).some(
@@ -78,6 +78,8 @@ export function LanguageSwitcher() {
         )
       )
         return
+      previous.current = state.preference
+      lastSystem = current
       const navigation = performance.getEntriesByType('navigation')[0] as
         | PerformanceNavigationTiming
         | undefined
@@ -92,21 +94,17 @@ export function LanguageSwitcher() {
         )
       )
     }
-    const onLanguage = () => sync('languagechange')
     const onStorage = (event: StorageEvent) => {
-      if (event.key === localeCookie || event.key === null) sync('storage')
+      if (event.key === localeCookie || event.key === null) sync()
     }
-    const onShow = (event: PageTransitionEvent) => {
-      if (event.persisted) sync('restore')
-    }
-    sync('restore')
-    window.addEventListener('languagechange', onLanguage)
+    sync()
+    const stopResume = onPageResume(window, sync)
+    window.addEventListener('languagechange', sync)
     window.addEventListener('storage', onStorage)
-    window.addEventListener('pageshow', onShow)
     return () => {
-      window.removeEventListener('languagechange', onLanguage)
+      window.removeEventListener('languagechange', sync)
       window.removeEventListener('storage', onStorage)
-      window.removeEventListener('pageshow', onShow)
+      stopResume()
     }
   }, [locale])
   useEffect(() => {

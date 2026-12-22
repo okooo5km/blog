@@ -3,10 +3,16 @@ import { test } from 'node:test'
 
 import {
   blogHref,
+  categoryName,
   type Filters,
   type SearchPost,
   searchPosts,
 } from '../lib/blog-search'
+
+void test('生活与思考有英文默认名，优先使用编辑指定的分类名', () => {
+  assert.equal(categoryName('生活与思考'), 'Life and reflections')
+  assert.equal(categoryName('生活与思考', 'Journal'), 'Journal')
+})
 
 const posts: SearchPost[] = [
   { _id: 'code', title: '示例', categories: ['笔记'], tags: ['C++'], views: 0 },
