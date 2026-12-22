@@ -8,6 +8,7 @@ import { ThemeProvider } from '~/app/(main)/ThemeProvider'
 import { sansFont } from '~/lib/font'
 import { htmlLang, type Locale } from '~/lib/locale'
 import { seo } from '~/lib/seo'
+import { themeFallbackScript, themeScript } from '~/lib/theme-preference'
 
 export const baseMetadata: Metadata = {
   metadataBase: seo.url,
@@ -77,12 +78,9 @@ export default function Document({
       suppressHydrationWarning
     >
       <body className="flex h-full flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeProvider attribute="class" enableSystem disableTransitionOnChange>
+          <script dangerouslySetInnerHTML={{ __html: themeFallbackScript }} />
           {children}
         </ThemeProvider>
       </body>

@@ -6,19 +6,21 @@ import { useState } from 'react'
 
 import { useCopy, useEnglish } from '~/components/Language'
 import { Popover } from '~/components/ui/Popover'
+import { syncTheme } from '~/lib/theme-preference'
 
 const themes = [
   { value: 'system', zh: '跟随系统', en: 'System', icon: Monitor },
   { value: 'light', zh: '浅色', en: 'Light', icon: Sun },
   { value: 'dark', zh: '深色', en: 'Dark', icon: Moon },
-]
+] as const
 
 export function ThemeSwitcher() {
   const t = useCopy()
   const language = useEnglish() ? 'en' : 'zh'
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, systemTheme } = useTheme()
   const [open, setOpen] = useState(false)
   const active = themes.find(({ value }) => theme === value) ?? themes[0]
+  const system = themes.find(({ value }) => value === systemTheme)
   const Icon = active.icon
   const label = t('颜色模式')
 
@@ -47,12 +49,20 @@ export function ThemeSwitcher() {
                 aria-pressed={option === active}
                 onClick={() => {
                   setTheme(option.value)
+                  syncTheme(window, option.value)
                   setOpen(false)
                 }}
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm hover:bg-[var(--hover)] aria-pressed:text-[var(--link)]"
               >
                 <option.icon size={17} strokeWidth={1.8} aria-hidden />
-                {option[language]}
+                <span className="text-left">
+                  {option[language]}
+                  {option.value === 'system' && system && (
+                    <span className="block text-xs text-[var(--muted)]">
+                      {system[language]}
+                    </span>
+                  )}
+                </span>
                 {option === active && (
                   <Check className="ml-auto" size={16} aria-hidden />
                 )}
