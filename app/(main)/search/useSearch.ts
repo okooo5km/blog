@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
+import { useLocale } from '~/components/Language'
 import {
   type Filters,
   type SearchPost,
@@ -22,19 +23,21 @@ const cache = {
 }
 
 export function useSearch({ q, category, tag }: Filters, enabled: boolean) {
+  const locale = useLocale()
+  const endpoint = locale === 'en' ? '/api/search/en' : '/api/search'
   const catalog = useQuery({
     ...cache,
-    queryKey: ['blog', 'catalog'],
+    queryKey: ['blog', 'catalog', locale],
     enabled,
-    queryFn: () => load<SearchPost[]>('/api/search/catalog'),
+    queryFn: () => load<SearchPost[]>(endpoint + '/catalog'),
   })
   const full = !!q?.trim()
   const text = useQuery({
     ...cache,
-    queryKey: ['blog', 'text'],
+    queryKey: ['blog', 'text', locale],
     enabled: enabled && full,
     queryFn: async () => {
-      const rows = await load<SearchText[]>('/api/search')
+      const rows = await load<SearchText[]>(endpoint)
       return new Map(rows.map((row) => [row._id, row]))
     },
   })

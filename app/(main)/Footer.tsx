@@ -1,6 +1,9 @@
-import Link from 'next/link'
+'use client'
+
 import type React from 'react'
 
+import { useEnglish } from '~/components/Language'
+import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { Container } from '~/components/ui/Container'
 import { navigationItems } from '~/config/nav'
 
@@ -22,11 +25,13 @@ function NavLink({
 }
 
 function Links() {
+  const en = useEnglish()
+
   return (
     <nav className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-      {navigationItems.map(({ href, text }) => (
+      {navigationItems.map(({ href, text, textEn }) => (
         <NavLink key={href} href={href}>
-          {text}
+          {en ? textEn : text}
         </NavLink>
       ))}
     </nav>

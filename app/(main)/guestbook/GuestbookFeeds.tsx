@@ -11,6 +11,7 @@ import React from 'react'
 import { UTurnLeftIcon } from '~/assets'
 import { useClerkSignedIn } from '~/components/clerk/clerk-store'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
+import { useCopy, useEnglish } from '~/components/Language'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 import { clsxm } from '~/lib/cn'
@@ -34,6 +35,9 @@ function Message({
   avatarFallbackIndex: number
   onReply: (message: GuestbookDto) => void
 }) {
+  const t = useCopy()
+  const en = useEnglish()
+
   const [highlighted, setHighlighted] = React.useState(false)
   const signedIn = useClerkSignedIn()
 
@@ -65,7 +69,7 @@ function Message({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 [overflow-wrap:anywhere]">
             <b className="text-sm font-semibold text-[color:var(--ink)]">
-              {parseDisplayName(message.userInfo || {})}
+              {parseDisplayName(message.userInfo || {}, en)}
             </b>
             {message.parentId && message.parentUserInfo && (
               <button
@@ -80,7 +84,7 @@ function Message({
                 className="inline-flex items-center gap-1 rounded-md px-1.5 text-xs text-[color:var(--link)] transition-colors hover:bg-[var(--tint)]"
               >
                 <UTurnLeftIcon className="h-3 w-3 shrink-0" />
-                回复了 {parseDisplayName(message.parentUserInfo)}
+                {t('回复了')} {parseDisplayName(message.parentUserInfo, en)}
               </button>
             )}
             <time
@@ -88,14 +92,16 @@ function Message({
               suppressHydrationWarning
               className="select-none text-xs text-[color:var(--muted)]"
             >
-              {dayjs(message.createdAt).locale('zh-cn').fromNow()}
+              {dayjs(message.createdAt)
+                .locale(en ? 'en' : 'zh-cn')
+                .fromNow()}
             </time>
             {signedIn && (
-              <ElegantTooltip content="回复">
+              <ElegantTooltip content={t('回复')}>
                 <button
                   type="button"
                   onClick={() => onReply(message)}
-                  aria-label="回复"
+                  aria-label={t('回复')}
                   className="icon-link -my-1 ml-auto rounded-md p-2.5 text-[color:var(--muted)] transition-colors hover:bg-[var(--tint)] hover:text-[color:var(--link)]"
                 >
                   <UTurnLeftIcon className="h-4 w-4" />
@@ -169,6 +175,8 @@ function ThreadGroup({
 const ThreadGroupBlock = React.memo(ThreadGroup)
 
 export function GuestbookFeeds(props: { messages?: GuestbookDto[] }) {
+  const t = useCopy()
+
   const { data: feed, isError } = useQuery({
     queryKey: ['guestbook'],
     queryFn: async () => {
@@ -193,12 +201,12 @@ export function GuestbookFeeds(props: { messages?: GuestbookDto[] }) {
           role="alert"
           className="px-4 pt-3 text-sm text-[color:var(--red)] sm:px-6"
         >
-          留言加载失败，请稍后重试。
+          {t('留言加载失败，请稍后重试。')}
         </p>
       )}
       {!isError && !feed.length && (
         <p className="px-5 py-8 text-center text-sm text-[var(--muted)]">
-          还没有留言
+          {t('还没有留言')}
         </p>
       )}
       <ul role="list" className="divide-y divide-[var(--line)] px-5 sm:px-8">

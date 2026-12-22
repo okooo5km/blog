@@ -1,16 +1,21 @@
+'use client'
+
 import Image from 'next/image'
 
+import { useCopy } from '~/components/Language'
 import { Container } from '~/components/ui/Container'
 import type { HeroPhoto } from '~/sanity/queries'
 
 import styles from './Photos.module.css'
 
 export function Photos({ photos }: { photos: HeroPhoto[] }) {
+  const t = useCopy()
+
   if (!photos.length) return null
 
   return (
     <Container className="mt-5 sm:mt-9">
-      <ul className={styles.gallery} role="list" aria-label="高光">
+      <ul className={styles.gallery} role="list" aria-label={t('高光')}>
         {photos.map(({ _key, image, title, description, url }, index) => {
           const href = title && url && /^https?:\/\//i.test(url) ? url : null
           const content = (

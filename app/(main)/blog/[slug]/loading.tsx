@@ -1,10 +1,19 @@
+'use client'
+
+import { useCopy } from '~/components/Language'
 import { Container } from '~/components/ui/Container'
 
 export default function BlogPostPageSkeleton() {
+  const t = useCopy()
+
   return (
     <Container data-loading="" className="mt-8 sm:mt-12">
-      <div role="status" aria-label="正在加载文章" className="min-h-screen">
-        <span className="sr-only">正在加载文章…</span>
+      <div
+        role="status"
+        aria-label={t('正在加载文章')}
+        className="min-h-screen"
+      >
+        <span className="sr-only">{t('正在加载文章…')}</span>
         <div
           aria-hidden="true"
           className="flex w-full justify-center gap-5 lg:justify-between"

@@ -8,6 +8,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 
 export function PortableTextVideo({
@@ -18,6 +19,8 @@ export function PortableTextVideo({
   title: string
   source: string
 }>) {
+  const t = useCopy()
+
   const [isZoomed, setIsZoomed] = React.useState(false)
 
   const hasLabel = React.useMemo(
@@ -26,7 +29,7 @@ export function PortableTextVideo({
   )
 
   if (!value.url) {
-    return <div className="p-4">视频地址缺失</div>
+    return <div className="p-4">{t('视频地址缺失')}</div>
   }
 
   const videoUrl =
@@ -48,7 +51,7 @@ export function PortableTextVideo({
                 loading="lazy"
                 className="absolute inset-0 h-full w-full rounded-md"
                 src={videoUrl}
-                title={value.title || '视频'}
+                title={value.title || t('视频')}
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />
@@ -60,7 +63,7 @@ export function PortableTextVideo({
             )}
             <Dialog.Trigger
               className="icon-link ml-auto shrink-0 p-1.5"
-              aria-label="放大视频"
+              aria-label={t('放大视频')}
             >
               <Maximize2 className="h-4 w-4" />
             </Dialog.Trigger>
@@ -68,12 +71,12 @@ export function PortableTextVideo({
         </div>
         <AnimatePresence>
           {isZoomed && (
-            <PortableTextPreview title={value.title || '视频预览'}>
+            <PortableTextPreview title={value.title || t('视频预览')}>
               <iframe
                 loading="lazy"
                 className="mx-auto aspect-video max-h-[calc(95dvh-4rem)] w-full rounded-lg"
                 src={videoUrl}
-                title={value.title || '视频'}
+                title={value.title || t('视频')}
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />

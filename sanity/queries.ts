@@ -4,46 +4,40 @@ import type { Image } from 'sanity'
 import { z } from 'zod'
 
 import { env } from '~/env.mjs'
+import type { Locale } from '~/lib/locale'
 import { client } from '~/sanity/lib/client'
+import { englishLabel, productDescription } from '~/sanity/lib/englishDefaults'
 import { type Post, type PostDetail } from '~/sanity/schemas/post'
 import { type Project } from '~/sanity/schemas/project'
 
-export const getAllLatestBlogPostSlugsQuery = () =>
-  groq`
-  *[_type == "post" && !(_id in path("drafts.**"))
-  && publishedAt <=now()
-  && defined(slug.current)] | order(publishedAt desc).slug.current
-  `
+const published = groq`!(_id in path("drafts.**")) && !(_id in path("versions.**"))`
+export const publicSearchPosts = groq`*[_type == "post" && ${published} && publishedAt <= now() && defined(slug.current)]`
 
-export const getAllLatestBlogPostSlugs = () => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  return client.fetch<string[]>(
-    getAllLatestBlogPostSlugsQuery(),
+// The original is the sole pagination, URL and discussion identity. Select a
+// complete published translation as a unit, never mix fields from a draft.
+export const translation = groq`*[_type=="postTranslation" && ${published}
+  && _id == "en-" + ^._id && source._ref == ^._id
+  && length(title)>0 && length(description)>0 && count(body)>0 && readingTime>0][0]`
+
+export const getAllLatestBlogPostSlugs = () =>
+  client.fetch<string[]>(
+    `${publicSearchPosts} | order(publishedAt desc).slug.current`,
     {},
     { next: { revalidate: 300 } }
   )
-}
-
-export const publicSearchPosts = groq`*[_type == "post" && !(_id in path("drafts.**"))
-  && !(_id in path("versions.**")) && publishedAt <= now() && defined(slug.current)]`
 
 export const getPublicPostIndex = () =>
   client.fetch<{ title: string; slug: string; description: string }[]>(
-    groq`*[_type == "post" && !(_id in path("drafts.**"))
-      && publishedAt <= now() && defined(slug.current)] | order(publishedAt desc) {
-      title, "slug": slug.current, description
-    }`,
+    `${publicSearchPosts} | order(publishedAt desc){title,"slug":slug.current,description}`,
     {},
     { next: { revalidate: 300 } }
   )
 
 export const getSitemapPosts = () =>
-  client.fetch<{ slug: string; updatedAt: string }[]>(
-    groq`*[_type == "post" && !(_id in path("drafts.**"))
-      && publishedAt <= now() && defined(slug.current)] {
-      "slug": slug.current, "updatedAt": _updatedAt
-    }`,
+  client.fetch<
+    { slug: string; updatedAt: string; englishUpdatedAt?: string }[]
+  >(
+    `${publicSearchPosts}{"slug":slug.current,"updatedAt":_updatedAt,"englishUpdatedAt":${translation}._updatedAt}`,
     {},
     { next: { revalidate: 300 } }
   )
@@ -51,146 +45,53 @@ export const getSitemapPosts = () =>
 type GetBlogPostsOptions = {
   limit?: number
   offset?: number
-  forDisplay?: boolean
+  locale?: Locale
 }
+
+// Keep category identifiers stable in shareable search URLs.
+export const summary = groq`_id, "slug":slug.current, publishedAt, tags,
+  "categories":coalesce(categories[]->title,[]),
+  "categoryLabels":coalesce(categories[]->titleEn,[]),
+  "hasEnglish":defined(en._id),
+  "language":select($english && defined(en._id)=>"en","zh"),
+  "title":select($english && defined(en._id)=>en.title,title),
+  "description":select($english && defined(en._id)=>en.description,description),
+  "readingTime":select($english && defined(en._id)=>en.readingTime,readingTime),
+  mainImage{_ref,asset->{url,"lqip":metadata.lqip,"dominant":metadata.palette.dominant}}`
+
+export const withTranslation = groq`{..., "en":${translation}}`
 export const getLatestBlogPostsQuery = ({
   limit = 5,
   offset = 0,
-  forDisplay = true,
 }: GetBlogPostsOptions) =>
-  groq`
-  *[_type == "post" && !(_id in path("drafts.**")) && publishedAt <= now()
-  && defined(slug.current)]
-| order(publishedAt desc)[${offset}...${offset + limit}] {
-    _id,
-    title,
-    "slug": slug.current,
-    "categories": categories[]->title,
-    description,
-    publishedAt,
-    readingTime,
-    mainImage {
-      _ref,
-      asset->{
-        url,
-        ${
-          forDisplay
-            ? '"lqip": metadata.lqip, "dominant": metadata.palette.dominant,'
-            : ''
-        }
-      }
-    }
-  }`
-
-export const getLatestBlogPostsWithBodyQuery = ({
-  limit = 5,
-  forDisplay = true,
-}: GetBlogPostsOptions) =>
-  groq`
-  *[_type == "post" && !(_id in path("drafts.**")) && publishedAt <= now()
-  && defined(slug.current)]
-| order(publishedAt desc)[0...${limit}] {
-    _id,
-    title,
-    "slug": slug.current,
-    "categories": categories[]->title,
-    description,
-    publishedAt,
-    readingTime,
-    body[] {
-      ...,
-      _type == "image" => {
-        "url": asset->url,
-        "lqip": asset->metadata.lqip,
-        "dimensions": asset->metadata.dimensions,
-        ...
-      }
-    },
-    mainImage {
-      _ref,
-      asset->{
-        url,
-        ${
-          forDisplay
-            ? '"lqip": metadata.lqip, "dominant": metadata.palette.dominant,'
-            : ''
-        }
-      }
-    }
-  }`
+  `${publicSearchPosts} | order(publishedAt desc,_id asc)[${offset}...${offset + limit}]${withTranslation}{${summary}}`
 
 export const getLatestBlogPosts = (options: GetBlogPostsOptions) =>
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  client.fetch<Post[] | null>(
+  client.fetch<Post[]>(
     getLatestBlogPostsQuery(options),
-    {},
-    { next: { revalidate: 300 } }
-  )
-
-export const getLatestBlogPostsWithBody = (options: GetBlogPostsOptions) =>
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  client.fetch<Post[] | null>(
-    getLatestBlogPostsWithBodyQuery(options),
-    {},
+    { english: options.locale === 'en' },
     { next: { revalidate: 300 } }
   )
 
 export const getBlogPostQuery = groq`
-  *[_type == "post" && slug.current == $slug && publishedAt <= now() && !(_id in path("drafts.**"))][0] {
-    _id,
-    title,
-    "slug": slug.current,
-    "categories": categories[]->title,
-    description,
-    tags,
-    publishedAt,
-    _updatedAt,
-    readingTime,
-    mood,
-    body[] {
+  ${publicSearchPosts}[slug.current == $slug][0]${withTranslation}{
+    ...,
+    "body":select($english && defined(en._id)=>en.body,body),
+    "_updatedAt":select($english && defined(en._id)=>en._updatedAt,_updatedAt)
+  }{
+    ${summary},_updatedAt,mood,
+    body[]{
       ...,
-      _type == "image" => {
-        "url": asset->url,
-        "lqip": asset->metadata.lqip,
-        "dimensions": asset->metadata.dimensions,
-        ...
-      }
+      _type=="image"=>{"url":asset->url,"lqip":asset->metadata.lqip,"dimensions":asset->metadata.dimensions}
     },
-    "headings": body[length(style) == 2 && string::startsWith(style, "h")],
-    mainImage {
-      _ref,
-      asset->{
-        url,
-        "lqip": metadata.lqip
-      }
-    },
-    "related": *[_type == "post" && slug.current != $slug && !(_id in path("drafts.**")) && publishedAt <= now() && defined(slug.current) && count(categories[@._ref in ^.^.categories[]._ref]) > 0] | order(publishedAt desc, _createdAt desc) [0..2] {
-      _id,
-      title,
-      "slug": slug.current,
-      "categories": categories[]->title,
-      publishedAt,
-      readingTime,
-      mainImage {
-        _ref,
-        asset->{
-          url,
-          "lqip": metadata.lqip,
-          "dominant": metadata.palette.dominant
-        }
-      },
-    }
+    "headings":coalesce(body[length(style)==2 && string::startsWith(style,"h")],[]),
+    "related":${publicSearchPosts}[slug.current != $slug && count(categories[@._ref in ^.^.categories[]._ref])>0]
+      | order(publishedAt desc,_createdAt desc)[0..2]${withTranslation}{${summary}}
   }`
-export const getBlogPost = cache((slug: string) =>
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  client.fetch<PostDetail | undefined, { slug: string }>(
+export const getBlogPost = cache((slug: string, locale: Locale = 'zh') =>
+  client.fetch<PostDetail | null>(
     getBlogPostQuery,
-    {
-      slug,
-    },
+    { slug, english: locale === 'en' },
     { next: { revalidate: 300 } }
   )
 )
@@ -217,21 +118,22 @@ export function getPreviewPhotos() {
 
 export const getSettingsQuery = () =>
   groq`
-  *[_type == "settings"][0] {
+  *[_type == "settings" && ${published}][0] {
     shareImages,
     "projects": projects[]->{
       _id,
-      name,
+      name, nameEn,
       url,
-      description,
+      description, descriptionEn,
       icon
     },
     "heroPhotos": heroPhotos[defined(asset->url)]{
-      _key, title, description, url, "image": asset->url
+      _key, title, titleEn,
+      description, descriptionEn,url, "image": asset->url
     },
     "resume": resume[]{
-      company,
-      title,
+      company, companyEn,
+      title, titleEn,
       start,
       end,
       "logo": logo.asset->url
@@ -240,13 +142,19 @@ export const getSettingsQuery = () =>
 
 export type SharePage = 'home' | 'blog' | 'projects' | 'guestbook'
 
-export const getSettings = cache(() =>
-  client.fetch<{
-    shareImages?: Partial<Record<SharePage, Image & { alt?: string }>> | null
-    projects: Project[] | null
-    heroPhotos?: HeroPhoto[] | null
+export const getSettings = cache(async (locale: Locale = 'zh') => {
+  const settings = await client.fetch<{
+    shareImages?: Partial<
+      Record<SharePage, Image & { alt?: string; altEn?: string }>
+    > | null
+    projects: (Project & { nameEn?: string; descriptionEn?: string })[] | null
+    heroPhotos?:
+      | (HeroPhoto & { titleEn?: string; descriptionEn?: string })[]
+      | null
     resume?:
       | {
+          companyEn?: string
+          titleEn?: string
           company: string
           title: string
           logo: string
@@ -255,4 +163,27 @@ export const getSettings = cache(() =>
         }[]
       | null
   }>(getSettingsQuery(), {}, { next: { revalidate: 300 } })
-)
+  if (!settings || locale === 'zh') return settings
+  return {
+    ...settings,
+    projects: settings.projects?.filter(Boolean).map((project) => ({
+      ...project,
+      name: englishLabel(project.name, project.nameEn),
+      description: productDescription(
+        project.name,
+        project.description,
+        project.descriptionEn
+      ),
+    })),
+    heroPhotos: settings.heroPhotos?.map((photo) => ({
+      ...photo,
+      title: englishLabel(photo.title, photo.titleEn),
+      description: englishLabel(photo.description, photo.descriptionEn),
+    })),
+    resume: settings.resume?.map((role) => ({
+      ...role,
+      company: englishLabel(role.company, role.companyEn),
+      title: englishLabel(role.title, role.titleEn),
+    })),
+  }
+})

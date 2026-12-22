@@ -7,6 +7,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 
 interface TableCell {
@@ -22,6 +23,8 @@ export function PortableTextTable({
   _type: string
   rows: TableCell[]
 }>) {
+  const t = useCopy()
+
   const [head, ...rows] = value.rows
   const [isZoomed, setIsZoomed] = React.useState(false)
 
@@ -69,7 +72,7 @@ export function PortableTextTable({
 
         <AnimatePresence>
           {isZoomed && (
-            <PortableTextPreview title="表格预览">
+            <PortableTextPreview title={t('表格预览')}>
               <div className="os-card overflow-x-auto">{table}</div>
             </PortableTextPreview>
           )}

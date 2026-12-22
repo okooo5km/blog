@@ -2,9 +2,13 @@
 
 import { useEffect, useReducer } from 'react'
 
+import { useCopy } from '~/components/Language'
+
 import styles from './Headline.module.css'
 
 export function WavingHand() {
+  const t = useCopy()
+
   // Restart just the emoji's animation, keeping the button and its focus stable.
   const [waveId, greet] = useReducer((id: number) => id + 1, 0)
 
@@ -22,7 +26,7 @@ export function WavingHand() {
     <button
       type="button"
       className={styles.wave}
-      aria-label="挥手打招呼"
+      aria-label={t('挥手打招呼')}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') greet()
       }}

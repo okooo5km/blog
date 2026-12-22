@@ -1,3 +1,9 @@
+export const englishSeo = {
+  title: '5km • Independent maker',
+  description:
+    'I’m Shili (5km), an independent developer and designer. I share the apps I build, the tools I use, and what I learn along the way.',
+}
+
 export const seo = {
   title: '5km • 独立创客',
   description:

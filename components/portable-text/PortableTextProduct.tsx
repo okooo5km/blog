@@ -8,6 +8,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 
 export function PortableTextProduct({
@@ -28,6 +29,8 @@ export function PortableTextProduct({
   rating: number
   actionTitle: string
 }>) {
+  const t = useCopy()
+
   const [isZoomed, setIsZoomed] = React.useState(false)
 
   const imageRef = value.image?.asset?._ref
@@ -41,7 +44,7 @@ export function PortableTextProduct({
   const rating = value.rating || 4.5
 
   if (!value.link) {
-    return <div className="p-4">产品链接缺失</div>
+    return <div className="p-4">{t('产品链接缺失')}</div>
   }
 
   return (
@@ -123,7 +126,7 @@ export function PortableTextProduct({
                   target="_blank"
                   className="os-button os-primary frame-action mt-4 flex w-full items-center justify-center gap-1 py-2 text-sm"
                 >
-                  {value.actionTitle || '查看详情'}
+                  {value.actionTitle || t('查看详情')}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
@@ -134,7 +137,7 @@ export function PortableTextProduct({
         <AnimatePresence>
           {isZoomed && (
             <PortableTextPreview
-              title={value.title || '产品预览'}
+              title={value.title || t('产品预览')}
               layoutId={`image_${value._key}`}
             >
               <img

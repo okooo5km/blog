@@ -5,6 +5,8 @@ import { m } from 'framer-motion'
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { useCopy } from '~/components/Language'
+
 /** The same zoom surface for images, video, formulas and wide tables. */
 export function PortableTextPreview({
   title,
@@ -15,6 +17,8 @@ export function PortableTextPreview({
   children: ReactNode
   layoutId?: string
 }) {
+  const t = useCopy()
+
   return (
     <Dialog.Portal forceMount>
       <Dialog.Overlay asChild>
@@ -31,7 +35,7 @@ export function PortableTextPreview({
             <Dialog.Title className="sr-only">{title}</Dialog.Title>
             <Dialog.Close
               className="os-button self-end p-2"
-              aria-label="关闭预览"
+              aria-label={t('关闭预览')}
             >
               <X className="h-5 w-5" />
             </Dialog.Close>

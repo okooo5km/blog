@@ -8,6 +8,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 import { clsxm } from '~/lib/cn'
 
@@ -24,6 +25,8 @@ export function PortableTextImage({
   label?: string
   alt?: string
 }>) {
+  const t = useCopy()
+
   const [isZoomed, setIsZoomed] = React.useState(false)
   const hasLabel = React.useMemo(
     () => typeof value.label === 'string' && value.label.length > 0,
@@ -58,7 +61,7 @@ export function PortableTextImage({
               <m.div className="relative" layoutId={`image_${value._key}`}>
                 <Dialog.Trigger
                   className="mx-auto block max-w-full"
-                  aria-label={value.alt || value.label || '图片预览'}
+                  aria-label={value.alt || value.label || t('图片预览')}
                 >
                   <Image
                     src={value.url}
@@ -89,7 +92,7 @@ export function PortableTextImage({
         <AnimatePresence>
           {isZoomed && (
             <PortableTextPreview
-              title={value.alt || value.label || '图片预览'}
+              title={value.alt || value.label || t('图片预览')}
               layoutId={`image_${value._key}`}
             >
               <Image

@@ -7,6 +7,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 import { Latex } from '~/components/Latex'
 import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 
@@ -17,6 +18,8 @@ export function PortableTextLatex({
   _type: string
   body?: string
 }>) {
+  const t = useCopy()
+
   const [isZoomed, setIsZoomed] = React.useState(false)
 
   return (
@@ -42,7 +45,7 @@ export function PortableTextLatex({
 
         <AnimatePresence>
           {isZoomed && (
-            <PortableTextPreview title="公式预览">
+            <PortableTextPreview title={t('公式预览')}>
               <div className="os-card px-4 py-6 text-[var(--ink)]">
                 <Latex body={value.body ?? ''} displayMode />
               </div>

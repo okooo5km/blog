@@ -30,6 +30,12 @@ export default defineType({
           title: '高光',
           fields: [
             defineField({ name: 'title', title: '标题', type: 'string' }),
+            defineField({ name: 'titleEn', title: '英文标题', type: 'string' }),
+            defineField({
+              name: 'descriptionEn',
+              title: '英文描述',
+              type: 'string',
+            }),
             defineField({ name: 'description', title: '描述', type: 'string' }),
             defineField({
               name: 'url',
@@ -65,6 +71,11 @@ export default defineType({
           type: 'image',
           options: { hotspot: true },
           fields: [
+            defineField({
+              name: 'altEn',
+              title: '英文图片说明',
+              type: 'string',
+            }),
             defineField({ name: 'alt', title: '图片说明', type: 'string' }),
           ],
         })
@@ -80,6 +91,12 @@ export default defineType({
         {
           type: 'object',
           fields: [
+            defineField({
+              name: 'companyEn',
+              title: '英文公司名',
+              type: 'string',
+            }),
+            defineField({ name: 'titleEn', title: '英文职位', type: 'string' }),
             defineField({
               name: 'company',
               title: '公司名称',

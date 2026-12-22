@@ -6,6 +6,9 @@ import { readingTimeType } from '~/sanity/schemas/types/readingTime'
 
 export const Post = z.object({
   _id: z.string(),
+  language: z.enum(['zh', 'en']).optional(),
+  hasEnglish: z.boolean().optional(),
+  categoryLabels: z.array(z.string()).optional(),
   title: z.string(),
   slug: z.string(),
   mainImage: z.object({

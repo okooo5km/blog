@@ -7,6 +7,7 @@ import { PrismAsyncLight as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { ClipboardCheckIcon, ClipboardDataIcon } from '~/assets'
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 
 export function PortableTextCodeBlock({
@@ -17,6 +18,8 @@ export function PortableTextCodeBlock({
   code: string
   filename?: string
 }>) {
+  const t = useCopy()
+
   const language = value.language?.trim() || 'text'
   const [hasCopied, setHasCopied] = React.useState(false)
   const onClickCopy = React.useCallback(() => {
@@ -46,10 +49,10 @@ export function PortableTextCodeBlock({
         <span className="break-all font-mono text-xs text-[var(--muted)]">
           {value.filename || language}
         </span>
-        <ElegantTooltip content={hasCopied ? '已复制' : '复制'}>
+        <ElegantTooltip content={hasCopied ? t('已复制') : t('复制')}>
           <button
             type="button"
-            aria-label={hasCopied ? '已复制' : '复制代码'}
+            aria-label={hasCopied ? t('已复制') : t('复制代码')}
             className="icon-link -my-1 shrink-0 rounded-lg p-2.5"
             onClick={onClickCopy}
           >

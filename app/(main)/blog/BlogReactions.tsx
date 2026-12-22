@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Image from 'next/image'
 
+import { useCopy, useEnglish } from '~/components/Language'
 import { prettifyNumber } from '~/lib/math'
 import { type Post } from '~/sanity/schemas/post'
 
@@ -34,6 +35,9 @@ export function BlogReactions({
   mood,
   reactions,
 }: Pick<Post, '_id' | 'mood'> & { reactions?: number[] }) {
+  const t = useCopy()
+  const en = useEnglish()
+
   const queryClient = useQueryClient()
   const queryKey = ['reactions', _id]
   const { data: cachedReactions = [0, 0, 0, 0] } = useQuery({
@@ -42,7 +46,7 @@ export function BlogReactions({
       const response = await fetch(
         `/api/reactions?id=${encodeURIComponent(_id)}`
       )
-      if (!response.ok) throw new Error('无法读取点赞数量')
+      if (!response.ok) throw new Error(t('无法读取点赞数量'))
       return JSON.parse(await response.text())
     },
     placeholderData: reactions,
@@ -57,7 +61,9 @@ export function BlogReactions({
       )
       if (!response.ok)
         throw new Error(
-          response.status === 429 ? '操作太快，请稍后再试' : '点赞失败，请重试'
+          response.status === 429
+            ? t('操作太快，请稍后再试')
+            : t('点赞失败，请重试')
         )
       return JSON.parse(await response.text()).data
     },
@@ -69,7 +75,21 @@ export function BlogReactions({
       {moodToReactions(mood).map((reaction, idx) => (
         <ReactIcon
           key={idx}
-          label={reactionLabels[reaction]}
+          label={
+            en
+              ? {
+                  claps: 'Clap',
+                  tada: 'Celebrate',
+                  confetti: 'Confetti',
+                  fire: 'Fire',
+                  pray: 'Pray',
+                  cry: 'Sad',
+                  heart: 'Love',
+                  hugs: 'Hug',
+                  'thumbs-up': 'Like',
+                }[reaction]
+              : reactionLabels[reaction]
+          }
           image={`/reactions/${reaction}.png`}
           count={cachedReactions[idx]}
           onClick={() => mutation.mutate(idx)}
@@ -101,6 +121,8 @@ function ReactIcon({
   disabled?: boolean
   onClick?: () => void
 }) {
+  const en = useEnglish()
+
   return (
     <button
       type="button"
@@ -118,7 +140,7 @@ function ReactIcon({
         unoptimized
       />
       <span className="absolute -bottom-6 left-0 flex w-full items-center justify-center whitespace-nowrap text-[12px] font-semibold tabular-nums text-[var(--muted)]">
-        {prettifyNumber(count, true)}
+        {prettifyNumber(count, !en)}
       </span>
     </button>
   )

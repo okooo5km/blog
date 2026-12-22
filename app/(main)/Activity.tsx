@@ -5,6 +5,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
 
+import { useEnglish } from '~/components/Language'
 import { Tooltip } from '~/components/ui/Tooltip'
 
 const appLabels: { [app: string]: string } = {
@@ -30,6 +31,8 @@ const appLabels: { [app: string]: string } = {
   resolve: 'DaVinci Resolve',
 }
 export function Activity() {
+  const en = useEnglish()
+
   const { data } = useQuery<{ app: string }>({
     queryKey: ['activity'],
     queryFn: () => fetch('/api/activity').then((res) => res.json()),
@@ -81,7 +84,17 @@ export function Activity() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
-                  5km 在使用 {appLabels[app] ?? app}
+                  {en ? '5km is using' : '5km 在使用'}{' '}
+                  {en
+                    ? {
+                        wechat: 'WeChat',
+                        mail: 'Mail',
+                        finder: 'Finder',
+                        messages: 'Messages',
+                      }[app] ??
+                      appLabels[app] ??
+                      app
+                    : appLabels[app] ?? app}
                 </m.div>
               </Tooltip.Content>
             </Tooltip.Portal>

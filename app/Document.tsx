@@ -6,9 +6,10 @@ import type { Metadata, Viewport } from 'next'
 
 import { ThemeProvider } from '~/app/(main)/ThemeProvider'
 import { sansFont } from '~/lib/font'
+import { htmlLang, type Locale } from '~/lib/locale'
 import { seo } from '~/lib/seo'
 
-export const metadata: Metadata = {
+export const baseMetadata: Metadata = {
   metadataBase: seo.url,
   title: {
     template: '%s | 5km',
@@ -61,14 +62,16 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({
+export default function Document({
+  locale = 'zh',
   children,
 }: {
+  locale?: Locale
   children: React.ReactNode
 }) {
   return (
     <html
-      lang="zh-CN"
+      lang={htmlLang(locale)}
       data-scroll-behavior="smooth"
       className={`${sansFont.variable} m-0 h-full p-0 font-sans antialiased`}
       suppressHydrationWarning

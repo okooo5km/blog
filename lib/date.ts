@@ -10,8 +10,11 @@ export function getDate(timezone = 'Asia/Shanghai'): dayjs.Dayjs {
 }
 
 // Keep SSR, browsers and crawlers on the same publication date.
-export function formatPostDate(value: string): string {
-  return dayjs(value).tz('Asia/Shanghai').format('YYYY/MM/DD')
+export function formatPostDate(value: string, en = false): string {
+  return dayjs(value)
+    .tz('Asia/Shanghai')
+    .locale('en')
+    .format(en ? 'MMM D, YYYY' : 'YYYY/MM/DD')
 }
 
 export function parseDateTime(

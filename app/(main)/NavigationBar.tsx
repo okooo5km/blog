@@ -6,11 +6,16 @@ import { Menu } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 
+import { ClientOnly } from '~/components/ClientOnly'
+import { useCopy, useEnglish } from '~/components/Language'
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { navigationItems } from '~/config/nav'
+import { unprefixed } from '~/lib/locale'
+
+import { ThemeSwitcher } from './ThemeSwitcher'
 
 function useActivePath(href: string) {
-  const path = usePathname()
+  const path = unprefixed(usePathname())
   return path === href || (href !== '/' && path.startsWith(href + '/'))
 }
 
@@ -28,7 +33,7 @@ function NavItem({
       <Link
         href={href}
         aria-current={isActive ? 'page' : undefined}
-        className="relative block whitespace-nowrap rounded-md px-4 py-2 transition-colors hover:text-[var(--link)] aria-[current=page]:text-[var(--link)]"
+        className="relative block whitespace-nowrap rounded-md px-2.5 py-2 transition-colors hover:text-[var(--link)] aria-[current=page]:text-[var(--link)] lg:px-4"
       >
         {children}
         {isActive && (
@@ -47,12 +52,14 @@ function Desktop({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
+  const en = useEnglish()
+
   return (
     <nav className={className} {...props}>
       <ul className="flex gap-1 text-sm font-medium text-[var(--heading)]">
-        {navigationItems.map(({ href, text }) => (
+        {navigationItems.map(({ href, text, textEn }) => (
           <NavItem key={href} href={href}>
-            {text}
+            {en ? textEn : text}
           </NavItem>
         ))}
       </ul>
@@ -82,10 +89,13 @@ function MobileNavItem({
 }
 
 function Mobile(props: PopoverProps<'div'>) {
+  const t = useCopy()
+  const en = useEnglish()
+
   return (
     <Popover {...props}>
       <Popover.Button
-        aria-label="菜单"
+        aria-label={t('菜单')}
         className="icon-link grid h-11 w-11 place-items-center rounded-lg aria-expanded:text-[var(--link)]"
       >
         <Menu aria-hidden size={22} strokeWidth={1.8} />
@@ -117,7 +127,7 @@ function Mobile(props: PopoverProps<'div'>) {
           >
             <div className="os-bar flex flex-row-reverse items-center justify-between px-5 py-3">
               <Popover.Button
-                aria-label="关闭菜单"
+                aria-label={t('关闭菜单')}
                 className="icon-link -my-1 -mr-1.5 grid h-11 w-11 place-items-center rounded-lg"
               >
                 <svg
@@ -136,18 +146,23 @@ function Mobile(props: PopoverProps<'div'>) {
                 </svg>
               </Popover.Button>
               <h2 className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                站内导航
+                {t('站内导航')}
               </h2>
             </div>
             <nav>
               <ul className="divide-y divide-[var(--line)] text-base">
-                {navigationItems.map(({ href, text }) => (
+                {navigationItems.map(({ href, text, textEn }) => (
                   <MobileNavItem key={href} href={href}>
-                    {text}
+                    {en ? textEn : text}
                   </MobileNavItem>
                 ))}
               </ul>
             </nav>
+            <div className="hidden justify-center border-t border-[var(--line)] py-2 max-[360px]:flex">
+              <ClientOnly>
+                <ThemeSwitcher />
+              </ClientOnly>
+            </div>
           </Popover.Panel>
         </Transition.Child>
       </Transition.Root>

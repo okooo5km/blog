@@ -3,6 +3,8 @@ import type { Post } from '~/sanity/schemas/post'
 export type SearchPost = Pick<
   Post,
   | '_id'
+  | 'categoryLabels'
+  | 'language'
   | 'mainImage'
   | 'title'
   | 'slug'
@@ -70,7 +72,11 @@ export function searchPosts(
     const full = texts?.get(post._id)
     const fields = [
       post.title,
-      [...(post.tags ?? []), ...post.categories].join('\n'),
+      [
+        ...(post.tags ?? []),
+        ...post.categories,
+        ...(post.categoryLabels ?? []),
+      ].join('\n'),
       post.description ?? '',
       full?.body ?? '',
       full?.code ?? '',
@@ -98,3 +104,35 @@ export function searchPosts(
   }
   return results.sort((a, b) => b.score - a.score)
 }
+
+export function categoryName(name: string, custom?: string) {
+  const defaults: Record<string, string> = {
+    嵌入式开发: 'Embedded development',
+    博客: 'Blog',
+    生活: 'Life',
+    独立开发: 'Indie development',
+    产品: 'Products',
+    工具: 'Tools',
+    'macOS 开发': 'macOS development',
+    'iOS 开发': 'iOS development',
+    'Web 开发': 'Web development',
+    'Vapor Web 开发': 'Vapor web development',
+    笔记: 'Notes',
+    思考: 'Reflections',
+    绘画: 'Drawing',
+  }
+  return custom || defaults[name] || name
+}
+
+export function catalogLabels(posts: SearchPost[] = []) {
+  const labels = new Map<string, string>()
+  for (const post of posts)
+    post.categories.forEach((name, index) => {
+      const label = post.categoryLabels?.[index]
+      if (label) labels.set(name, label)
+    })
+  return labels
+}
+
+export const postCount = (count: number) =>
+  `${count} post${count === 1 ? '' : 's'}`

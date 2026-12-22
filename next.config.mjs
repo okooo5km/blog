@@ -10,11 +10,14 @@ if (process.env.NODE_ENV === 'development') {
  * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation.
  * This is especially useful for Docker builds.
  */
-!process.env.SKIP_ENV_VALIDATION && (await import('./env.mjs'))
+if (!process.env.SKIP_ENV_VALIDATION) await import('./env.mjs')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   outputFileTracingRoot: path.resolve(import.meta.dirname),
+  // Keep both locales in one SSG batch so separate workerd processes don't
+  // contend for the same local D1 database while reading public counters.
+  experimental: { staticGenerationMinPagesPerWorker: 100 },
   images: {
     // Sanity 图片走 Sanity CDN 缩放，避开 Cloudflare Images 免费额度（见 lib/image-loader.ts）
     loader: 'custom',
@@ -36,10 +39,11 @@ const nextConfig = {
     return [
       // Redirect before loading boundaries stream a 200 response.
       {
-        source: '/blog/page/1',
-        destination: '/blog',
+        source: '/en/blog/page/1',
+        destination: '/en/blog',
         permanent: true,
       },
+      { source: '/blog/page/1', destination: '/blog', permanent: true },
       // Old Hugo blog (blog.5km.studio) posts whose slug differs on this site.
       // blog.5km.studio/:y/:m/:d/:slug/ is redirected to /blog/:slug at the Cloudflare edge.
       // Next matches these case-insensitively, so case-only renames (timeGO → timego) live at the edge.
@@ -87,6 +91,12 @@ const nextConfig = {
 
   rewrites() {
     return [
+      {
+        source: '/en/feed',
+        destination: '/en/feed.xml',
+      },
+      { source: '/en/rss', destination: '/en/feed.xml' },
+      { source: '/en/rss.xml', destination: '/en/feed.xml' },
       {
         source: '/feed',
         destination: '/feed.xml',

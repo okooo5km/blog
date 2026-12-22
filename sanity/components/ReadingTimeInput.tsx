@@ -27,7 +27,9 @@ export default function ReadingTimeInput(props: NumberInputProps) {
   const body = useFormValue(['body'])
 
   const generate = React.useCallback(() => {
-    const rt = ReadingTime(flattenBlocks(body as SanityBlock[]).join('\n'))
+    const rt = ReadingTime(
+      flattenBlocks((body ?? []) as SanityBlock[]).join('\n')
+    )
     props.onChange(set(rt.minutes))
   }, [body, props])
 

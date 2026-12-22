@@ -22,6 +22,7 @@ import { useClerkSignedIn } from '~/components/clerk/clerk-store'
 import { ClerkIsland } from '~/components/clerk/ClerkIsland'
 import { CommentAvatar } from '~/components/CommentAvatar'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
+import { useCopy, useEnglish } from '~/components/Language'
 import { RichLink } from '~/components/links/RichLink'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 import type {
@@ -39,6 +40,8 @@ const AutoOpenSignIn = dynamic(
 )
 
 function SignIn() {
+  const t = useCopy()
+
   const [request, setRequest] = React.useState(0)
   return (
     <>
@@ -48,7 +51,7 @@ function SignIn() {
         onClick={() => setRequest((n) => n + 1)}
       >
         <UserArrowLeftIcon className="h-5 w-5" />
-        登录后参与讨论
+        {t('登录后参与讨论')}
       </button>
       {request > 0 && (
         <ClerkIsland>
@@ -69,30 +72,36 @@ function reveal(target: HTMLElement) {
 }
 
 function ParagraphQuote({ blockId }: { blockId: string }) {
+  const t = useCopy()
+
   // 面板只在浏览器中打开，此时原文已渲染。也涵盖代码、图片和产品卡片。
   const { postId } = usePostComments()
   const [block] = React.useState(() =>
     document.querySelector<HTMLElement>(
-      `article[data-postid="${CSS.escape(postId)}"] [data-blockid="${CSS.escape(blockId)}"]`
+      `article[data-postid="${CSS.escape(postId)}"] [data-blockid="${CSS.escape(blockId.replace(/^en:/, ''))}"]`
     )
   )
   if (!block)
-    return <span className="text-xs text-[var(--muted)]">原段落已移除</span>
+    return (
+      <span className="text-xs text-[var(--muted)]">{t('原段落已移除')}</span>
+    )
   const text =
-    block.textContent?.trim() || block.querySelector('img')?.alt || '查看原段落'
+    block.textContent?.trim() ||
+    block.querySelector('img')?.alt ||
+    t('查看原段落')
   return (
     <button
       type="button"
-      title="定位到原段落"
+      title={t('定位到原段落')}
       onClick={() => {
         reveal(block)
         block
-          .querySelector<HTMLElement>('[aria-label="添加段落评论"]')
+          .querySelector<HTMLElement>('[data-add-comment]')
           ?.focus({ preventScroll: true })
       }}
       className="my-2 block w-full truncate border-l-2 border-[var(--rim)] pl-2.5 text-left text-xs leading-5 text-[var(--muted)] transition-colors hover:border-[var(--link)] hover:text-[var(--link)]"
     >
-      <span className="mr-2 font-medium">原文</span>
+      <span className="mr-2 font-medium">{t('原文')}</span>
       {text}
     </button>
   )
@@ -111,7 +120,10 @@ const CommentRow = React.memo(function CommentRow({
   onReply?: (comment: Comment) => void
   onJump: (id: string) => void
 }) {
-  const name = parseDisplayName(comment.userInfo ?? {})
+  const t = useCopy()
+  const en = useEnglish()
+
+  const name = parseDisplayName(comment.userInfo ?? {}, en)
   return (
     <div
       tabIndex={-1}
@@ -151,25 +163,30 @@ const CommentRow = React.memo(function CommentRow({
               onClick={() => onJump(parent.id)}
               className="max-w-full truncate text-[var(--link)] hover:underline"
             >
-              回复 @{parseDisplayName(parent.userInfo ?? {})}
+              {en ? 'Reply to' : t('回复')} @
+              {parseDisplayName(parent.userInfo ?? {}, en)}
             </button>
           )}
           <time
             dateTime={new Date(comment.createdAt).toISOString()}
-            title={dayjs(comment.createdAt).format('YYYY-MM-DD HH:mm')}
+            title={dayjs(comment.createdAt).format(
+              en ? 'MMM D, YYYY HH:mm' : 'YYYY-MM-DD HH:mm'
+            )}
             className="text-[var(--muted)]"
           >
-            {dayjs(comment.createdAt).locale('zh-cn').fromNow()}
+            {dayjs(comment.createdAt)
+              .locale(en ? 'en' : 'zh-cn')
+              .fromNow()}
           </time>
           {onReply && (
             <button
               type="button"
-              aria-label={`回复 ${name}`}
+              aria-label={en ? `Reply to ${name}` : `回复 ${name}`}
               onClick={() => onReply(comment)}
               className="icon-link -my-1.5 ml-auto inline-flex min-h-9 items-center gap-1 rounded-md text-[var(--muted)] hover:text-[var(--link)]"
             >
               <UTurnLeftIcon className="h-4 w-4" />
-              {!compact && '回复'}
+              {!compact && t('回复')}
             </button>
           )}
         </div>
@@ -190,8 +207,19 @@ export default function CommentPanel({ blockId }: { blockId?: string }) {
 }
 
 function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
-  const { postId, byBlock, byId, threads, isError, count, refetch } =
-    usePostComments()
+  const t = useCopy()
+  const en = useEnglish()
+
+  const {
+    postId,
+    englishBody,
+    byBlock,
+    byId,
+    threads,
+    isError,
+    count,
+    refetch,
+  } = usePostComments()
   const compact = !!blockId
   const groups = blockId ? byBlock.get(blockId) ?? [] : threads
   const list = React.useRef<HTMLUListElement>(null)
@@ -259,7 +287,12 @@ function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
         event.preventDefault()
         if (busy || !valid) return
         mutation.mutate({
-          body: { blockId: parent?.body.blockId ?? blockId, text: text.trim() },
+          body: {
+            blockId:
+              parent?.body.blockId ??
+              (englishBody && blockId ? 'en:' + blockId : blockId),
+            text: text.trim(),
+          },
           parentId: parent?.id,
         })
       }}
@@ -268,11 +301,12 @@ function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
         <div className="flex items-center gap-1.5 rounded-lg bg-[var(--tint)] px-2 text-xs text-[var(--link)]">
           <UTurnLeftIcon className="h-4 w-4 shrink-0" />
           <span className="truncate">
-            回复 @{parseDisplayName(parent.userInfo ?? {})} · {parent.body.text}
+            {en ? 'Reply to' : t('回复')} @
+            {parseDisplayName(parent.userInfo ?? {}, en)} · {parent.body.text}
           </span>
           <button
             type="button"
-            aria-label="取消回复"
+            aria-label={t('取消回复')}
             disabled={busy}
             onClick={() => reply(null)}
             className="ml-auto rounded p-2 hover:bg-[var(--hover)]"
@@ -289,9 +323,13 @@ function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
         <TextareaAutosize
           ref={textarea}
           name="comment"
-          aria-label="评论内容"
+          aria-label={t('评论内容')}
           placeholder={
-            parent ? '写下你的回复…' : compact ? '评论这一段…' : '说说你的想法…'
+            parent
+              ? t('写下你的回复…')
+              : compact
+                ? t('评论这一段…')
+                : t('说说你的想法…')
           }
           className="os-field w-full resize-none px-3 py-2 text-sm leading-6"
           autoFocus={compact}
@@ -316,10 +354,10 @@ function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
         {!compact && (
           <RichLink
             favicon={false}
-            href="https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
+            href={`https://docs.github.com/${en ? 'en' : 'zh'}/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax`}
             className="text-xs text-[var(--muted)] hover:text-[var(--link)]"
           >
-            支持 Markdown
+            {t('支持 Markdown')}
           </RichLink>
         )}
         <div className="ml-auto flex items-center gap-2">
@@ -336,9 +374,9 @@ function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
             </span>
           )}
           {!!text && (
-            <ElegantTooltip content={preview ? '关闭预览' : '预览一下'}>
+            <ElegantTooltip content={preview ? t('关闭预览') : t('预览一下')}>
               <button
-                aria-label={preview ? '关闭预览' : '预览一下'}
+                aria-label={preview ? t('关闭预览') : t('预览一下')}
                 type="button"
                 className="icon-link inline-flex h-9 w-9 items-center justify-center"
                 disabled={busy}
@@ -354,18 +392,19 @@ function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
           )}
           <button
             type="submit"
-            aria-label="发送评论"
+            aria-label={t('发送评论')}
             disabled={busy || !valid}
             className="os-button os-primary inline-flex h-9 items-center justify-center gap-1.5 px-3 text-sm"
           >
             <TiltedSendIcon className="h-[18px] w-[18px]" />
-            {!compact && (busy ? '发送中' : parent ? '发送回复' : '发表评论')}
+            {!compact &&
+              (busy ? t('发送中') : parent ? t('发送回复') : t('发表评论'))}
           </button>
         </div>
       </div>
       {mutation.isError && (
         <p role="alert" className="text-xs text-[var(--red)]">
-          评论发送失败，请稍后重试。
+          {t('评论发送失败，请稍后重试。')}
         </p>
       )}
     </form>
@@ -400,24 +439,24 @@ function Panel({ blockId, signedIn }: { blockId?: string; signedIn: boolean }) {
       </div>
       {isError ? (
         <p role="alert" className="py-3 text-sm text-[var(--muted)]">
-          评论加载失败。
+          {t('评论加载失败。')}
           <button
             type="button"
             className="text-[var(--link)]"
             onClick={() => void refetch()}
           >
-            重试
+            {t('重试')}
           </button>
         </p>
       ) : count === undefined ? (
         <p role="status" className="py-3 text-sm text-[var(--muted)]">
-          正在加载评论…
+          {t('正在加载评论…')}
         </p>
       ) : (
         !compact &&
         !groups.length && (
           <p className="border-t border-[var(--line)] pt-5 text-sm text-[var(--muted)]">
-            还没有评论，来聊聊这篇文章吧。
+            {t('还没有评论，来聊聊这篇文章吧。')}
           </p>
         )
       )}

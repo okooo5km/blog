@@ -1,10 +1,15 @@
+'use client'
+
+import { useCopy } from '~/components/Language'
 import { Container } from '~/components/ui/Container'
 
 export default function BlogArchiveSkeleton() {
+  const t = useCopy()
+
   return (
     <Container data-loading="" className="mt-10 sm:mt-16">
-      <div role="status" aria-label="正在加载博客列表">
-        <span className="sr-only">正在加载博客列表…</span>
+      <div role="status" aria-label={t('正在加载博客列表')}>
+        <span className="sr-only">{t('正在加载博客列表…')}</span>
         <div aria-hidden="true" className="motion-safe:animate-pulse">
           <div className="h-[60px] w-48 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
           <div className="mt-9 grid auto-rows-fr grid-cols-1 gap-6 sm:mt-10 lg:grid-cols-2">

@@ -13,8 +13,11 @@ import { useClerkStore } from '~/components/clerk/clerk-store'
 import { preloadClerkHost } from '~/components/clerk/ClerkHost'
 import { ClerkIsland } from '~/components/clerk/ClerkIsland'
 import { ClientOnly } from '~/components/ClientOnly'
+import { useCopy } from '~/components/Language'
 import { Container } from '~/components/ui/Container'
 import { Tooltip } from '~/components/ui/Tooltip'
+
+import { LanguageSwitcher } from './LanguageSwitcher'
 
 export function Header() {
   const [isShowingAltAvatar, setIsShowingAltAvatar] = React.useState(false)
@@ -35,10 +38,11 @@ export function Header() {
           <NavigationBar.Desktop className="hidden md:block" />
           <div className="flex items-center justify-end gap-0 min-[360px]:gap-1 sm:gap-2 md:flex-1">
             <SearchDialog />
+            <LanguageSwitcher />
             <ClientOnly>
               <HeaderAuth />
             </ClientOnly>
-            <div className="w-[102px]">
+            <div className="w-[102px] max-[360px]:hidden">
               <ClientOnly>
                 <ThemeSwitcher />
               </ClientOnly>
@@ -123,6 +127,8 @@ function StaticSignInButton({
   onClick?: () => void
   onPreload?: () => void
 }) {
+  const t = useCopy()
+
   const [tooltipOpen, setTooltipOpen] = React.useState(false)
 
   return (
@@ -136,7 +142,7 @@ function StaticSignInButton({
           <Tooltip.Trigger asChild>
             <button
               type="button"
-              aria-label="登录"
+              aria-label={t('登录')}
               className="icon-link grid h-11 w-11 place-items-center md:h-10 md:w-10"
               onPointerEnter={onPreload}
               onFocus={onPreload}
@@ -155,7 +161,7 @@ function StaticSignInButton({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                   >
-                    登录
+                    {t('登录')}
                   </m.div>
                 </Tooltip.Content>
               </Tooltip.Portal>

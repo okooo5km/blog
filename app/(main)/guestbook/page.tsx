@@ -1,37 +1,11 @@
-import { PageHeading } from '~/app/(main)/PageHeading'
-import { Container } from '~/components/ui/Container'
-import { fetchGuestbookMessages } from '~/db/queries/guestbook'
-import { shareMetadata } from '~/lib/share-metadata'
-
-import { Guestbook } from './Guestbook'
+import { GuestBook, metadataFor } from '~/app/(main)/guestbook/GuestbookPage'
 
 export const dynamic = 'force-dynamic'
 
-const title = '留言墙'
-const description = '来打个招呼吧。'
-export async function generateMetadata() {
-  return {
-    title,
-    description,
-    ...(await shareMetadata(
-      'guestbook',
-      '/guestbook',
-      '十里的留言墙',
-      description
-    )),
-  }
+export function generateMetadata() {
+  return metadataFor('zh')
 }
 
-export default async function GuestBookPage() {
-  const messages = await fetchGuestbookMessages()
-
-  return (
-    <Container className="mt-10 sm:mt-16">
-      <div className="mx-auto max-w-3xl">
-        <PageHeading title={title} description={description} icon="guestbook" />
-
-        <Guestbook messages={messages} />
-      </div>
-    </Container>
-  )
+export default function Page() {
+  return <GuestBook locale="zh" />
 }

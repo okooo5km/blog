@@ -1,8 +1,9 @@
 import { ProjectCard } from '~/app/(main)/projects/ProjectCard'
+import type { Locale } from '~/lib/locale'
 import { getSettings } from '~/sanity/queries'
 
-export async function Projects() {
-  const projects = (await getSettings())?.projects || []
+export async function Projects({ locale }: { locale: Locale }) {
+  const projects = (await getSettings(locale))?.projects || []
 
   return projects.length ? (
     <ul
@@ -15,7 +16,7 @@ export async function Projects() {
     </ul>
   ) : (
     <strong className="os-card block p-6 text-center font-medium">
-      暂无产品
+      {locale === 'en' ? 'No products yet' : '暂无产品'}
     </strong>
   )
 }

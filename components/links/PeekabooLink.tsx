@@ -6,11 +6,13 @@ import Image from 'next/image'
 import Link, { type LinkProps } from 'next/link'
 import React from 'react'
 
+import { useEnglish, useLocale } from '~/components/Language'
 import { RichLink } from '~/components/links/RichLink'
 import { HoverCard } from '~/components/ui/HoverCard'
 import { env } from '~/env.mjs'
 import { clsxm } from '~/lib/cn'
 import { makeBlurDataURL } from '~/lib/image'
+import { localPath } from '~/lib/locale'
 
 type PeekabooLinkProps = LinkProps &
   React.ComponentPropsWithoutRef<'a'> & {
@@ -22,12 +24,19 @@ export function PeekabooLink({
   className,
   ...props
 }: PeekabooLinkProps) {
+  const en = useEnglish()
+
+  const locale = useLocale()
   const [isOpen, setIsOpen] = React.useState(false)
 
   // if it's a relative link, use a fallback Link
   if (!href.startsWith('http')) {
     return (
-      <Link href={href} className={clsxm(className)} {...props}>
+      <Link
+        href={localPath(href, locale)}
+        className={clsxm(className)}
+        {...props}
+      >
         {children}
       </Link>
     )
@@ -95,7 +104,7 @@ export function PeekabooLink({
               >
                 <Image
                   src={`/api/link-preview?url=${href}`}
-                  alt={`${href} 的预览图`}
+                  alt={en ? `Preview of ${href}` : `${href} 的预览图`}
                   className="pointer-events-none absolute left-0 top-0 h-full w-full rounded-xl object-cover"
                   placeholder="blur"
                   blurDataURL={makeBlurDataURL(16, 16)}

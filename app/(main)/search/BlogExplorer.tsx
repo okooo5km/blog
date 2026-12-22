@@ -2,11 +2,17 @@
 
 import { Search, X } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useMemo, useRef, useState } from 'react'
 
 import { BlogPagination } from '~/app/(main)/blog/BlogPagination'
 import { BlogPostCard } from '~/app/(main)/blog/BlogPostCard'
-import { type Filters } from '~/lib/blog-search'
+import { useCopy, useEnglish } from '~/components/Language'
+import {
+  catalogLabels,
+  categoryName,
+  type Filters,
+  postCount,
+} from '~/lib/blog-search'
 
 import { featured, FilterMenu } from './FilterMenu'
 import styles from './search.module.css'
@@ -19,6 +25,9 @@ export function BlogExplorer({
   children: ReactNode
   pageSize: number
 }) {
+  const t = useCopy()
+  const en = useEnglish()
+
   const params = useSearchParams()
   const q = (params.get('q') ?? '').slice(0, 100)
   const category = (params.get('category') ?? '').slice(0, 80)
@@ -31,6 +40,7 @@ export function BlogExplorer({
     filters,
     active || browse
   )
+  const categoryLabels = useMemo(() => catalogLabels(catalog), [catalog])
   const pages = Math.max(1, Math.ceil(results.length / pageSize))
   const page = Math.max(
     1,
@@ -74,8 +84,8 @@ export function BlogExplorer({
           aria-hidden
         />
         <input
-          aria-label="搜索博客文章"
-          placeholder="搜索文章…"
+          aria-label={t('搜索博客文章')}
+          placeholder={t('搜索文章…')}
           maxLength={100}
           ref={input}
           value={draft}
@@ -98,7 +108,7 @@ export function BlogExplorer({
         {draft ? (
           <button
             type="button"
-            aria-label="清空搜索"
+            aria-label={t('清空搜索')}
             className="icon-link -mr-2 grid size-10 place-items-center"
             onClick={() => {
               setDraft('')
@@ -115,7 +125,7 @@ export function BlogExplorer({
         )}
       </div>
       <div className="mt-3 flex items-center gap-3 sm:mt-4 sm:gap-6">
-        <nav aria-label="文章分类" className={styles.scroller}>
+        <nav aria-label={t('文章分类')} className={styles.scroller}>
           {['', ...featured].map((name) => (
             <button
               key={name}
@@ -125,7 +135,13 @@ export function BlogExplorer({
               data-active={name === category}
               onClick={() => update({ category: name })}
             >
-              {name || '全部'}
+              {name
+                ? en
+                  ? categoryName(name, categoryLabels.get(name))
+                  : name
+                : en
+                  ? 'All'
+                  : '全部'}
             </button>
           ))}
         </nav>
@@ -144,14 +160,16 @@ export function BlogExplorer({
         />
       </div>
       {active ? (
-        <section className="mt-4" aria-label="筛选结果">
+        <section className="mt-4" aria-label={t('筛选结果')}>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--muted)]">
             <span role="status">
               {failed
-                ? '加载失败'
+                ? t('加载失败')
                 : loading
-                  ? '正在搜索…'
-                  : results.length + ' 篇文章'}
+                  ? t('正在搜索…')
+                  : en
+                    ? postCount(results.length)
+                    : results.length + ' 篇文章'}
             </span>
             {category && (
               <button
@@ -159,7 +177,9 @@ export function BlogExplorer({
                 className={styles.remove}
                 onClick={() => update({ category: '' })}
               >
-                {category}
+                {en
+                  ? categoryName(category, categoryLabels.get(category))
+                  : category}
                 <X size={14} />
               </button>
             )}
@@ -178,7 +198,7 @@ export function BlogExplorer({
               className="icon-link ml-auto min-h-9"
               onClick={clear}
             >
-              清除筛选
+              {t('清除筛选')}
             </button>
           </div>
           {failed ? (
@@ -186,7 +206,7 @@ export function BlogExplorer({
               className="mx-auto my-12 block text-[var(--link)]"
               onClick={retry}
             >
-              重新加载
+              {t('重新加载')}
             </button>
           ) : loading ? (
             <div className="min-h-[45vh]" />
@@ -207,9 +227,9 @@ export function BlogExplorer({
             </div>
           ) : (
             <div className="py-20 text-center">
-              <p className="font-medium">没有找到匹配的文章</p>
+              <p className="font-medium">{t('没有找到匹配的文章')}</p>
               <p className="mt-2 text-sm text-[var(--muted)]">
-                换个关键词，或减少筛选条件。
+                {t('换个关键词，或减少筛选条件。')}
               </p>
             </div>
           )}

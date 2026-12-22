@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import React from 'react'
 
 import { BlogReactions } from '~/app/(main)/blog/BlogReactions'
@@ -16,10 +15,12 @@ import {
   UTurnLeftIcon,
 } from '~/assets'
 import { ClientOnly } from '~/components/ClientOnly'
+import { useCopy, useEnglish } from '~/components/Language'
+import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { PostPortableText } from '~/components/PostPortableText'
 import { Prose } from '~/components/Prose'
 import { Container } from '~/components/ui/Container'
-import { blogHref } from '~/lib/blog-search'
+import { blogHref, categoryName } from '~/lib/blog-search'
 import { formatPostDate } from '~/lib/date'
 import { prettifyNumber } from '~/lib/math'
 import { useVisit } from '~/lib/visit'
@@ -40,6 +41,9 @@ export function BlogPostPage({
   reactions?: number[]
   relatedViews: number[]
 }) {
+  const t = useCopy()
+  const en = useEnglish()
+
   const visit = useVisit()
   const currentViews = visit?.postViews ?? views
   return (
@@ -53,12 +57,16 @@ export function BlogPostPage({
         <div className="min-w-0 max-w-[752px] flex-1 lg:ml-6 xl:ml-4">
           <Link
             href="/blog"
-            aria-label="返回博客页面"
+            aria-label={t('返回博客页面')}
             className="icon-link mb-4 flex h-10 w-10 items-center lg:absolute lg:left-0 lg:top-0 lg:mb-0"
           >
             <UTurnLeftIcon className="h-5 w-5 stroke-current" />
           </Link>
-          <PostCommentsProvider key={post._id} postId={post._id}>
+          <PostCommentsProvider
+            key={post._id}
+            postId={post._id}
+            englishBody={post.language === 'en'}
+          >
             <article
               data-postid={post._id}
               className="os-card media-frame post-page"
@@ -82,32 +90,46 @@ export function BlogPostPage({
                     rel="author"
                     className="shrink-0 font-semibold text-[var(--link)] hover:underline"
                   >
-                    十里（5km）
+                    {t('十里（5km）')}
                   </Link>
                   <time
                     dateTime={post.publishedAt}
                     className="flex items-center space-x-1.5"
                   >
                     <CalendarIcon />
-                    <span>{formatPostDate(post.publishedAt)}</span>
+                    <span>{formatPostDate(post.publishedAt, en)}</span>
                   </time>
                   <span className="inline-flex items-center space-x-1.5">
                     <ScriptIcon />
-                    {post.categories.map((category) => (
+                    {post.categories.map((category, index) => (
                       <Link
                         key={category}
                         className="hover:text-[var(--link)]"
                         href={blogHref({ category })}
                       >
-                        {category}
+                        {en
+                          ? categoryName(category, post.categoryLabels?.[index])
+                          : category}
                       </Link>
                     ))}
                   </span>
                 </div>
-                <h1 className="mt-5 w-full break-words text-2xl font-bold leading-snug tracking-tight sm:text-4xl sm:leading-snug md:mt-6">
+                {en && post.language !== 'en' && (
+                  <p className="mt-5 w-full rounded-lg bg-[var(--console)] px-4 py-3 text-sm text-[var(--muted)]">
+                    This article is currently available in Simplified Chinese
+                    only.
+                  </p>
+                )}
+                <h1
+                  lang={post.language === 'en' ? 'en' : 'zh-CN'}
+                  className="mt-5 w-full break-words text-2xl font-bold leading-snug tracking-tight sm:text-4xl sm:leading-snug md:mt-6"
+                >
                   <span className="block text-balance">{post.title}</span>
                 </h1>
-                <p className="my-5 w-full break-words text-sm leading-7 text-[var(--heading)] md:my-6 md:text-base md:leading-8">
+                <p
+                  lang={post.language === 'en' ? 'en' : 'zh-CN'}
+                  className="my-5 w-full break-words text-sm leading-7 text-[var(--heading)] md:my-6 md:text-base md:leading-8"
+                >
                   {post.description}
                 </p>
                 <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[var(--muted)]">
@@ -116,12 +138,22 @@ export function BlogPostPage({
                     title={currentViews?.toString()}
                   >
                     <CursorClickIcon />
-                    <span>{prettifyNumber(currentViews ?? 0, true)}次点击</span>
+                    <span>
+                      {prettifyNumber(currentViews ?? 0, !en)}
+                      {en
+                        ? currentViews === 1
+                          ? ' view'
+                          : ' views'
+                        : '次点击'}
+                    </span>
                   </span>
 
                   <span className="inline-flex items-center space-x-1.5">
                     <HourglassIcon />
-                    <span>{post.readingTime.toFixed(0)}分钟阅读</span>
+                    <span>
+                      {Math.max(1, Math.round(post.readingTime))}
+                      {en ? ' min read' : '分钟阅读'}
+                    </span>
                   </span>
                   <CommentLink />
                 </div>
@@ -130,11 +162,13 @@ export function BlogPostPage({
                 <ParagraphCommentsHint key={post._id} postKey={post._id} />
               </ClientOnly>
               <Prose className="mt-9 md:mt-10">
-                <PostPortableText value={post.body} />
+                <div lang={post.language === 'en' ? 'en' : 'zh-CN'}>
+                  <PostPortableText value={post.body} />
+                </div>
               </Prose>
               {!!post.tags?.length && (
                 <nav
-                  aria-label="文章标签"
+                  aria-label={t('文章标签')}
                   className="mt-9 flex flex-wrap gap-x-5 gap-y-1 border-t border-[var(--line)] pt-4"
                 >
                   {post.tags.map((tag) => (
@@ -171,7 +205,7 @@ export function BlogPostPage({
         <section className="mb-8 mt-12">
           <h2 className="flex items-center px-1 text-sm font-medium text-[var(--muted)]">
             <PencilSwooshIcon className="h-5 w-5 flex-none" />
-            <span className="ml-2">相关文章</span>
+            <span className="ml-2">{t('相关文章')}</span>
           </h2>
 
           <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-6 lg:grid-cols-2">

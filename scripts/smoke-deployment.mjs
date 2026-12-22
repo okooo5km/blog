@@ -3,6 +3,13 @@ import assert from 'node:assert/strict'
 const base = new URL(process.argv[2] ?? 'http://localhost:8787')
 const checks = [
   ['/', 200, '近期文章'],
+  ['/en', 200, 'Recent posts'],
+  ['/en/blog', 200, 'Next page'],
+  ['/en/blog/5km-littlebox-illustrations', 200, 'data-postid'],
+  ['/en/ama', 200, 'mailto:hi@5km.studio'],
+  ['/en/projects', 200, 'Products'],
+  ['/en/guestbook', 200, 'Guestbook'],
+  ['/en/feed.xml', 200, '<language><![CDATA[en]]></language>'],
   ['/blog', 200, '下一页'],
   ['/blog/page/2', 200, '上一页'],
   ['/blog/page/1', 308],
@@ -22,7 +29,10 @@ const checks = [
 
 for (const [path, status, expectedText] of checks) {
   const start = performance.now()
-  const response = await fetch(new URL(path, base), { redirect: 'manual' })
+  const response = await fetch(new URL(path, base), {
+    redirect: 'manual',
+    headers: { 'Accept-Language': 'zh-TW' },
+  })
   const body = await response.text()
   if (status === 404 && response.status === 200) {
     // Next.js can stream a not-found page after committing a 200 header.
@@ -48,6 +58,28 @@ for (const [path, status, expectedText] of checks) {
     }
     console.log('200 home images (Sanity CDN + static)')
   }
+}
+
+for (const [language, cookie, status] of [
+  ['en-US', '', 307],
+  ['zh-Hant', '', 200],
+  ['ja-JP', 'site-language=zh', 200],
+  ['zh-CN', 'site-language=en', 307],
+]) {
+  const url = new URL('/blog?q=zipic', base)
+  const response = await fetch(url, {
+    redirect: 'manual',
+    headers: { 'Accept-Language': language, ...(cookie && { Cookie: cookie }) },
+  })
+  assert.equal(response.status, status, `Language choice: ${language} ${cookie}`)
+  if (status === 307) {
+    const target = new URL(response.headers.get('location'), base)
+    assert.equal(target.pathname + target.search, '/en/blog?q=zipic')
+    assert.match(response.headers.get('cache-control') ?? '', /no-store/)
+  } else {
+    assert.match(await response.text(), /<html lang="zh-CN"/)
+  }
+  console.log(`${status} /blog ${language} ${cookie}`)
 }
 
 const admin = await fetch(new URL('/admin', base), { redirect: 'manual' })

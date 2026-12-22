@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 import React from 'react'
 
 import { NewCommentIcon } from '~/assets'
+import { useCopy, useEnglish } from '~/components/Language'
 import type { PostIDLessCommentDto as Comment } from '~/db/dto/comment.dto'
 import { groupThreads, type Thread } from '~/lib/comment-threads'
 
@@ -14,7 +15,7 @@ const CommentPanel = dynamic(() => import('~/components/CommentPanel'), {
 })
 const empty: Comment[] = []
 
-function useDiscussion(postId: string) {
+function useDiscussion(postId: string, englishBody: boolean) {
   const [currentBlockId, focusBlock] = React.useState<string | null>(null)
   const { data, isError, refetch } = useQuery<Comment[]>({
     queryKey: ['comments', postId],
@@ -26,24 +27,28 @@ function useDiscussion(postId: string) {
     retry: false,
   })
   const index = React.useMemo(() => {
-    const comments = data ?? empty
+    const comments = (data ?? empty).filter(
+      ({ body }) =>
+        !body.blockId || body.blockId.startsWith('en:') === englishBody
+    )
     const threads = groupThreads(comments)
     const byBlock = new Map<string, Thread<Comment>[]>()
     for (const thread of threads) {
-      const id = thread.root.body.blockId
+      const id = thread.root.body.blockId?.replace(/^en:/, '')
       if (!id) continue
       const group = byBlock.get(id) ?? []
       group.push(thread)
       byBlock.set(id, group)
     }
     return { threads, byBlock, byId: new Map(comments.map((c) => [c.id, c])) }
-  }, [data])
+  }, [data, englishBody])
 
   return {
     postId,
+    englishBody,
     currentBlockId,
     focusBlock,
-    count: data?.length,
+    count: data ? index.byId.size : undefined,
     isError,
     refetch,
     ...index,
@@ -57,8 +62,9 @@ const Discussion = React.createContext<ReturnType<typeof useDiscussion> | null>(
 export function PostCommentsProvider({
   postId,
   children,
-}: React.PropsWithChildren<{ postId: string }>) {
-  const discussion = useDiscussion(postId)
+  englishBody,
+}: React.PropsWithChildren<{ postId: string; englishBody: boolean }>) {
+  const discussion = useDiscussion(postId, englishBody)
   return (
     <Discussion.Provider value={discussion}>{children}</Discussion.Provider>
   )
@@ -71,6 +77,9 @@ export function usePostComments() {
 }
 
 export function CommentLink() {
+  const t = useCopy()
+  const en = useEnglish()
+
   const { count } = usePostComments()
   return (
     <a
@@ -78,12 +87,18 @@ export function CommentLink() {
       className="inline-flex items-center gap-1.5 hover:text-[var(--link)]"
     >
       <NewCommentIcon className="h-4 w-4" />
-      {count ? `${count} 条评论` : '写评论'}
+      {count
+        ? en
+          ? `${count} comment${count === 1 ? '' : 's'}`
+          : `${count} 条评论`
+        : t('写评论')}
     </a>
   )
 }
 
 export function PostComments() {
+  const t = useCopy()
+
   const { count } = usePostComments()
   const ref = React.useRef<HTMLElement>(null)
   const visible = useInView(ref, { once: true, margin: '600px 0px' })
@@ -130,7 +145,7 @@ export function PostComments() {
         id="comments-title"
         className="flex items-baseline gap-2 text-lg font-semibold text-[var(--heading)]"
       >
-        评论
+        {t('评论')}
         {!!count && (
           <span className="text-sm font-normal tabular-nums text-[var(--muted)]">
             {count}

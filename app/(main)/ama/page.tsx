@@ -1,137 +1,35 @@
-import Image from 'next/image'
-
 import { PageHeading } from '~/app/(main)/PageHeading'
-import { RichLink } from '~/components/links/RichLink'
 import { Container } from '~/components/ui/Container'
+import { alternates } from '~/lib/locale'
 
-import AlipayQR from './alipay-qr.jpg'
-import ThankYouLetterScreenshot1 from './Arc aagD26w9@2x.png'
-import ThankYouLetterScreenshot2 from './Arc ynleUdHy@2x.png'
-
-const title = 'AMA 一对一咨询'
+const title = '一对一咨询'
 const description = '聊聊开发、设计和独立创作。'
 
 export const metadata = {
-  alternates: { canonical: '/ama' },
+  alternates: alternates('/ama', 'zh'),
   title,
   description,
-  openGraph: {
-    url: '/ama',
-    title,
-    description,
-  },
-  twitter: {
-    title,
-    description,
-    card: 'summary_large_image',
-  },
+  openGraph: { url: '/ama', locale: 'zh_CN', title, description },
+  twitter: { title, description, card: 'summary_large_image' },
 }
 
 export default function AskMeAnythingPage() {
   return (
     <Container className="mt-8 sm:mt-12">
       <div className="mx-auto max-w-3xl">
-        <PageHeading
-          title="一对一咨询"
-          description={description}
-          icon="guestbook"
-        />
+        <PageHeading title={title} description={description} icon="guestbook" />
+        <article className="os-card prose mt-5 max-w-none p-5 dark:prose-invert sm:p-8">
+          <h2>想聊什么？</h2>
+          <p>
+            如果你在做一款 macOS
+            应用、打磨产品交互，或是想聊聊独立开发的日常，欢迎写信给我。
+          </p>
+          <p>
+            发邮件到 <a href="mailto:hi@5km.studio">hi@5km.studio</a>
+            ，简单介绍一下你在做什么、遇到了什么问题，以及你方便的时间和时区。
+          </p>
+        </article>
       </div>
-
-      <article className="os-card prose mx-auto mt-5 max-w-3xl p-5 dark:prose-invert sm:p-8">
-        <h2>咨询内容</h2>
-        <p>我可以为你解答以下相关的问题：</p>
-        <ul>
-          <li>
-            <b>全栈开发</b>
-            ：工作难找，或是寻求职场建议？想提升自己的工程师水平？还是想锐评
-            React vs Vue？
-          </li>
-          <li>
-            <b>UI/UX 设计</b>：不知道如何开始学习设计？想提升自己的设计水平？
-          </li>
-          <li>
-            <b>创业经验</b>
-            ：我是
-            <RichLink href="https://zolplay.com" target="_blank">
-              佐玩
-            </RichLink>
-            的创始人，现在带领着团队帮助游戏开发者打造协同平台。
-          </li>
-          <li>
-            <b>英语技能</b>：英语能力不足，想提高自己的英语水平？想跟 Cali
-            一样可以{' '}
-            <RichLink
-              href="https://y.qq.com/n/ryqq/songDetail/003c0O9B3firAU"
-              favicon={false}
-              target="_blank"
-            >
-              英文说唱
-            </RichLink>
-            ？
-          </li>
-          <li>
-            <b>其他</b>
-            ：我的美国留学与工作经验，内容创作，音乐制作经验等等都可以帮助你解答一些其他的问题。
-          </li>
-        </ul>
-        <p>
-          你也可以全程跟我用英语聊，我也非常乐意，因为可能我的英语比中文说的要好。。。
-        </p>
-
-        <h2>定价</h2>
-        <p>我的一对一咨询的价格为：</p>
-        <ul>
-          <li>
-            <strong>¥150 - 30分钟</strong>
-          </li>
-          <li>
-            <strong>¥300 - 60分钟</strong>
-          </li>
-        </ul>
-
-        <p className="flex justify-center md:block md:justify-start">
-          <span className="inline-flex flex-col items-center">
-            <Image
-              unoptimized
-              src={AlipayQR}
-              alt=""
-              className="w-44 dark:brightness-90"
-            />
-            <span className="mt-1 text-sm font-medium">支付宝二维码</span>
-          </span>
-        </p>
-        <p>
-          一旦你完成支付，通过{' '}
-          <RichLink
-            href="https://cal.com/calicastle/ask-me-anything"
-            target="_blank"
-          >
-            这个链接
-          </RichLink>
-          来跟我预约一个合适你的时间。
-        </p>
-
-        <h2>感谢信</h2>
-        <p>
-          下面两个截图摘选自两名 Twitter
-          朋友的私信，能够帮助到更多的人一直是我的使命：
-        </p>
-        <p className="grid items-center gap-4 lg:grid-cols-2">
-          <Image
-            unoptimized
-            src={ThankYouLetterScreenshot1}
-            alt=""
-            className="max-w-full"
-          />
-          <Image
-            unoptimized
-            src={ThankYouLetterScreenshot2}
-            alt=""
-            className="max-w-full"
-          />
-        </p>
-      </article>
     </Container>
   )
 }

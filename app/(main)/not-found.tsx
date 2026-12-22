@@ -2,8 +2,9 @@
 
 import { m } from 'framer-motion'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 
+import { useCopy } from '~/components/Language'
+import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { MotionProvider } from '~/components/MotionProvider'
 
 const NotFoundScene = dynamic(() => import('~/app/NotFoundScene'), {
@@ -11,9 +12,11 @@ const NotFoundScene = dynamic(() => import('~/app/NotFoundScene'), {
 })
 
 export default function NotFoundPage() {
+  const t = useCopy()
+
   return (
     <MotionProvider>
-      <main className="relative grid min-h-dvh place-items-center px-4">
+      <div className="relative grid min-h-dvh place-items-center px-4">
         <div className="os-card absolute inset-4 overflow-hidden sm:inset-10">
           <NotFoundScene />
         </div>
@@ -32,11 +35,11 @@ export default function NotFoundPage() {
               href="/"
               className="os-button os-primary pointer-events-auto select-none px-6 py-2"
             >
-              返回主页
+              {t('返回主页')}
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     </MotionProvider>
   )
 }

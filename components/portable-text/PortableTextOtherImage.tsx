@@ -7,6 +7,7 @@ import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 import { PortableTextPreview } from '~/components/portable-text/PortableTextPreview'
 import { clsxm } from '~/lib/cn'
 
@@ -17,6 +18,8 @@ export function PortableTextOtherImage({
   url: string | undefined
   label?: string
 }>) {
+  const t = useCopy()
+
   const [isZoomed, setIsZoomed] = React.useState(false)
   const hasLabel = React.useMemo(
     () => typeof value.label === 'string' && value.label.length > 0,
@@ -24,7 +27,7 @@ export function PortableTextOtherImage({
   )
 
   if (!value.url) {
-    return <div className="p-4">图片地址缺失</div>
+    return <div className="p-4">{t('图片地址缺失')}</div>
   }
 
   return (
@@ -45,7 +48,7 @@ export function PortableTextOtherImage({
               <m.div className="relative" layoutId={`image_${value._key}`}>
                 <Dialog.Trigger
                   className="mx-auto block max-w-full"
-                  aria-label={value.label || '图片预览'}
+                  aria-label={value.label || t('图片预览')}
                 >
                   <img
                     src={value.url}
@@ -71,7 +74,7 @@ export function PortableTextOtherImage({
         <AnimatePresence>
           {isZoomed && (
             <PortableTextPreview
-              title={value.label || '图片预览'}
+              title={value.label || t('图片预览')}
               layoutId={`image_${value._key}`}
             >
               <img

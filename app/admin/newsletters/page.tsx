@@ -47,7 +47,12 @@ export default async function AdminNewslettersPage() {
           <TableBody>
             {nl.map((newsletter) => (
               <TableRow key={newsletter.id}>
-                <TableCell>{newsletter.subject}</TableCell>
+                <TableCell>
+                  {newsletter.subject}
+                  {newsletter.subjectEn && (
+                    <div lang="en">{newsletter.subjectEn}</div>
+                  )}
+                </TableCell>
                 <TableCell>
                   {parseDateTime({ date: newsletter.sentAt })?.format(
                     'YYYY-MM-DD HH:mm'

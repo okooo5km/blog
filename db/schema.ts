@@ -8,6 +8,10 @@ const varchar = (name: string, _options: { length: number }) => text(name)
 export const subscribers = sqliteTable('subscribers', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   email: varchar('email', { length: 120 }),
+  locale: text('locale', { enum: ['zh', 'en'] })
+    .notNull()
+    .default('zh'),
+  pendingLocale: text('pending_locale', { enum: ['zh', 'en'] }),
   token: varchar('token', { length: 50 }),
   subscribedAt: timestamp('subscribed_at'),
   unsubscribedAt: timestamp('unsubscribed_at'),
@@ -18,6 +22,8 @@ export const newsletters = sqliteTable('newsletters', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   subject: varchar('subject', { length: 200 }),
   body: text('body'),
+  subjectEn: text('subject_en'),
+  bodyEn: text('body_en'),
   sentAt: timestamp('sent_at'),
   createdAt: timestamp('created_at').default(sql`(unixepoch() * 1000)`),
   updatedAt: timestamp('updated_at').default(sql`(unixepoch() * 1000)`),

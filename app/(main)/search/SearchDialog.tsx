@@ -5,15 +5,19 @@ import { ArrowRight, Search, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
+import { useCopy, useEnglish, useLocale } from '~/components/Language'
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
-import { blogHref } from '~/lib/blog-search'
+import { blogHref, postCount } from '~/lib/blog-search'
 import { formatPostDate } from '~/lib/date'
+import { localPath } from '~/lib/locale'
 
 import { Highlight } from './Highlight'
 import styles from './search.module.css'
 import { useSearch } from './useSearch'
 
 export function SearchDialog() {
+  const t = useCopy()
+
   const [open, setOpen] = useState(false)
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -32,13 +36,19 @@ export function SearchDialog() {
   }, [])
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        className="icon-link hidden h-10 w-10 place-items-center lg:grid"
+        aria-label={t('搜索文章')}
+      >
+        <Search size={19} strokeWidth={1.8} aria-hidden />
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.shade} />
         <Dialog.Content
           aria-describedby={undefined}
           className={'os-popup ' + styles.dialog}
         >
-          <Dialog.Title className="sr-only">搜索文章</Dialog.Title>
+          <Dialog.Title className="sr-only">{t('搜索文章')}</Dialog.Title>
           <QuickSearch close={() => setOpen(false)} />
         </Dialog.Content>
       </Dialog.Portal>
@@ -47,9 +57,13 @@ export function SearchDialog() {
 }
 
 function QuickSearch({ close }: { close: () => void }) {
+  const t = useCopy()
+  const en = useEnglish()
+
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
   const input = useRef<HTMLInputElement>(null)
+  const locale = useLocale()
   const router = useRouter()
   const { results, loading, failed, retry } = useSearch({ q }, true)
   const items = results.slice(0, 8)
@@ -80,8 +94,8 @@ function QuickSearch({ close }: { close: () => void }) {
           ref={input}
           value={q}
           maxLength={100}
-          placeholder="搜索文章…"
-          aria-label="搜索全部文章"
+          placeholder={t('搜索文章…')}
+          aria-label={t('搜索全部文章')}
           role="combobox"
           aria-controls="quick-results"
           aria-expanded="true"
@@ -103,13 +117,20 @@ function QuickSearch({ close }: { close: () => void }) {
             } else if (e.key === 'Enter' && (selected || q.trim())) {
               e.preventDefault()
               close()
-              router.push(selected ? '/blog/' + selected.post.slug : all)
+              router.push(
+                localPath(
+                  selected
+                    ? '/blog/' + encodeURIComponent(selected.post.slug)
+                    : all,
+                  locale
+                )
+              )
             }
           }}
         />
         {q && (
           <button
-            aria-label="清空搜索"
+            aria-label={t('清空搜索')}
             className="icon-link grid size-10 place-items-center"
             onClick={() => {
               setQ('')
@@ -120,8 +141,11 @@ function QuickSearch({ close }: { close: () => void }) {
             <X size={17} />
           </button>
         )}
-        <Dialog.Close className="icon-link h-11 text-sm" aria-label="关闭搜索">
-          取消
+        <Dialog.Close
+          className="icon-link h-11 text-sm"
+          aria-label={t('关闭搜索')}
+        >
+          {t('取消')}
         </Dialog.Close>
       </div>
       <div
@@ -130,24 +154,28 @@ function QuickSearch({ close }: { close: () => void }) {
       >
         {failed ? (
           <button className="text-[var(--link)]" onClick={retry}>
-            加载失败，点击重试
+            {t('加载失败，点击重试')}
           </button>
         ) : loading ? (
-          '正在搜索…'
+          t('正在搜索…')
         ) : q.trim() ? (
           results.length ? (
-            '找到 ' + results.length + ' 篇文章'
+            en ? (
+              postCount(results.length)
+            ) : (
+              '找到 ' + results.length + ' 篇文章'
+            )
           ) : (
-            '没有匹配的文章，试试其他关键词'
+            t('没有匹配的文章，试试其他关键词')
           )
         ) : (
-          '近期文章'
+          t('近期文章')
         )}
       </div>
       <div
         id="quick-results"
         role="listbox"
-        aria-label="文章搜索结果"
+        aria-label={t('文章搜索结果')}
         className="min-h-0 overflow-y-auto overscroll-contain px-2 pb-2"
       >
         {items.map(({ post, excerpt }, i) => (
@@ -157,17 +185,25 @@ function QuickSearch({ close }: { close: () => void }) {
             tabIndex={-1}
             aria-selected={i === active}
             id={'search-result-' + i}
-            href={'/blog/' + post.slug}
+            href={'/blog/' + encodeURIComponent(post.slug)}
             prefetch={false}
             onClick={close}
             className="block rounded-xl px-3 py-3 hover:bg-[var(--hover)] aria-selected:bg-[var(--tint)]"
           >
             <div className="flex items-center gap-3">
               <span className="line-clamp-2 flex-1 break-words text-[15px] font-medium">
+                {en && post.language === 'zh' && (
+                  <span
+                    className="mr-2 text-xs text-[var(--muted)]"
+                    lang="zh-CN"
+                  >
+                    中文
+                  </span>
+                )}
                 <Highlight text={post.title} query={q} />
               </span>
               <time className="hidden shrink-0 text-xs text-[var(--muted)] sm:block">
-                {formatPostDate(post.publishedAt)}
+                {formatPostDate(post.publishedAt, en)}
               </time>
             </div>
             {excerpt && (
@@ -183,7 +219,7 @@ function QuickSearch({ close }: { close: () => void }) {
         onClick={close}
         className="flex shrink-0 items-center justify-between border-t border-[var(--line)] px-5 py-4 text-sm text-[var(--link)]"
       >
-        {q.trim() ? '查看全部结果' : '浏览全部文章'}
+        {q.trim() ? t('查看全部结果') : t('浏览全部文章')}
         <ArrowRight size={16} />
       </Link>
     </>

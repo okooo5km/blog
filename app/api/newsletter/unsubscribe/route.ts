@@ -52,6 +52,8 @@ export async function POST(req: NextRequest) {
     await db
       .update(subscribers)
       .set({
+        token: null,
+        pendingLocale: null,
         unsubscribedAt: new Date(),
         updatedAt: new Date(),
       })

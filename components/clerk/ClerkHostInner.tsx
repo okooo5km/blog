@@ -1,10 +1,12 @@
 'use client'
-
-import { zhCN } from '@clerk/localizations'
+import { enUS, zhCN } from '@clerk/localizations'
 import { ClerkProvider, useAuth } from '@clerk/nextjs'
 import { useTheme } from 'next-themes'
 import * as React from 'react'
 import { createPortal } from 'react-dom'
+
+import { useLocale } from '~/components/Language'
+import { localPath } from '~/lib/locale'
 
 import { setClerkReady, setClerkSignedIn, useClerkStore } from './clerk-store'
 
@@ -44,6 +46,7 @@ function Portals() {
 /** 全站唯一的 ClerkProvider（仅在激活后才会被加载）。 */
 export default function ClerkHostInner() {
   const { resolvedTheme } = useTheme()
+  const locale = useLocale()
   const dark = resolvedTheme === 'dark'
 
   React.useEffect(() => {
@@ -53,7 +56,11 @@ export default function ClerkHostInner() {
 
   return (
     <ClerkProvider
-      localization={zhCN}
+      localization={locale === 'en' ? enUS : zhCN}
+      signInUrl={localPath('/sign-in', locale)}
+      signUpUrl={localPath('/sign-up', locale)}
+      signInFallbackRedirectUrl={localPath('/', locale)}
+      signUpFallbackRedirectUrl={localPath('/', locale)}
       appearance={{
         variables: {
           colorPrimary: dark ? '#6a96ff' : '#4a77e5',

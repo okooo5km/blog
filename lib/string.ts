@@ -1,10 +1,13 @@
-export function parseDisplayName({
-  firstName,
-  lastName,
-}: {
-  readonly firstName?: string | null
-  readonly lastName?: string | null
-}) {
+export function parseDisplayName(
+  {
+    firstName,
+    lastName,
+  }: {
+    readonly firstName?: string | null
+    readonly lastName?: string | null
+  },
+  en = false
+) {
   if (firstName && lastName) {
     if (firstName === lastName) {
       return firstName
@@ -20,7 +23,7 @@ export function parseDisplayName({
     return lastName
   }
 
-  return '匿名用户'
+  return en ? 'Anonymous' : '匿名用户'
 }
 
 export function truncate(str: string, maxLength = 50): string {

@@ -39,6 +39,7 @@ export default async function AdminSubscribersPage() {
           <TableHead className="os-bar">
             <TableRow>
               <TableHeaderCell>Email</TableHeaderCell>
+              <TableHeaderCell>邮件语言</TableHeaderCell>
               <TableHeaderCell>订阅时间</TableHeaderCell>
             </TableRow>
           </TableHead>
@@ -46,6 +47,9 @@ export default async function AdminSubscribersPage() {
             {subs.map((sub) => (
               <TableRow key={sub.id}>
                 <TableCell>{sub.email}</TableCell>
+                <TableCell>
+                  {sub.locale === 'en' ? 'English' : '简体中文'}
+                </TableCell>
                 <TableCell>
                   {parseDateTime({ date: sub.subscribedAt })?.format(
                     'YYYY-MM-DD HH:mm'

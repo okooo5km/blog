@@ -1,8 +1,10 @@
 'use client'
+
 import { Coffee, MessageCircle, Wallet } from 'lucide-react'
 import Image from 'next/image'
 import type React from 'react'
 
+import { useCopy, useEnglish } from '~/components/Language'
 import { ElegantPopover } from '~/components/ui/Popover'
 
 export type SponsorLink = {
@@ -42,42 +44,52 @@ export const SPONSOR_LINKS: SponsorLink[] = [
 ]
 
 export function Sponsor() {
+  const t = useCopy()
+  const en = useEnglish()
+
   return (
     <div className="relative text-center">
       <h2 className="text-sm font-medium text-[var(--heading)]">
-        请我喝杯咖啡
+        {t('请我喝杯咖啡')}
       </h2>
       <div className="mt-4 flex items-center justify-center gap-4">
-        {SPONSOR_LINKS.map(({ key, label, cta, src, Icon, hoverClass }) => (
-          <ElegantPopover
-            key={key}
-            contentClassName="!p-3"
-            content={
-              <div className="flex flex-col items-center">
-                <Image
-                  src={src}
-                  unoptimized
-                  alt={`${label}二维码`}
-                  width={750}
-                  height={1124}
-                  sizes="288px"
-                  className="h-auto w-72 max-w-full rounded"
-                />
-                <span className="mt-2 w-72 max-w-full text-center text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                  {cta}
-                </span>
-              </div>
-            }
-          >
-            <button
-              type="button"
-              aria-label={label}
-              className={`icon-link inline-flex h-11 w-11 items-center justify-center ${hoverClass}`}
-            >
-              <Icon className="h-5 w-5" />
-            </button>
-          </ElegantPopover>
-        ))}
+        {SPONSOR_LINKS.map(
+          ({ key, label: zhLabel, cta, src, Icon, hoverClass }) => {
+            const label = en
+              ? { wechat: 'WeChat Pay', alipay: 'Alipay' }[key] ?? zhLabel
+              : zhLabel
+            return (
+              <ElegantPopover
+                key={key}
+                contentClassName="!p-3"
+                content={
+                  <div className="flex flex-col items-center">
+                    <Image
+                      src={src}
+                      unoptimized
+                      alt={`${label}${en ? ' QR code' : '二维码'}`}
+                      width={750}
+                      height={1124}
+                      sizes="288px"
+                      className="h-auto w-72 max-w-full rounded"
+                    />
+                    <span className="mt-2 w-72 max-w-full text-center text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      {en ? 'Scan to buy me a coffee ☕️' : cta}
+                    </span>
+                  </div>
+                }
+              >
+                <button
+                  type="button"
+                  aria-label={label}
+                  className={`icon-link inline-flex h-11 w-11 items-center justify-center ${hoverClass}`}
+                >
+                  <Icon className="h-5 w-5" />
+                </button>
+              </ElegantPopover>
+            )
+          }
+        )}
       </div>
     </div>
   )

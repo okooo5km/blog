@@ -1,12 +1,16 @@
 'use client'
+
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
 
 import { TiltedSendIcon } from '~/assets'
+import { useCopy } from '~/components/Language'
 import { Button } from '~/components/ui/Button'
 
 export function Newsletter() {
+  const t = useCopy()
+
   const reduceMotion = useReducedMotion()
   const [isQRCodeVisible, setIsQRCodeVisible] = React.useState(false)
 
@@ -14,7 +18,7 @@ export function Newsletter() {
     <div className="os-card relative px-5 py-6">
       <h2 className="flex items-center text-base font-semibold">
         <TiltedSendIcon className="h-5 w-5 flex-none text-[var(--muted)]" />
-        <span className="ml-2">微信公众号</span>
+        <span className="ml-2">{t('微信公众号')}</span>
       </h2>
 
       <AnimatePresence initial={false} mode="wait">
@@ -26,7 +30,7 @@ export function Newsletter() {
             transition={{ duration: 0.1 }}
           >
             <Button onClick={() => setIsQRCodeVisible(true)} className="w-full">
-              查看二维码
+              {t('查看二维码')}
             </Button>
           </m.div>
         ) : (
@@ -41,13 +45,13 @@ export function Newsletter() {
               <Image
                 src="/wechat-qrcode.jpg"
                 unoptimized
-                alt="微信公众号二维码"
+                alt={t('微信公众号二维码')}
                 fill
                 className="object-contain"
               />
             </div>
             <p className="mt-3 text-center text-sm text-zinc-600 dark:text-zinc-400">
-              扫码关注
+              {t('扫码关注')}
             </p>
           </m.div>
         )}

@@ -19,6 +19,7 @@ import {
   MailIcon,
   UserArrowLeftIcon,
 } from '~/assets'
+import { useCopy } from '~/components/Language'
 import { Tooltip } from '~/components/ui/Tooltip'
 
 /** 登录弹窗：由静态登录按钮触发加载 Clerk 后立即打开 */
@@ -55,6 +56,8 @@ export default function HeaderUserInfo({
 }
 
 function UserInfo() {
+  const t = useCopy()
+
   const [tooltipOpen, setTooltipOpen] = React.useState(false)
   const pathname = usePathname()
   const { user } = useUser()
@@ -111,7 +114,7 @@ function UserInfo() {
                 <Tooltip.Trigger asChild>
                   <button
                     type="button"
-                    aria-label="登录"
+                    aria-label={t('登录')}
                     className="icon-link grid h-11 w-11 place-items-center md:h-10 md:w-10"
                   >
                     <UserArrowLeftIcon className="h-5 w-5" />
@@ -128,7 +131,7 @@ function UserInfo() {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                       >
-                        登录
+                        {t('登录')}
                       </m.div>
                     </Tooltip.Content>
                   </Tooltip.Portal>

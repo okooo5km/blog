@@ -1,8 +1,12 @@
+'use client'
+
 import Image from 'next/image'
 
 import { Highlight } from '~/app/(main)/search/Highlight'
 import { CursorClickIcon, HourglassIcon, ScriptIcon } from '~/assets'
+import { useCopy, useEnglish } from '~/components/Language'
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
+import { categoryName } from '~/lib/blog-search'
 import { formatPostDate } from '~/lib/date'
 import { prettifyNumber } from '~/lib/math'
 import { type Post } from '~/sanity/schemas/post'
@@ -18,6 +22,8 @@ export function BlogPostCard({
   post: Pick<
     Post,
     | 'title'
+    | 'language'
+    | 'categoryLabels'
     | 'slug'
     | 'mainImage'
     | 'publishedAt'
@@ -30,12 +36,15 @@ export function BlogPostCard({
   archive?: boolean
   priority?: boolean
 }) {
+  const t = useCopy()
+  const en = useEnglish()
+
   const { title, slug, mainImage, publishedAt, categories, readingTime } = post
   const { url, lqip } = mainImage.asset
 
   return (
     <Link
-      href={`/blog/${slug}`}
+      href={`/blog/${encodeURIComponent(slug)}`}
       className={`os-card media-frame post-card interactive-card ${archive ? 'post-archive' : 'post-row'}`}
       title={title}
     >
@@ -62,7 +71,18 @@ export function BlogPostCard({
             : 'min-w-0 self-center pr-1 sm:pr-2'
         }
       >
-        <h2 className="text-pretty break-words font-semibold text-[var(--ink)] transition-colors">
+        <h2
+          lang={post.language === 'en' ? 'en' : 'zh-CN'}
+          className="text-pretty break-words font-semibold text-[var(--ink)] transition-colors"
+        >
+          {en && post.language === 'zh' && (
+            <span
+              lang="zh-CN"
+              className="mr-2 inline-block rounded bg-[var(--console)] px-1.5 py-0.5 align-middle text-xs font-normal text-[var(--muted)]"
+            >
+              中文
+            </span>
+          )}
           <Highlight text={title} query={query} />
         </h2>
         {excerpt && (
@@ -72,13 +92,13 @@ export function BlogPostCard({
         )}
         <div className="post-meta flex items-center gap-x-3 gap-y-1 text-xs leading-5 text-[var(--muted)]">
           <time dateTime={publishedAt}>
-            <span className="sr-only">发布时间</span>
-            {formatPostDate(publishedAt)}
+            <span className="sr-only">{t('发布时间')}</span>
+            {formatPostDate(publishedAt, en)}
           </time>
           {categories?.length > 0 && (
             <span className="post-detail min-w-0 items-center gap-1">
               <ScriptIcon />
-              <span className="sr-only">分类</span>
+              <span className="sr-only">{t('分类')}</span>
               <span
                 className={
                   archive
@@ -86,20 +106,25 @@ export function BlogPostCard({
                     : 'truncate'
                 }
               >
-                {categories.join(', ')}
+                {categories
+                  .map((name, i) =>
+                    en ? categoryName(name, post.categoryLabels?.[i]) : name
+                  )
+                  .join(', ')}
               </span>
             </span>
           )}
           <span className="post-metrics inline-flex items-center gap-x-[inherit]">
             <span className="post-detail items-center gap-1 tabular-nums">
               <CursorClickIcon />
-              <span className="sr-only">阅读量</span>
-              {prettifyNumber(views, true)}
+              <span className="sr-only">{t('阅读量')}</span>
+              {prettifyNumber(views, !en)}
             </span>
             <span className="inline-flex items-center gap-1">
               <HourglassIcon />
-              <span className="sr-only">阅读时长</span>
-              {readingTime.toFixed(0)} 分钟
+              <span className="sr-only">{t('阅读时长')}</span>
+              {Math.max(1, Math.round(readingTime))}
+              {en ? ' min' : ' 分钟'}
             </span>
           </span>
         </div>

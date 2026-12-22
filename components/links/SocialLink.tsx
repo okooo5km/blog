@@ -1,5 +1,4 @@
 'use client'
-
 import Link from 'next/link'
 import type { ComponentProps } from 'react'
 
@@ -12,7 +11,9 @@ import {
   TwitterIcon,
   XiaohongshuIcon,
 } from '~/assets'
+import { useLocale } from '~/components/Language'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
+import { localPath } from '~/lib/locale'
 
 const platforms = {
   github: { icon: GitHubIcon, label: 'GitHub' },
@@ -28,7 +29,17 @@ export function SocialLink({
   platform,
   ...props
 }: ComponentProps<typeof Link> & { platform: keyof typeof platforms }) {
-  const { icon: Icon, label } = platforms[platform]
+  const locale = useLocale()
+  const { icon: Icon, label: original } = platforms[platform]
+  const label =
+    locale === 'en'
+      ? {
+          douyin: 'Douyin',
+          xiaohongshu: 'RedNote',
+          mail: 'Email',
+          rss: 'RSS feed',
+        }[platform] ?? original
+      : original
   return (
     <ElegantTooltip content={label}>
       <Link
@@ -38,6 +49,11 @@ export function SocialLink({
         prefetch={false}
         aria-label={label}
         {...props}
+        href={
+          typeof props.href === 'string'
+            ? localPath(props.href, locale)
+            : props.href
+        }
       >
         <Icon
           aria-hidden

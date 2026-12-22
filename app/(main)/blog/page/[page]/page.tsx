@@ -1,26 +1,22 @@
 import type { ResolvingMetadata } from 'next'
-import { notFound, permanentRedirect } from 'next/navigation'
 
-import { BlogArchive, getBlogMetadata } from '~/app/(main)/blog/BlogArchive'
+import {
+  metadataFor,
+  PaginatedArchive,
+} from '~/app/(main)/blog/page/[page]/PaginatedArchive'
 
-type Props = { params: Promise<{ page: string }> }
-
-export async function generateMetadata(
-  { params }: Props,
-  parent: ResolvingMetadata
-) {
-  return getBlogMetadata((await params).page, parent)
-}
-
-export default async function ArchivePage({ params }: Props) {
-  const { page } = await params
-  if (!/^[1-9]\d*$/.test(page) || !Number.isSafeInteger(Number(page)))
-    notFound()
-  if (page === '1') permanentRedirect('/blog')
-  return <BlogArchive page={Number(page)} />
-}
-
+export const revalidate = 60
 export function generateStaticParams() {
   return []
 }
-export const revalidate = 60
+
+export function generateMetadata(
+  props: { params: Promise<{ page: string }> },
+  parent: ResolvingMetadata
+) {
+  return metadataFor('zh', props.params, parent)
+}
+
+export default function Page(props: { params: Promise<{ page: string }> }) {
+  return <PaginatedArchive locale="zh" params={props.params} />
+}

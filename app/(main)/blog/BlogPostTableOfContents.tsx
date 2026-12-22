@@ -2,6 +2,8 @@
 
 import React from 'react'
 
+import { useCopy } from '~/components/Language'
+
 interface Heading {
   _type: 'block'
   style: 'h1' | 'h2' | 'h3' | 'h4'
@@ -65,6 +67,8 @@ function SectionList({
 }
 
 export function BlogPostTableOfContents({ headings }: { headings: Heading[] }) {
+  const t = useCopy()
+
   const sections = React.useMemo(() => parseOutline(headings), [headings])
   const navRef = React.useRef<HTMLElement>(null)
   const [activeId, setActiveId] = React.useState<string | null>(null)
@@ -124,7 +128,7 @@ export function BlogPostTableOfContents({ headings }: { headings: Heading[] }) {
   if (!sections.length) return null
 
   return (
-    <nav ref={navRef} aria-label="文章目录" className="article-outline">
+    <nav ref={navRef} aria-label={t('文章目录')} className="article-outline">
       <SectionList sections={sections} activeId={activeId} />
     </nav>
   )

@@ -6,12 +6,15 @@ import React from 'react'
 
 import { UserArrowLeftIcon } from '~/assets'
 import { ClerkIsland } from '~/components/clerk/ClerkIsland'
+import { useCopy } from '~/components/Language'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 
 import { GuestbookFeeds } from './GuestbookFeeds'
 import { GuestbookInput } from './GuestbookInput'
 
 export function Guestbook(props: { messages?: GuestbookDto[] }) {
+  const t = useCopy()
+
   const pathname = usePathname()
 
   return (
@@ -32,7 +35,7 @@ export function Guestbook(props: { messages?: GuestbookDto[] }) {
                 className="inline-flex min-h-9 items-center text-sm font-medium text-[var(--link)] hover:underline"
               >
                 <UserArrowLeftIcon className="mr-1 h-5 w-5" />
-                登录留言
+                {t('登录留言')}
               </button>
             </SignInButton>
           </SignedOut>

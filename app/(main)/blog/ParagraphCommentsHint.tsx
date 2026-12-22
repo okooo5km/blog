@@ -1,9 +1,11 @@
 'use client'
+
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import React from 'react'
 
 import { NewCommentIcon } from '~/assets'
+import { useCopy } from '~/components/Language'
 
 const STORAGE_PREFIX = 'blog:hint-seen:'
 const AUTO_DISMISS_MS = 6000
@@ -14,6 +16,8 @@ type Props = {
 }
 
 export function ParagraphCommentsHint({ postKey }: Props) {
+  const t = useCopy()
+
   const reduceMotion = useReducedMotion()
   const storageKey = `${STORAGE_PREFIX}${postKey}`
   const [visible, setVisible] = React.useState(() => {
@@ -56,11 +60,11 @@ export function ParagraphCommentsHint({ postKey }: Props) {
           className="mt-5 flex items-center gap-2 overflow-hidden text-xs text-[var(--muted)]"
         >
           <NewCommentIcon className="h-3.5 w-3.5 flex-none text-[var(--link)]" />
-          <span className="flex-1">悬停或轻点段落即可评论。</span>
+          <span className="flex-1">{t('悬停或轻点段落即可评论。')}</span>
           <button
             type="button"
             onClick={dismiss}
-            aria-label="关闭提示"
+            aria-label={t('关闭提示')}
             className="icon-link flex h-7 w-7 flex-none items-center justify-center rounded-md transition hover:bg-[var(--hover)]"
           >
             <X className="h-3 w-3" />

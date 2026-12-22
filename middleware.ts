@@ -7,6 +7,7 @@ import {
 
 import { canonicalPostSlugByLowercase } from '~/config/mixed-case-post-slugs'
 import { getIP } from '~/lib/ip'
+import { detectLocale, localeCookie, localPath } from '~/lib/locale'
 
 export const config = {
   matcher: ['/((?!_next|studio|.*\\..*).*)'],
@@ -14,9 +15,21 @@ export const config = {
 
 const isPublicRoute = createRouteMatcher([
   '/',
+  '/en',
+  '/en/blog(.*)',
+  '/en/guestbook',
+  '/en/projects',
+  '/en/ama',
+  '/en/newsletters(.*)',
+  '/en/feed',
+  '/en/rss',
   '/studio(.*)',
   '/api(.*)',
   '/blog(.*)',
+  '/en/confirm(.*)',
+  '/en/unsubscribe',
+  '/en/sign-in(.*)',
+  '/en/sign-up(.*)',
   '/confirm(.*)',
   '/projects',
   '/guestbook',
@@ -32,6 +45,14 @@ const isPublicRoute = createRouteMatcher([
 
 const isContentRoute = createRouteMatcher([
   '/',
+  '/en',
+  '/en/blog(.*)',
+  '/en/guestbook',
+  '/en/projects',
+  '/en/ama',
+  '/en/newsletters(.*)',
+  '/en/feed',
+  '/en/rss',
   '/blog(.*)',
   '/projects',
   '/guestbook',
@@ -100,7 +121,7 @@ const handleWithClerk = clerkMiddleware(async (auth, req: NextRequest) => {
 
 // /blog/macos-dev-foo → /blog/macOS-dev-foo for slugs whose case was lost upstream.
 function redirectMixedCaseSlug(req: NextRequest) {
-  const match = req.nextUrl.pathname.match(/^\/blog\/([^/]+)\/?$/)
+  const match = req.nextUrl.pathname.match(/^(?:\/en)?\/blog\/([^/]+)\/?$/)
   if (!match) {
     return null
   }
@@ -115,7 +136,7 @@ function redirectMixedCaseSlug(req: NextRequest) {
     return null
   }
   const url = req.nextUrl.clone()
-  url.pathname = `/blog/${encodeURIComponent(canonical)}`
+  url.pathname = `${req.nextUrl.pathname.startsWith('/en/') ? '/en' : ''}/blog/${encodeURIComponent(canonical)}`
   return NextResponse.redirect(url, 301)
 }
 
@@ -123,6 +144,32 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
   const slugRedirect = redirectMixedCaseSlug(req)
   if (slugRedirect) {
     return slugRedirect
+  }
+
+  // Only negotiate unprefixed public page requests. Explicit English URLs,
+  // feeds, auth callbacks and machine clients keep stable, cacheable URLs.
+  const path = req.nextUrl.pathname
+  const preference = req.cookies.get(localeCookie)?.value
+  const languages = req.headers.get('accept-language')
+  if (
+    (req.method === 'GET' || req.method === 'HEAD') &&
+    (isContentRoute(req) ||
+      ['/sign-in', '/sign-up', '/unsubscribe'].includes(path)) &&
+    localPath(path, 'en') !== path &&
+    !req.headers.has('rsc') &&
+    !Array.from(req.nextUrl.searchParams.keys()).some((key) =>
+      key.startsWith('__clerk')
+    ) &&
+    !/bot|crawler|spider|preview/i.test(req.headers.get('user-agent') ?? '') &&
+    (preference === 'en' ||
+      (preference !== 'zh' && detectLocale(languages) === 'en'))
+  ) {
+    const url = req.nextUrl.clone()
+    url.pathname = localPath(path, 'en')
+    const response = NextResponse.redirect(url, 307)
+    response.headers.set('Cache-Control', 'private, no-store')
+    response.headers.set('Vary', 'Accept-Language, Cookie')
+    return response
   }
 
   if (canSkipClerk(req)) {

@@ -7,6 +7,7 @@ import React from 'react'
 import { usePostComments } from '~/app/(main)/blog/PostComments'
 import { NewCommentIcon, XIcon } from '~/assets'
 import { CommentAvatar } from '~/components/CommentAvatar'
+import { useCopy } from '~/components/Language'
 import { HoverCard } from '~/components/ui/HoverCard'
 import type { PostIDLessCommentDto } from '~/db/dto/comment.dto'
 import { clsxm } from '~/lib/cn'
@@ -20,6 +21,8 @@ type CommentableProps = {
 }
 
 function Root({ className, blockId }: CommentableProps) {
+  const t = useCopy()
+
   const { byBlock, currentBlockId, focusBlock } = usePostComments()
   const isCommenting = currentBlockId === blockId
   const threads = byBlock.get(blockId)
@@ -60,7 +63,7 @@ function Root({ className, blockId }: CommentableProps) {
           <m.button
             ref={avatars}
             type="button"
-            aria-label="查看段落评论"
+            aria-label={t('查看段落评论')}
             aria-expanded={isCommenting}
             className={clsxm(
               'absolute -right-3 top-1 flex origin-top-right appearance-none flex-col items-center justify-end -space-y-1 md:right-[calc(100%+2.25rem)] md:w-16 md:flex-row md:-space-x-1.5 md:space-y-0',
@@ -86,7 +89,8 @@ function Root({ className, blockId }: CommentableProps) {
         <button
           ref={trigger}
           type="button"
-          aria-label="添加段落评论"
+          data-add-comment=""
+          aria-label={t('添加段落评论')}
           aria-expanded={isCommenting}
           className={clsxm(
             'absolute -right-4 top-0 flex h-7 w-7 items-center justify-center rounded-md bg-[var(--tint)] text-[color:var(--link)] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:right-[calc(100%+6px)]',
@@ -126,10 +130,10 @@ function Root({ className, blockId }: CommentableProps) {
                 exit={{ opacity: 0, y: 4, scale: 0.985 }}
               >
                 <header className="os-bar -mx-4 -mt-4 flex items-center justify-between py-1.5 pl-4 pr-2">
-                  <span className="text-sm font-semibold">段落评论</span>
+                  <span className="text-sm font-semibold">{t('段落评论')}</span>
                   <button
                     type="button"
-                    aria-label="关闭段落评论"
+                    aria-label={t('关闭段落评论')}
                     className="icon-link rounded-lg p-2.5 text-[color:var(--muted)] transition-colors hover:bg-[var(--hover)] hover:text-[color:var(--ink)]"
                     onClick={handleToggleCommenting}
                   >

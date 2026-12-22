@@ -1,9 +1,11 @@
+'use client'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { type PortableTextComponentProps } from '@portabletext/react'
 import React from 'react'
 
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
+import { useCopy } from '~/components/Language'
 
 export function PortableTextBlocksNormal({
   value,
@@ -35,6 +37,8 @@ export function PortableTextBlocksH1({
   value,
   children,
 }: PortableTextComponentProps<any>) {
+  const t = useCopy()
+
   return (
     <h2
       id={value._key}
@@ -44,7 +48,7 @@ export function PortableTextBlocksH1({
       <a
         href={`#${value._key as string}`}
         className="absolute inset-0"
-        aria-label="链接到本节"
+        aria-label={t('链接到本节')}
       />
       <ClientOnly>
         <Commentable blockId={value._key} />
@@ -58,6 +62,8 @@ export function PortableTextBlocksH2({
   value,
   children,
 }: PortableTextComponentProps<any>) {
+  const t = useCopy()
+
   return (
     <h2
       id={value._key}
@@ -67,7 +73,7 @@ export function PortableTextBlocksH2({
       <a
         href={`#${value._key as string}`}
         className="absolute inset-0"
-        aria-label="链接到本节"
+        aria-label={t('链接到本节')}
       />
       <ClientOnly>
         <Commentable blockId={value._key} />
@@ -81,6 +87,8 @@ export function PortableTextBlocksH3({
   value,
   children,
 }: PortableTextComponentProps<any>) {
+  const t = useCopy()
+
   return (
     <h3
       id={value._key}
@@ -90,7 +98,7 @@ export function PortableTextBlocksH3({
       <a
         href={`#${value._key as string}`}
         className="absolute inset-0"
-        aria-label="链接到本节"
+        aria-label={t('链接到本节')}
       />
       <ClientOnly>
         <Commentable blockId={value._key} />
@@ -104,6 +112,8 @@ export function PortableTextBlocksH4({
   value,
   children,
 }: PortableTextComponentProps<any>) {
+  const t = useCopy()
+
   return (
     <h4
       id={value._key}
@@ -113,7 +123,7 @@ export function PortableTextBlocksH4({
       <a
         href={`#${value._key as string}`}
         className="absolute inset-0"
-        aria-label="链接到本节"
+        aria-label={t('链接到本节')}
       />
       <ClientOnly>
         <Commentable blockId={value._key} />

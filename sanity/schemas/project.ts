@@ -21,6 +21,9 @@ export default defineType({
   type: 'document',
   icon: Layers3Icon,
   fields: [
+    defineField({ name: 'nameEn', title: '英文名称', type: 'string' }),
+    defineField({ name: 'descriptionEn', title: '英文介绍', type: 'text' }),
+
     defineField({
       name: 'name',
       title: '名称',

@@ -1,7 +1,6 @@
 /**
  * This configuration is used to for the Sanity Studio that’s mounted on the `/app/studio/[[...index]]/page.tsx` route
  */
-
 import { codeInput } from '@sanity/code-input'
 import { table } from '@sanity/table'
 import { buildTheme } from '@sanity/ui/theme'
@@ -13,6 +12,7 @@ import { media } from 'sanity-plugin-media'
 
 import ImportMarkdownAction from '~/sanity/plugins/importMarkdown'
 import { settingsPlugin, settingsStructure } from '~/sanity/plugins/settings'
+import { translations } from '~/sanity/plugins/translations'
 
 // Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
 import { apiVersion, dataset, projectId } from './sanity/env'
@@ -58,7 +58,7 @@ export default defineConfig({
   schema,
   document: {
     actions: (prev, { schemaType }) => {
-      if (schemaType === 'post') {
+      if (schemaType === 'post' || schemaType === 'postTranslation') {
         return [...prev, ImportMarkdownAction]
       }
       return prev
@@ -74,6 +74,7 @@ export default defineConfig({
     settingsPlugin({
       type: settingsType.name,
     }),
+    translations(),
     media(),
     codeInput(),
     table(),

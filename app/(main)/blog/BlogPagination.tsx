@@ -1,5 +1,8 @@
+'use client'
+
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
+import { useCopy, useEnglish } from '~/components/Language'
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { blogHref, type Filters } from '~/lib/blog-search'
 import { clsxm } from '~/lib/cn'
@@ -54,6 +57,8 @@ function PageList({
   page: number
   className?: string
 }) {
+  const en = useEnglish()
+
   return (
     <ol className={clsxm('items-center gap-1 min-[375px]:gap-2', className)}>
       {items.map((item) => {
@@ -78,7 +83,7 @@ function PageList({
             ) : (
               <Link
                 href={getPageHref(item, filters)}
-                aria-label={`第 ${item} 页`}
+                aria-label={en ? `Page ${item}` : `第 ${item} 页`}
                 className={itemBase}
               >
                 {item}
@@ -103,6 +108,9 @@ export function BlogPagination({
   page: number
   pages: number
 }) {
+  const t = useCopy()
+  const en = useEnglish()
+
   if (pages <= 1) return null
 
   const hasPrev = page > 1
@@ -110,7 +118,7 @@ export function BlogPagination({
 
   return (
     <nav
-      aria-label="文章分页"
+      aria-label={t('文章分页')}
       className="mt-10 flex flex-col items-center gap-4 sm:mt-12"
     >
       <div className="flex items-center gap-1 min-[375px]:gap-2">
@@ -118,8 +126,8 @@ export function BlogPagination({
           <Link
             href={getPageHref(page - 1, filters)}
             rel="prev"
-            aria-label="上一页"
-            title="上一页"
+            aria-label={t('上一页')}
+            title={t('上一页')}
             className={clsxm(itemBase, 'mr-1 sm:mr-2')}
           >
             <ChevronLeft
@@ -158,8 +166,8 @@ export function BlogPagination({
           <Link
             href={getPageHref(page + 1, filters)}
             rel="next"
-            aria-label="下一页"
-            title="下一页"
+            aria-label={t('下一页')}
+            title={t('下一页')}
             className={clsxm(itemBase, 'ml-1 sm:ml-2')}
           >
             <ChevronRight
@@ -181,7 +189,7 @@ export function BlogPagination({
         )}
       </div>
       <p className="text-xs text-[var(--muted)]">
-        第 {page} / {pages} 页
+        {en ? `Page ${page} of ${pages}` : `第 ${page} / ${pages} 页`}
       </p>
     </nav>
   )

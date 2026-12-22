@@ -1,8 +1,12 @@
+'use client'
+
 import Image from 'next/image'
-import Link, { type LinkProps } from 'next/link'
+import { type LinkProps } from 'next/link'
 
 import portraitImage from '~/assets/Portrait.webp'
 import portraitAltImage from '~/assets/PortraitAlt.jpg'
+import { useCopy } from '~/components/Language'
+import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { clsxm } from '~/lib/cn'
 
 function AvatarContainer({
@@ -33,9 +37,11 @@ function AvatarImage({
   alt,
   ...props
 }: AvatarImageProps) {
+  const t = useCopy()
+
   return (
     <Link
-      aria-label="主页"
+      aria-label={t('主页')}
       className={clsxm(
         className,
         'icon-link pointer-events-auto block rounded-full'

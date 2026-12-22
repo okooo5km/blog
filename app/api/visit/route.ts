@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const { success } = await ratelimit.limit(`visit:${getIP(request)}`)
   if (!success) return new Response('Too Many Requests', { status: 429 })
 
-  const match = /^\/blog\/([^/]+)$/.exec(parsed.data.pathname)
+  const match = /^(?:\/en)?\/blog\/([^/]+)$/.exec(parsed.data.pathname)
   const post = match ? await getBlogPost(decodeURIComponent(match[1])) : null
   const pipeline = storage.pipeline()
   if (env.APP_ENV === 'production') pipeline.incr(kvKeys.totalPageViews)

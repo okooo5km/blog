@@ -1,5 +1,6 @@
 import type { Metadata, ResolvingMetadata } from 'next'
 
+import { alternates, type Locale, localPath } from '~/lib/locale'
 import { imageBuilder } from '~/sanity/lib/image'
 import { getSettings, type SharePage } from '~/sanity/queries'
 
@@ -8,9 +9,10 @@ export async function shareMetadata(
   url: string,
   title: string,
   description: string,
-  parent?: ResolvingMetadata
+  parent?: ResolvingMetadata,
+  locale: Locale = 'zh'
 ): Promise<Metadata> {
-  const settings = await getSettings().catch((error) => {
+  const settings = await getSettings(locale).catch((error) => {
     console.warn('分享图设置读取失败，使用默认图', error)
     return null
   })
@@ -24,7 +26,7 @@ export async function shareMetadata(
             .fit('crop')
             .format('jpg')
             .url(),
-          alt: custom.alt?.trim() || title,
+          alt: (locale === 'en' ? custom.altEn : custom.alt)?.trim() || title,
           width: 1200,
           height: 630,
           type: 'image/jpeg',
@@ -36,16 +38,21 @@ export async function shareMetadata(
   // On the other pages Next picks up the adjacent files if images is omitted.
   const inherited = await parent
   return {
-    alternates: { canonical: url },
+    alternates: alternates(url, locale),
     openGraph: {
       title,
       description,
-      url,
+      url: localPath(url, locale),
       type: 'website',
       siteName: '5km.studio',
-      locale: 'zh_CN',
-      ...(images || inherited
-        ? { images: images ?? inherited?.openGraph?.images }
+      locale: locale === 'en' ? 'en_US' : 'zh_CN',
+      ...(images || inherited || locale === 'en'
+        ? {
+            images: images ??
+              inherited?.openGraph?.images ?? [
+                { url: '/opengraph-image.jpg', alt: title },
+              ],
+          }
         : {}),
     },
     twitter: {
@@ -54,8 +61,13 @@ export async function shareMetadata(
       card: 'summary_large_image',
       site: '@okooo5km',
       creator: '@okooo5km',
-      ...(images || inherited
-        ? { images: images ?? inherited?.twitter?.images }
+      ...(images || inherited || locale === 'en'
+        ? {
+            images: images ??
+              inherited?.twitter?.images ?? [
+                { url: '/twitter-image.jpg', alt: title },
+              ],
+          }
         : {}),
     },
   }

@@ -5,6 +5,7 @@ import { emailStyles, Heading, Img, Section } from './_components'
 import Layout from './Layout'
 
 const NewslettersTemplate = (props: {
+  locale?: 'zh' | 'en'
   subject?: string | null
   body?: string | null
 }) => {
@@ -13,10 +14,14 @@ const NewslettersTemplate = (props: {
     process.env.NODE_ENV === 'development'
       ? 'http://localhost:3000'
       : process.env.NEXT_PUBLIC_SITE_URL
-  }/unsubscribe`
+  }${props.locale === 'en' ? '/en' : ''}/unsubscribe`
 
   return (
-    <Layout previewText={subject ?? ''} unsubscribeUrl={unsubscribeUrl}>
+    <Layout
+      locale={props.locale}
+      previewText={subject ?? ''}
+      unsubscribeUrl={unsubscribeUrl}
+    >
       <Heading style={emailStyles.heading}>{subject}</Heading>
 
       {body && (

@@ -20,6 +20,7 @@ import {
   XSquareIcon,
 } from '~/assets'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
+import { useCopy, useEnglish } from '~/components/Language'
 import { RichLink } from '~/components/links/RichLink'
 import { LoadingSpinner } from '~/components/LoadingSpinner'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
@@ -37,6 +38,9 @@ interface User {
 }
 
 export function GuestbookInput() {
+  const t = useCopy()
+  const en = useEnglish()
+
   const { user } = useUser()
   const queryClient = useQueryClient()
   const reduceMotion = useReducedMotion()
@@ -270,12 +274,13 @@ export function GuestbookInput() {
             >
               <UTurnLeftIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">
-                回复 <b>{parseDisplayName(replyingTo.userInfo || {})}</b>
+                {t('回复')}{' '}
+                <b>{parseDisplayName(replyingTo.userInfo || {}, en)}</b>
               </span>
               <button
                 type="button"
                 onClick={() => setReplyingTo(null)}
-                aria-label="取消回复"
+                aria-label={t('取消回复')}
                 className="ml-auto shrink-0 rounded-md p-1 hover:bg-[var(--hover)]"
               >
                 <XSquareIcon className="h-3.5 w-3.5" />
@@ -294,16 +299,16 @@ export function GuestbookInput() {
           ) : (
             <TextareaAutosize
               ref={textareaRef}
-              aria-label="留言内容"
+              aria-label={t('留言内容')}
               className="os-field block min-h-20 w-full resize-none px-3 py-2 text-sm leading-6"
               value={message}
               onChange={handleInputChange}
               placeholder={
                 isLoading
-                  ? '正在发送中...'
+                  ? t('正在发送中...')
                   : replyingTo
-                    ? `回复 ${parseDisplayName(replyingTo.userInfo || {})}...`
-                    : '写下你的留言…'
+                    ? `${en ? 'Reply to' : t('回复')} ${parseDisplayName(replyingTo.userInfo || {}, en)}...`
+                    : t('写下你的留言…')
               }
               onKeyDown={handleKeyDown}
               maxRows={8}
@@ -352,7 +357,7 @@ export function GuestbookInput() {
 
         {isError && (
           <p role="alert" className="mt-2 text-xs text-[color:var(--red)]">
-            留言发送失败，请稍后重试。
+            {t('留言发送失败，请稍后重试。')}
           </p>
         )}
         <footer className="mt-2 flex min-h-8 w-full flex-wrap items-center gap-2">
@@ -368,24 +373,24 @@ export function GuestbookInput() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
               >
-                留言已发送
+                {t('留言已发送')}
               </m.span>
             ) : isLoading ? (
               <span className="flex items-center gap-2">
                 <LoadingSpinner size="sm" />
-                正在发送留言...
+                {t('正在发送留言...')}
               </span>
             ) : (
               <>
-                支持 <b>Markdown</b> 与{' '}
+                {en ? 'Supports' : '支持'} <b>Markdown</b> {en ? 'and' : '与'}{' '}
                 <RichLink
                   favicon={false}
-                  href="https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
+                  href={`https://docs.github.com/${en ? 'en' : 'zh'}/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax`}
                   className="font-semibold text-[color:var(--link)] hover:underline"
                 >
                   GFM
                 </RichLink>
-                {' · 输入 @ 提及用户'}
+                {t(' · 输入 @ 提及用户')}
               </>
             )}
           </span>
@@ -410,10 +415,10 @@ export function GuestbookInput() {
                 </span>
 
                 <ElegantTooltip
-                  content={isPreviewing ? '关闭预览' : '预览一下'}
+                  content={isPreviewing ? t('关闭预览') : t('预览一下')}
                 >
                   <button
-                    aria-label={isPreviewing ? '关闭预览' : '预览一下'}
+                    aria-label={isPreviewing ? t('关闭预览') : t('预览一下')}
                     className="icon-link inline-flex h-8 w-9 items-center justify-center"
                     type="button"
                     disabled={isLoading}
@@ -427,9 +432,11 @@ export function GuestbookInput() {
                   </button>
                 </ElegantTooltip>
 
-                <ElegantTooltip content={isLoading ? '正在发送...' : '发送'}>
+                <ElegantTooltip
+                  content={isLoading ? t('正在发送...') : t('发送')}
+                >
                   <button
-                    aria-label="发送留言"
+                    aria-label={t('发送留言')}
                     className="os-button os-primary inline-flex h-8 w-10 items-center justify-center"
                     type="button"
                     disabled={isLoading}
