@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { BatonPrice } from '~/app/(main)/BatonPrice'
 import { ExternalLinkIcon } from '~/assets'
 import { Card } from '~/components/ui/Card'
 import { urlForImage } from '~/sanity/lib/image'
@@ -20,6 +21,7 @@ export function ProjectCard({ project }: { project: Project }) {
           unoptimized
         />
       </div>
+      {_id === 'product-baton' && <BatonPrice />}
       <h2 className="mt-4 text-lg font-semibold text-[var(--ink)]">
         <Card.Link href={url} target="_blank">
           {name}

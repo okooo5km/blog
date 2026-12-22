@@ -27,7 +27,7 @@ export default function SiteLayout({
               <Header />
               <main className="route-content flex-1">{children}</main>
               <Suspense>
-                <Footer />
+                <Footer year={new Date().getFullYear()} />
               </Suspense>
             </div>
             <ClerkHost />

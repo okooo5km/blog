@@ -38,7 +38,7 @@ function Links() {
   )
 }
 
-export function Footer() {
+export function Footer({ year }: { year: number }) {
   return (
     <footer className="site-footer mt-12 sm:mt-16">
       <Container.Outer>
@@ -46,7 +46,7 @@ export function Footer() {
           <Container.Inner>
             <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
               <p className="text-sm text-[var(--muted)]">
-                &copy; {new Date().getFullYear()} 5km.studio
+                &copy; {year} 5km.studio
               </p>
               <Links />
             </div>

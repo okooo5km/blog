@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 
+import { BatonPrice } from '~/app/(main)/BatonPrice'
 import { useCopy } from '~/components/Language'
 import { Container } from '~/components/ui/Container'
 import type { HeroPhoto } from '~/sanity/queries'
@@ -29,6 +30,7 @@ export function Photos({ photos }: { photos: HeroPhoto[] }) {
                 alt=""
                 className="object-cover object-top"
               />
+              {_key === 'baton' && <BatonPrice highlight />}
               {(title || description) && (
                 <span className={styles.label}>
                   {title && <strong className="truncate">{title}</strong>}
