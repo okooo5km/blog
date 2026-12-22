@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { setTimeout as delay } from 'node:timers/promises'
 
 // Public build inputs only. Runtime secrets remain in the existing Worker.
 const defaults = JSON.parse(readFileSync(new URL('../config/cloudflare-build.json', import.meta.url), 'utf8'))
@@ -34,5 +35,17 @@ if (action === 'build') {
   run(['build:cloudflare'])
 } else {
   run(['exec', 'opennextjs-cloudflare', 'deploy'])
-  run(['smoke:deployment', defaults.NEXT_PUBLIC_SITE_URL])
+  // Edge locations can briefly serve the previous Worker after deployment.
+  // Retry only the read-only smoke suite, never the deployment itself.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      run(['smoke:deployment', defaults.NEXT_PUBLIC_SITE_URL])
+      break
+    } catch (error) {
+      if (attempt >= 3) throw error
+      const seconds = attempt * 10
+      console.warn(`Smoke checks failed. Retrying in ${seconds}s after deployment.`)
+      await delay(seconds * 1000)
+    }
+  }
 }
