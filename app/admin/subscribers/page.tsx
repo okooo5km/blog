@@ -6,24 +6,26 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@tremor/react'
-import { desc, lte, sql } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import React from 'react'
 
 import { db } from '~/db'
-import { subscribers } from '~/db/schema'
+import { activeSubscribers } from '~/db/queries/newsletter'
 import { parseDateTime } from '~/lib/date'
 
 export default async function AdminSubscribersPage() {
   const [count] = await db.all<{ total: number }>(
     sql`SELECT 
-  (SELECT COUNT(*) FROM subscribers WHERE subscribed_at IS NOT NULL) as total`
+  (SELECT COUNT(*) FROM (${activeSubscribers})) as total`
   )
-  const subs = await db
-    .select()
-    .from(subscribers)
-    .where(lte(subscribers.subscribedAt, new Date()))
-    .limit(30)
-    .orderBy(desc(subscribers.subscribedAt))
+  const subs = await db.all<{
+    id: number
+    email: string
+    locale: string
+    subscribedAt: number
+  }>(
+    sql`SELECT id,email,locale,subscribed_at AS subscribedAt FROM (${activeSubscribers}) ORDER BY subscribed_at DESC LIMIT 30`
+  )
 
   return (
     <>

@@ -57,7 +57,7 @@ export const summary = groq`_id, "slug":slug.current, publishedAt, tags,
   "title":select($english && defined(en._id)=>en.title,title),
   "description":select($english && defined(en._id)=>en.description,description),
   "readingTime":select($english && defined(en._id)=>en.readingTime,readingTime),
-  mainImage{_ref,asset->{url,"lqip":metadata.lqip,"dominant":metadata.palette.dominant}}`
+  "mainImage":select($english && defined(en.mainImage.asset._ref)=>en.mainImage,mainImage){_ref,asset->{url,"lqip":metadata.lqip,"dominant":metadata.palette.dominant}}`
 
 export const withTranslation = groq`{..., "en":${translation}}`
 export const getLatestBlogPostsQuery = ({

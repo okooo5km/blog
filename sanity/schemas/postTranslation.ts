@@ -41,6 +41,13 @@ export default defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'mainImage',
+      title: '英文封面',
+      description: '留空时沿用中文原文的封面。',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    defineField({
       name: 'body',
       title: '英文正文',
       type: 'blockContent',

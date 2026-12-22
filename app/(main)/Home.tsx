@@ -20,7 +20,7 @@ export function metadataFor(locale: Locale, parent: ResolvingMetadata) {
   return shareMetadata(
     'home',
     '/',
-    locale === 'en' ? 'Hi, I’m Shili' : '你好，我是十里',
+    locale === 'en' ? 'Hi, I’m 5KM' : '你好，我是十里',
     locale === 'en'
       ? 'I build things, explore new ideas, and share what I learn.'
       : '享受创造，喜欢探索，更爱分享。',
@@ -69,7 +69,7 @@ export async function Home({ locale }: { locale: Locale }) {
             <BlogPosts locale={locale} />
           </div>
           <aside className="space-y-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2">
-            <Newsletter />
+            {locale === 'zh' && <Newsletter />}
             <Subscribe />
             {settings?.resume && <Resume resume={settings.resume} />}
           </aside>

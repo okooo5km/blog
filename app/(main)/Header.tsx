@@ -42,7 +42,7 @@ export function Header() {
             <ClientOnly>
               <HeaderAuth />
             </ClientOnly>
-            <div className="w-[102px] max-[360px]:hidden">
+            <div className="w-10">
               <ClientOnly>
                 <ThemeSwitcher />
               </ClientOnly>

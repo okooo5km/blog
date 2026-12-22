@@ -39,7 +39,7 @@ export async function getBlogMetadata(
     ...(await shareMetadata(
       'blog',
       url,
-      page ? title : locale === 'en' ? 'Shili’s blog' : '十里的博客',
+      page ? title : locale === 'en' ? '5KM’s blog' : '十里的博客',
       description,
       parent,
       locale

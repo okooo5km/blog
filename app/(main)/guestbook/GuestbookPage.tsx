@@ -19,7 +19,7 @@ export async function metadataFor(locale: Locale) {
     ...(await shareMetadata(
       'guestbook',
       '/guestbook',
-      locale === 'en' ? 'Shili’s guestbook' : '十里的留言墙',
+      locale === 'en' ? '5KM’s guestbook' : '十里的留言墙',
       description,
       undefined,
       locale

@@ -6,13 +6,10 @@ import { Menu } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 
-import { ClientOnly } from '~/components/ClientOnly'
 import { useCopy, useEnglish } from '~/components/Language'
 import { NavigationLink as Link } from '~/components/links/NavigationLink'
 import { navigationItems } from '~/config/nav'
 import { unprefixed } from '~/lib/locale'
-
-import { ThemeSwitcher } from './ThemeSwitcher'
 
 function useActivePath(href: string) {
   const path = unprefixed(usePathname())
@@ -158,11 +155,6 @@ function Mobile(props: PopoverProps<'div'>) {
                 ))}
               </ul>
             </nav>
-            <div className="hidden justify-center border-t border-[var(--line)] py-2 max-[360px]:flex">
-              <ClientOnly>
-                <ThemeSwitcher />
-              </ClientOnly>
-            </div>
           </Popover.Panel>
         </Transition.Child>
       </Transition.Root>

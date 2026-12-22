@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm'
 import React from 'react'
 
 import { db } from '~/db'
+import { activeSubscribers } from '~/db/queries/newsletter'
 
 export default async function AdminPage() {
   const [count] = await db.all<{
@@ -12,7 +13,7 @@ export default async function AdminPage() {
   }>(
     sql`SELECT 
   (SELECT COUNT(*) FROM comments) as comments,
-  (SELECT COUNT(*) FROM subscribers WHERE subscribed_at IS NOT NULL) as subscribers,
+  (SELECT COUNT(*) FROM (${activeSubscribers})) as subscribers,
   (SELECT COUNT(*) FROM guestbook) as guestbook`
   )
 

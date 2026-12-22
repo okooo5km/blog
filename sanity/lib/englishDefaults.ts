@@ -42,9 +42,9 @@ const labels = new Map([
   ['创始人', 'Founder'],
   ['AI 工程师 & 产品经理', 'AI engineer & product manager'],
   ['嵌入式软件工程师', 'Embedded software engineer'],
-  ['十里软件科技（济南）有限责任公司', 'Shili Software Technology (Jinan)'],
-  ['智洋创新科技股份有限公司', 'Zhiyang Innovation Technology'],
-  ['青岛鼎信通讯股份有限公司', 'Qingdao Topscomm Communication'],
+  ['十里软件科技（济南）有限责任公司', '5KM Software Tech Co., Ltd.'],
+  ['智洋创新科技股份有限公司', 'Zhiyang Innovation Technology Co., Ltd.'],
+  ['青岛鼎信通讯股份有限公司', 'Qingdao Topscomm Communication Co., Ltd.'],
 ])
 
 export function englishLabel(value: string, custom?: string) {

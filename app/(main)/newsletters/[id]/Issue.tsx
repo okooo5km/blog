@@ -1,18 +1,22 @@
-import { eq } from 'drizzle-orm'
+import { and, eq, lte } from 'drizzle-orm'
 import { type Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 
 import { Container } from '~/components/ui/Container'
 import { db } from '~/db'
 import { newsletters } from '~/db/schema'
-import { alternates, type Locale } from '~/lib/locale'
+import { alternates, type Locale, localPath } from '~/lib/locale'
 
 async function getNewsletter(id: string, locale: Locale) {
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound()
   const [newsletter] = await db
     .select()
     .from(newsletters)
-    .where(eq(newsletters.id, parseInt(id)))
+    .where(
+      and(eq(newsletters.id, Number(id)), lte(newsletters.sentAt, new Date()))
+    )
 
   if (!newsletter || !newsletter.body) {
     notFound()
@@ -99,8 +103,15 @@ export async function Issue({
         {locale === 'en' && !newsletter.english && (
           <p lang="en">This issue is available in Simplified Chinese only.</p>
         )}
+        <h1>{newsletter.subject}</h1>
         <ReactMarkdown>{newsletter.body}</ReactMarkdown>
       </article>
+      <Link
+        href={localPath('/newsletters', locale)}
+        className="mx-auto mt-6 block max-w-xl text-[var(--link)]"
+      >
+        {locale === 'en' ? 'All issues' : '查看往期邮件'}
+      </Link>
     </Container>
   )
 }

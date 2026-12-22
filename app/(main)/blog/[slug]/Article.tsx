@@ -122,7 +122,7 @@ export async function Article({
             ).href,
             author: {
               '@type': 'Person',
-              name: locale === 'en' ? 'Shili (5km)' : '十里（5km）',
+              name: locale === 'en' ? '5KM' : '十里（5km）',
               '@id': new URL('/#person', seo.url).href,
               url: seo.url.href,
             },

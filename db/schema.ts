@@ -55,3 +55,9 @@ export const guestbook = sqliteTable('guestbook', {
   createdAt: timestamp('created_at').default(sql`(unixepoch() * 1000)`),
   updatedAt: timestamp('updated_at').default(sql`(unixepoch() * 1000)`),
 })
+
+export const blogState = sqliteTable('blog_state', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  expiresAt: timestamp('expires_at'),
+})

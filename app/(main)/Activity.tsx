@@ -84,7 +84,7 @@ export function Activity() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
-                  {en ? '5km is using' : '5km 在使用'}{' '}
+                  {en ? '5KM is using' : '5km 在使用'}{' '}
                   {en
                     ? {
                         wechat: 'WeChat',

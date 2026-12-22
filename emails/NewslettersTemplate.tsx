@@ -1,10 +1,12 @@
 import type * as React from 'react'
 import ReactMarkdown from 'react-markdown'
 
-import { emailStyles, Heading, Img, Section } from './_components'
+import { emailStyles, Heading, Img, Link, Section } from './_components'
 import Layout from './Layout'
 
 const NewslettersTemplate = (props: {
+  unsubscribeUrl?: string
+  archiveUrl?: string
   locale?: 'zh' | 'en'
   subject?: string | null
   body?: string | null
@@ -20,10 +22,15 @@ const NewslettersTemplate = (props: {
     <Layout
       locale={props.locale}
       previewText={subject ?? ''}
-      unsubscribeUrl={unsubscribeUrl}
+      unsubscribeUrl={props.unsubscribeUrl ?? unsubscribeUrl}
     >
       <Heading style={emailStyles.heading}>{subject}</Heading>
 
+      {props.archiveUrl && (
+        <Link style={emailStyles.link} href={props.archiveUrl}>
+          {props.locale === 'en' ? 'Read in your browser' : '在浏览器中查看'}
+        </Link>
+      )}
       {body && (
         <Section className="text-[15px] leading-loose text-[#333333]">
           <ReactMarkdown

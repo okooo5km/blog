@@ -43,7 +43,7 @@ export default function Layout({
                 src={`${emailConfig.baseUrl}/icon.png`}
                 width="24"
                 height="24"
-                alt={en ? 'Shili' : '十里'}
+                alt="5KM"
                 className="mx-auto my-0"
               />
               <Text className="text-center">
@@ -51,7 +51,7 @@ export default function Layout({
                   href={en ? 'https://5km.studio/en' : 'https://5km.studio'}
                   className="text-[#333333] underline"
                 >
-                  <strong>{en ? 'Shili' : '十里'}</strong>
+                  <strong>5KM</strong>
                 </Link>
                 <br />
                 {en

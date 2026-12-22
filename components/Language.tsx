@@ -26,7 +26,7 @@ const english = {
   支持一下: 'Support my work',
   登录: 'Sign in',
   '你好，我是': 'Hi, I’m ',
-  十里: 'Shili',
+  十里: '5KM',
   '享受创造，喜欢探索，更爱分享。':
     'I build things, explore new ideas, and share what I learn.',
   我的推特: 'My Twitter profile',
@@ -64,7 +64,7 @@ const english = {
   阅读量: 'Views',
   阅读时长: 'Reading time',
   返回博客页面: 'Back to blog',
-  '十里（5km）': 'Shili (5km)',
+  '十里（5km）': '5KM',
   文章标签: 'Tags',
   相关文章: 'Related posts',
   文章目录: 'Table of contents',

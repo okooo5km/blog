@@ -13,17 +13,34 @@ import {
 } from './_components'
 import Layout from './Layout'
 
+export function confirmationSubject(locale: 'zh' | 'en', unsubscribe = false) {
+  if (unsubscribe)
+    return locale === 'en'
+      ? 'Unsubscribe from the 5KM newsletter'
+      : '确认退订 5KM 邮件'
+  return locale === 'en'
+    ? 'Confirm your 5KM newsletter preferences'
+    : '确认 5KM 邮件订阅偏好'
+}
+
 const ConfirmSubscriptionEmail = ({
+  unsubscribe = false,
   link = 'link.com/confirm?fake-token',
   locale = 'zh',
 }: {
+  unsubscribe?: boolean
   link?: string
   locale?: 'zh' | 'en'
 }) => {
   const en = locale === 'en'
-  const previewText = en
-    ? 'Confirm your 5km newsletter preferences'
-    : '确认 5km 邮件订阅偏好'
+  const previewText = confirmationSubject(locale, unsubscribe)
+  const message = unsubscribe
+    ? en
+      ? 'Open the link below to confirm that you want to stop receiving these emails.'
+      : '打开下方链接，在网页上确认退订。'
+    : en
+      ? 'Open this link within 24 hours and confirm on the page to receive the 5KM newsletter in English.'
+      : '请在 24 小时内打开链接，在网页上确认接收简体中文版的 5KM 邮件。'
 
   return (
     <Layout locale={locale} previewText={previewText}>
@@ -32,22 +49,25 @@ const ConfirmSubscriptionEmail = ({
           src={`${emailConfig.baseUrl}/subscription-email-header.jpg`}
           width="250"
           height="129.28"
-          alt="5km"
+          alt="5KM"
           className="mx-auto my-0 h-auto max-w-full rounded-lg"
         />
       </Section>
       <Heading style={emailStyles.heading} className="mt-[20px] text-center">
         {previewText}
       </Heading>
-      <Text className="text-[14px] leading-[24px] text-[#333333]">Hello!</Text>
       <Text className="text-[14px] leading-[24px] text-[#333333]">
-        {en
-          ? 'Click below to receive the 5km newsletter in English.'
-          : '点击下方按钮，确认接收简体中文版的 5km 动态。'}
+        {message}
       </Text>
       <Section className="my-[24px] text-center">
         <Button pX={20} pY={12} style={emailStyles.primary} href={link}>
-          {en ? 'Confirm subscription' : '确认订阅'}
+          {unsubscribe
+            ? en
+              ? 'Review unsubscribe request'
+              : '前往退订'
+            : en
+              ? 'Review subscription'
+              : '前往确认订阅'}
         </Button>
       </Section>
       <Text className="text-[14px] leading-[24px] text-[#333333]">

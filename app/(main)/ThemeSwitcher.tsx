@@ -1,55 +1,66 @@
 'use client'
 
-import { m } from 'framer-motion'
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { Check, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
+import { useState } from 'react'
 
 import { useCopy, useEnglish } from '~/components/Language'
+import { Popover } from '~/components/ui/Popover'
 
 const themes = [
-  { value: 'system', label: '自动（跟随系统）', icon: Monitor },
-  { value: 'light', label: '浅色', icon: Sun },
-  { value: 'dark', label: '深色', icon: Moon },
+  { value: 'system', zh: '跟随系统', en: 'System', icon: Monitor },
+  { value: 'light', zh: '浅色', en: 'Light', icon: Sun },
+  { value: 'dark', zh: '深色', en: 'Dark', icon: Moon },
 ]
 
 export function ThemeSwitcher() {
   const t = useCopy()
-  const en = useEnglish()
-
+  const language = useEnglish() ? 'en' : 'zh'
   const { theme, setTheme } = useTheme()
-  const selected = themes.findIndex(({ value }) => value === theme)
+  const [open, setOpen] = useState(false)
+  const active = themes.find(({ value }) => theme === value) ?? themes[0]
+  const Icon = active.icon
+  const label = t('颜色模式')
+
   return (
-    <div className="theme-switch" role="radiogroup" aria-label={t('颜色模式')}>
-      {selected >= 0 && (
-        <m.span
-          className="theme-indicator pointer-events-none absolute"
-          aria-hidden
-          initial={false}
-          animate={{ x: `${selected * 100}%` }}
-          transition={{ duration: 0.2, ease: [0.2, 0.75, 0.25, 1] }}
-        />
-      )}
-      {themes.map(({ value, label: zhLabel, icon: Icon }) => {
-        const label = en
-          ? { system: 'System', light: 'Light', dark: 'Dark' }[value]
-          : zhLabel
-        return (
-          <label key={value} title={label} className="relative cursor-pointer">
-            <input
-              type="radio"
-              className="sr-only"
-              name="theme"
-              value={value}
-              aria-label={label}
-              checked={theme === value}
-              onChange={() => setTheme(value)}
-            />
-            <span>
-              <Icon size={16} strokeWidth={1.8} aria-hidden />
-            </span>
-          </label>
-        )
-      })}
-    </div>
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger
+        aria-label={label}
+        title={label + ' · ' + active[language]}
+        className="icon-link grid h-11 w-10 place-items-center rounded-lg aria-expanded:text-[var(--link)]"
+      >
+        <Icon size={19} strokeWidth={1.8} aria-hidden />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+          aria-label={label}
+          className="w-44 !p-1.5"
+        >
+          <div role="group" aria-label={label}>
+            {themes.map((option) => (
+              <button
+                type="button"
+                key={option.value}
+                aria-pressed={option === active}
+                onClick={() => {
+                  setTheme(option.value)
+                  setOpen(false)
+                }}
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm hover:bg-[var(--hover)] aria-pressed:text-[var(--link)]"
+              >
+                <option.icon size={17} strokeWidth={1.8} aria-hidden />
+                {option[language]}
+                {option === active && (
+                  <Check className="ml-auto" size={16} aria-hidden />
+                )}
+              </button>
+            ))}
+          </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }

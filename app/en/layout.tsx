@@ -6,9 +6,9 @@ export { viewport } from '~/app/Document'
 
 export const metadata = {
   ...baseMetadata,
-  title: { template: '%s | 5km', default: englishSeo.title },
+  title: { template: '%s | 5KM', default: englishSeo.title },
   description: englishSeo.description,
-  keywords: '5km, Shili, independent developer, macOS, design, indie apps',
+  keywords: '5KM, independent developer, macOS, design, indie apps',
   openGraph: {
     ...baseMetadata.openGraph,
     ...englishSeo,

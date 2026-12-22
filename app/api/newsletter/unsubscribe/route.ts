@@ -1,72 +1,56 @@
-import { eq } from 'drizzle-orm'
-import { type NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
+import { NextResponse } from 'next/server'
 
-import { db } from '~/db'
-import { subscribers } from '~/db/schema'
-import { env } from '~/env.mjs'
-import { getIP } from '~/lib/ip'
-import { createRateLimit } from '~/lib/ratelimit'
+import { checkMailRequest } from '~/app/api/newsletter/access'
+import { emailConfig } from '~/config/email'
+import { newsletterStore, subscriptionInput } from '~/db/queries/newsletter'
+import ConfirmSubscriptionEmail, {
+  confirmationSubject,
+} from '~/emails/ConfirmSubscription'
+import { url } from '~/lib'
+import { localPath } from '~/lib/locale'
+import { getResend } from '~/lib/mail'
 
-const unsubscribeSchema = z.object({
-  email: z.string().email().min(1),
-})
-
-const ratelimit = createRateLimit('RATE_NEWSLETTER')
-
-export async function POST(req: NextRequest) {
-  // 生产环境进行速率限制
-  if (env.NODE_ENV === 'production') {
-    const { success } = await ratelimit.limit('unsubscribe_' + getIP(req))
-    if (!success) {
-      return NextResponse.json(
-        { error: '请求过于频繁，请稍后再试' },
-        { status: 429 }
-      )
-    }
-  }
-
+export async function POST(req: Request) {
+  const store = newsletterStore()
+  // Both the browser confirmation form and List-Unsubscribe-Post send a POST.
+  const token = new URL(req.url).searchParams.get('token')
   try {
-    const { data } = JSON.parse(await req.text())
-    const parsed = unsubscribeSchema.parse(data)
-
-    // 查找订阅记录
-    const [subscriber] = await db
-      .select()
-      .from(subscribers)
-      .where(eq(subscribers.email, parsed.email))
-
-    if (!subscriber) {
-      return NextResponse.json(
-        { error: '未找到该邮箱的订阅记录' },
-        { status: 404 }
-      )
-    }
-
-    // 如果已经退订，直接返回成功
-    if (subscriber.unsubscribedAt) {
+    if (token !== null) {
+      if (!/^[0-9a-f]{48}$/.test(token))
+        return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
+      await store.unsubscribe(token)
       return NextResponse.json({ status: 'success' })
     }
 
-    // 更新退订时间
-    await db
-      .update(subscribers)
-      .set({
-        token: null,
-        pendingLocale: null,
-        unsubscribedAt: new Date(),
-        updatedAt: new Date(),
+    // Links sent before personalized opt-out URLs have no token. Prove control
+    // of the inbox and return the same response for unknown addresses.
+    const parsed = subscriptionInput.safeParse(
+      await req.json().catch(() => null)
+    )
+    if (!parsed.success)
+      return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
+    const { email, locale } = parsed.data.data
+    const denied = await checkMailRequest(req, email)
+    if (denied) return denied
+    const [recipient] = await store.recipients(email)
+    if (recipient) {
+      const link = url(localPath('/unsubscribe', locale))
+      link.searchParams.set('token', recipient.token)
+      const result = await getResend().emails.send({
+        from: emailConfig.from,
+        to: email,
+        subject: confirmationSubject(locale, true),
+        react: ConfirmSubscriptionEmail({
+          locale,
+          link: link.href,
+          unsubscribe: true,
+        }),
       })
-      .where(eq(subscribers.email, parsed.email))
-
-    return NextResponse.json({ status: 'success' })
-  } catch (error) {
-    console.error('[Unsubscribe]', error)
-
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: '邮箱格式不正确' }, { status: 400 })
+      if (result.error || !result.data?.id) throw new Error('mail_failed')
     }
-
-    return NextResponse.json({ error: '退订失败，请稍后重试' }, { status: 500 })
+    return NextResponse.json({ status: 'pending' })
+  } catch {
+    console.error('[Newsletter] Could not process unsubscribe request')
+    return NextResponse.json({ error: 'unsubscribe_failed' }, { status: 500 })
   }
 }

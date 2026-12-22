@@ -72,7 +72,10 @@ function canSkipClerk(req: NextRequest) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return false
   }
-  if (!isContentRoute(req)) {
+  if (
+    !isContentRoute(req) &&
+    !/^\/(?:en\/)?(?:confirm\/[^/]+|unsubscribe)$/.test(req.nextUrl.pathname)
+  ) {
     return false
   }
   for (const key of req.nextUrl.searchParams.keys()) {

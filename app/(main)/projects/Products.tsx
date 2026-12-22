@@ -17,7 +17,7 @@ export async function metadataFor(locale: Locale) {
     ...(await shareMetadata(
       'projects',
       '/projects',
-      locale === 'en' ? 'Shili’s projects' : '十里的产品',
+      locale === 'en' ? '5KM’s projects' : '十里的产品',
       description,
       undefined,
       locale
