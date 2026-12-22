@@ -1,35 +1,24 @@
 'use client'
 
 import { Check, Globe } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useLocale } from '~/components/Language'
 import { Popover } from '~/components/ui/Popover'
 import {
-  detectLocale,
-  type Locale,
-  localeCookie,
-  localPath,
-  unprefixed,
-} from '~/lib/locale'
-
-type Preference = Locale | 'system'
-
-function preference(): Preference {
-  const value = document.cookie
-    .split('; ')
-    .find((item) => item.startsWith(localeCookie + '='))
-    ?.split('=')[1]
-  return value === 'zh' || value === 'en' ? value : 'system'
-}
+  languageTarget,
+  syncPreference,
+  systemLocale,
+} from '~/lib/language-preference'
+import { type LanguagePreference, localeCookie } from '~/lib/locale'
 
 const scrollKey = 'language-scroll'
-function applyPreference(value: Preference, locale: Locale) {
-  document.cookie = `${localeCookie}=${value}; Path=/; Max-Age=${value === 'system' ? 0 : 31536000}; SameSite=Lax`
-  const next = value === 'system' ? detectLocale(navigator.language) : value
-  if (next === locale) return
-  const url = new URL(location.href)
-  url.pathname = localPath(unprefixed(url.pathname), next)
+function navigate(url: URL | undefined) {
+  if (!url) return
+  if (url.pathname === location.pathname) {
+    history.replaceState(history.state, '', url)
+    return
+  }
   try {
     sessionStorage.setItem(
       scrollKey,
@@ -44,29 +33,94 @@ function applyPreference(value: Preference, locale: Locale) {
   } catch {
     /* Navigation still works without storage. */
   }
-  location.assign(url)
+  location.replace(url)
 }
 
 export function LanguageSwitcher() {
   const locale = useLocale()
   const en = locale === 'en'
-  const [selected, setSelected] = useState<Preference>('system')
+  const [selected, setSelected] = useState<LanguagePreference | null>(null)
   const [open, setOpen] = useState(false)
+  const [system, setSystem] = useState(locale)
+  const previous = useRef<LanguagePreference | undefined>(undefined)
+
+  function choose(value: LanguagePreference) {
+    const state = syncPreference(window, value)
+    previous.current = value
+    setSelected(value)
+    setOpen(false)
+    navigate(
+      languageTarget(
+        location.href,
+        locale,
+        state,
+        systemLocale(navigator),
+        'change'
+      )
+    )
+  }
+
   useEffect(() => {
-    const sync = () => {
-      if (preference() === 'system') applyPreference('system', locale)
+    const sync = (reason: 'restore' | 'languagechange' | 'storage') => {
+      const state = syncPreference(window)
+      const current = systemLocale(navigator)
+      const changed =
+        previous.current !== undefined && previous.current !== state.preference
+      previous.current = state.preference
+      setSelected(state.preference)
+      setSystem(current)
+      const follow =
+        reason === 'languagechange' && state.preference === 'system'
+      // A change in another tab must not discard a comment or guestbook draft.
+      if (
+        Array.from(document.querySelectorAll('textarea')).some(
+          (field) => field.value
+        )
+      )
+        return
+      const navigation = performance.getEntriesByType('navigation')[0] as
+        | PerformanceNavigationTiming
+        | undefined
+      const restore = navigation?.redirectCount ? 'redirect' : 'restore'
+      navigate(
+        languageTarget(
+          location.href,
+          locale,
+          state,
+          current,
+          changed || follow ? 'change' : restore
+        )
+      )
     }
-    window.addEventListener('languagechange', sync)
-    return () => window.removeEventListener('languagechange', sync)
+    const onLanguage = () => sync('languagechange')
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === localeCookie || event.key === null) sync('storage')
+    }
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) sync('restore')
+    }
+    sync('restore')
+    window.addEventListener('languagechange', onLanguage)
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('pageshow', onShow)
+    return () => {
+      window.removeEventListener('languagechange', onLanguage)
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('pageshow', onShow)
+    }
   }, [locale])
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(scrollKey)
-      sessionStorage.removeItem(scrollKey)
       if (!saved) return
       const { path, progress, at } = JSON.parse(saved)
-      if (path !== location.href || Date.now() - at > 30000) return
+      if (Date.now() - at > 30000) {
+        sessionStorage.removeItem(scrollKey)
+        return
+      }
+      if (path !== location.href) return
       const restore = () => {
+        sessionStorage.removeItem(scrollKey)
         if (location.hash && document.getElementById(location.hash.slice(1)))
           return
         window.scrollTo({
@@ -81,18 +135,26 @@ export function LanguageSwitcher() {
       /* Storage may be disabled. */
     }
   }, [])
+  const names = {
+    system: en ? 'System' : '跟随系统',
+    zh: '简体中文',
+    en: 'English',
+  }
   const label = en ? 'Language' : '语言'
   return (
     <Popover.Root
       open={open}
       onOpenChange={(value) => {
-        if (value) setSelected(preference())
+        if (value) {
+          setSelected(syncPreference(window).preference)
+          setSystem(systemLocale(navigator))
+        }
         setOpen(value)
       }}
     >
       <Popover.Trigger
         aria-label={label}
-        title={label}
+        title={selected ? label + ' · ' + names[selected] : label}
         className="icon-link grid h-11 w-10 place-items-center rounded-lg aria-expanded:text-[var(--link)]"
       >
         <Globe size={19} strokeWidth={1.8} aria-hidden />
@@ -111,20 +173,22 @@ export function LanguageSwitcher() {
                 type="button"
                 key={value}
                 aria-pressed={selected === value}
-                onClick={() => {
-                  setOpen(false)
-                  applyPreference(value, locale)
-                }}
+                onClick={() => choose(value)}
                 className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-sm hover:bg-[var(--hover)] aria-pressed:text-[var(--link)]"
               >
-                <span lang={value === 'system' ? undefined : value}>
-                  {value === 'system'
-                    ? en
-                      ? 'System'
-                      : '跟随系统'
-                    : value === 'zh'
-                      ? '简体中文'
-                      : 'English'}
+                <span
+                  className="text-left"
+                  lang={value === 'system' ? undefined : value}
+                >
+                  {names[value]}
+                  {value === 'system' && (
+                    <span
+                      className="block text-xs text-[var(--muted)]"
+                      lang={system}
+                    >
+                      {names[system]}
+                    </span>
+                  )}
                 </span>
                 {selected === value && <Check size={16} aria-hidden />}
               </button>

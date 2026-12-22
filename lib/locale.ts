@@ -1,5 +1,14 @@
 export type Locale = 'zh' | 'en'
+export type LanguagePreference = Locale | 'system'
 export const localeCookie = 'site-language'
+// Only needed for a Chinese navigation when the browser refuses cookies.
+export const chineseFallback = '__site_zh'
+
+export function parseLocale(
+  value: string | null | undefined
+): Locale | undefined {
+  return value === 'zh' || value === 'en' ? value : undefined
+}
 
 export function detectLocale(header: string | null): Locale {
   let preferred = ''
@@ -19,7 +28,9 @@ export function detectLocale(header: string | null): Locale {
 }
 
 export function unprefixed(path: string) {
-  return path.replace(/^\/en(?=\/|$)/, '') || '/'
+  if (!/^\/en(?=\/|[?#]|$)/.test(path)) return path
+  const rest = path.slice(3)
+  return rest.startsWith('/') ? rest : '/' + rest
 }
 
 export function localPath(path: string, locale: Locale) {
@@ -29,7 +40,7 @@ export function localPath(path: string, locale: Locale) {
     )
   )
     return path
-  return locale === 'en' ? '/en' + (path === '/' ? '' : path) : path
+  return locale === 'en' ? '/en' + path.replace(/^\/(?=[?#]|$)/, '') : path
 }
 
 export function htmlLang(locale: Locale) {

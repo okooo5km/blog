@@ -7,10 +7,17 @@ import {
 
 import { canonicalPostSlugByLowercase } from '~/config/mixed-case-post-slugs'
 import { getIP } from '~/lib/ip'
-import { detectLocale, localeCookie, localPath } from '~/lib/locale'
+import {
+  chineseFallback,
+  detectLocale,
+  localeCookie,
+  localPath,
+  parseLocale,
+} from '~/lib/locale'
 
 export const config = {
-  matcher: ['/((?!_next|studio|.*\\..*).*)'],
+  // Some legacy article slugs contain a literal dot (including .md).
+  matcher: ['/((?!_next|studio|.*\\..*).*)', '/blog/:slug', '/en/blog/:slug'],
 }
 
 const isPublicRoute = createRouteMatcher([
@@ -152,7 +159,7 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
   // Only negotiate unprefixed public page requests. Explicit English URLs,
   // feeds, auth callbacks and machine clients keep stable, cacheable URLs.
   const path = req.nextUrl.pathname
-  const preference = req.cookies.get(localeCookie)?.value
+  const preference = parseLocale(req.cookies.get(localeCookie)?.value)
   const languages = req.headers.get('accept-language')
   if (
     (req.method === 'GET' || req.method === 'HEAD') &&
@@ -165,7 +172,9 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
     ) &&
     !/bot|crawler|spider|preview/i.test(req.headers.get('user-agent') ?? '') &&
     (preference === 'en' ||
-      (preference !== 'zh' && detectLocale(languages) === 'en'))
+      (!preference &&
+        req.nextUrl.searchParams.get(chineseFallback) !== '1' &&
+        detectLocale(languages) === 'en'))
   ) {
     const url = req.nextUrl.clone()
     url.pathname = localPath(path, 'en')
