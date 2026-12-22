@@ -45,6 +45,17 @@
   backdrop-filter: blur(4px);
 }
 
+/* Keep Clerk's close button inside the viewport on small phones. */
+.cl-modalBackdrop .cl-modalContent {
+  max-width: calc(100vw - 2rem);
+}
+
+@media (max-width: 27rem) {
+  .cl-modalContent :is(.cl-signIn-root, .cl-signUp-root) .cl-card {
+    padding-inline: 1.25rem;
+  }
+}
+
 .cl-cardBox .cl-socialButtonsIconButton,
 .cl-cardBox .cl-socialButtonsBlockButton {
   border: 1px solid var(--edge);
