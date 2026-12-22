@@ -8,8 +8,10 @@ import {
   GitHubIcon,
   MailIcon,
   TelegramIcon,
-  TwitterIcon,
+  ThreadsIcon,
+  XBrandIcon,
   XiaohongshuIcon,
+  YouTubeIcon,
 } from '~/assets'
 import { useLocale } from '~/components/Language'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
@@ -17,7 +19,9 @@ import { localPath } from '~/lib/locale'
 
 const platforms = {
   github: { icon: GitHubIcon, label: 'GitHub' },
-  twitter: { icon: TwitterIcon, label: 'Twitter' },
+  x: { icon: XBrandIcon, label: 'X' },
+  threads: { icon: ThreadsIcon, label: 'Threads' },
+  youtube: { icon: YouTubeIcon, label: 'YouTube' },
   douyin: { icon: DouyinIcon, label: '抖音' },
   xiaohongshu: { icon: XiaohongshuIcon, label: '小红书' },
   telegram: { icon: TelegramIcon, label: 'Telegram' },

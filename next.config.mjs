@@ -61,8 +61,18 @@ const nextConfig = {
       })),
       {
         source: '/twitter',
-        destination: 'https://twitter.com/okooo5km',
+        destination: 'https://x.com/okooo5km',
         permanent: true,
+      },
+      {
+        source: '/threads',
+        destination: 'https://www.threads.com/@okooo5km',
+        permanent: false,
+      },
+      {
+        source: '/youtube',
+        destination: 'https://www.youtube.com/@okooo5km',
+        permanent: false,
       },
       {
         source: '/github',

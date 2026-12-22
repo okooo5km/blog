@@ -29,7 +29,9 @@ const english = {
   十里: '5KM',
   '享受创造，喜欢探索，更爱分享。':
     'I build things, explore new ideas, and share what I learn.',
-  我的推特: 'My Twitter profile',
+  '我的 X 主页': 'My X profile',
+  '我的 Threads 主页': 'My Threads profile',
+  '我的 YouTube 频道': 'My YouTube channel',
   '我的 GitHub': 'My GitHub profile',
   我的邮箱: 'Email me',
   'RSS 订阅': 'RSS feed',

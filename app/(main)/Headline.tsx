@@ -26,8 +26,18 @@ export function Headline() {
       <div className={styles.links}>
         <SocialLink
           href="/twitter"
-          aria-label={t('我的推特')}
-          platform="twitter"
+          aria-label={t('我的 X 主页')}
+          platform="x"
+        />
+        <SocialLink
+          href="/threads"
+          aria-label={t('我的 Threads 主页')}
+          platform="threads"
+        />
+        <SocialLink
+          href="/youtube"
+          aria-label={t('我的 YouTube 频道')}
+          platform="youtube"
         />
         <SocialLink
           href="/github"
