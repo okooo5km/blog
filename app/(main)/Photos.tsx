@@ -24,19 +24,17 @@ export function Photos({ photos }: { photos: HeroPhoto[] }) {
               <Image
                 src={image}
                 fill
-                loading={index < 4 ? 'eager' : 'lazy'}
+                loading={index < 6 ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 ? 'high' : 'auto'}
-                sizes="(min-width: 1024px) 240px, (min-width: 768px) 160px, 46vw"
+                sizes="(min-width: 64rem) 158px, (min-width: 48rem) 214px, (min-width: 32rem) 30vw, 46vw"
                 alt=""
                 className="object-cover object-top"
               />
               {_key === 'baton' && <BatonPrice highlight />}
               {(title || description) && (
                 <span className={styles.label}>
-                  {title && <strong className="truncate">{title}</strong>}
-                  {description && (
-                    <span className="truncate">{description}</span>
-                  )}
+                  {title && <strong>{title}</strong>}
+                  {description && <span>{description}</span>}
                 </span>
               )}
             </>
