@@ -1,6 +1,6 @@
 import Image from 'next/image'
 
-import { BatonPrice } from '~/app/(main)/BatonPrice'
+import { ProductPrice } from '~/app/(main)/ProductPrice'
 import { ExternalLinkIcon } from '~/assets'
 import { Card } from '~/components/ui/Card'
 import { urlForImage } from '~/sanity/lib/image'
@@ -11,17 +11,17 @@ export function ProjectCard({ project }: { project: Project }) {
 
   return (
     <Card as="li" key={_id} className="os-card interactive-card min-w-0 p-6">
-      <div className="relative z-10 flex h-16 w-16 items-center justify-center">
+      <div className="flex min-h-16 w-full items-start justify-between gap-2 [container-type:inline-size]">
         <Image
           src={urlForImage(icon)?.size(128, 128).auto('format').url()}
           alt=""
           width={64}
           height={64}
-          className="drop-shadow-sm"
+          className="relative z-10 h-auto min-w-12 drop-shadow-sm"
           unoptimized
         />
+        <ProductPrice productId={_id} />
       </div>
-      {_id === 'product-baton' && <BatonPrice />}
       <h2 className="mt-4 text-lg font-semibold text-[var(--ink)]">
         <Card.Link href={url} target="_blank">
           {name}
