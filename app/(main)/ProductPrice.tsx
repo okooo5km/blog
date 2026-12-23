@@ -98,17 +98,17 @@ function Price({
   const offer = `${price.prefix}${en ? 'Early bird' : '早鸟价'} ${price.earlyBird}`
   if (highlight) {
     return active ? (
-      <span className="absolute left-[5%] top-[3%] rounded-full bg-white/90 px-2 py-0.5 text-[clamp(10px,7cqi,12px)] font-semibold leading-4 text-orange-900 shadow-sm">
+      <span className="absolute left-[5%] top-[3%] whitespace-nowrap rounded-full bg-white/90 px-[min(4cqi,0.5rem)] py-0.5 text-[clamp(10px,7cqi,12px)] font-semibold leading-4 tracking-[-0.035em] text-orange-900 shadow-sm">
         {offer}
       </span>
     ) : null
   }
 
   return (
-    <span className="flex max-w-[calc(100%-3.5rem)] shrink-0 flex-col items-end gap-1 text-right text-[clamp(0.6875rem,5.75cqi,0.8125rem)] leading-6 text-[var(--muted)]">
+    <span className="flex shrink-0 flex-col items-end gap-1 text-right text-[clamp(0.6875rem,5.75cqi,0.8125rem)] leading-6 text-[var(--muted)]">
       {active ? (
         <>
-          <span className="rounded-full bg-orange-100 px-2.5 py-1 font-semibold text-orange-900">
+          <span className="whitespace-nowrap rounded-full bg-orange-100 px-[min(3.5cqi,0.625rem)] py-1 font-semibold tracking-tight text-orange-900">
             {offer}
           </span>
           <span>
